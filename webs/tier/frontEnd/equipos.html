@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Equipos y Calendario - Liga Fútbol Sala</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="equipos.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+</head>
+<body class="teams-page">
+  <div class="app-container">
+
+    <header class="main-header">
+      <div class="header-left">
+        <span class="badge">Fútbol sala</span>
+        <h1>Sorteo de equipos</h1>
+        <p class="teams-subtitle">Equipos equilibrados a partir de la tierlist definitiva</p>
+      </div>
+      <div class="header-actions">
+        <a href="index.html" class="btn btn-secondary">👥 Tierlist</a>
+        <a href="sustitutos.html" class="btn btn-secondary">🧤 Sustitutos</a>
+        <a href="admin.html" class="btn btn-secondary">⚙️ Panel admin</a>
+      </div>
+    </header>
+
+    <section class="reveal-bar" aria-live="polite">
+      <div class="reveal-top">
+        <div class="reveal-status">
+          <span id="revealLabel" class="reveal-label">Preparando el sorteo…</span>
+          <span id="revealDetail" class="reveal-detail">0 / 24 jugadores revelados</span>
+        </div>
+        <div class="reveal-actions">
+          <button id="btnNextPlayer" class="btn btn-next" type="button" disabled>▶ Siguiente jugador</button>
+          <button id="btnRevealAll" class="btn btn-secondary" type="button">⚡ Revelar todo</button>
+          <button id="btnReplay" class="btn btn-secondary" type="button">↻ Reiniciar</button>
+        </div>
+      </div>
+      <div class="reveal-progress" role="progressbar" aria-valuemin="0" aria-valuemax="24" aria-valuenow="0">
+        <div id="revealProgressFill" class="reveal-progress-fill"></div>
+      </div>
+      <p class="reveal-hint">Cada clic en <strong>Siguiente jugador</strong> revela un único jugador, en orden: Tier 1 → Tier 5 → Porteros.</p>
+    </section>
+
+    <main id="teamsStage" class="teams-stage">
+      <div class="stage-loading">Cargando equipos desde MySQL…</div>
+    </main>
+
+    <section id="calendarSection" class="calendar-section">
+      <div class="section-title">
+        <h2>📅 Calendario de la liga</h2>
+        <span class="section-tag">Ida y vuelta</span>
+      </div>
+      <div id="calendarGrid" class="calendar-grid">
+        <p class="calendar-empty">Cargando calendario…</p>
+      </div>
+    </section>
+
+  </div>
+
+  <div id="teamsToast" class="toast hidden"></div>
+
+  <script src="equipos.js"></script>
+</body>
+</html>

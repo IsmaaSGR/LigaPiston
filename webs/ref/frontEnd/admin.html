@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin - Control de Partidos y Árbitros | Liga Fútbol Sala</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    .admin-wrapper { max-width: 950px; margin: 0 auto; padding: 20px; }
+    .auth-box { max-width: 400px; margin: 60px auto; background: var(--card-bg); padding: 30px; border-radius: 12px; border: 1px solid var(--card-border); text-align: center; }
+    .top-nav { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; border-bottom: 1px solid var(--card-border); padding-bottom: 16px; flex-wrap: wrap; gap: 12px; }
+    .nav-links a { color: var(--accent-gold); text-decoration: none; font-weight: 600; margin-left: 16px; }
+    .match-card-admin { background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 14px; padding: 20px; margin-bottom: 20px; box-shadow: 0 10px 15px -3px rgba(0,0,0,0.3); }
+    .match-card-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--card-border); padding-bottom: 12px; margin-bottom: 16px; flex-wrap: wrap; gap: 10px; }
+    .match-teams { font-size: 1.25rem; font-weight: 800; }
+    .match-score-big { font-family: var(--font-digital); font-size: 1.5rem; color: var(--accent-gold); margin-left: 10px; }
+    .ref-assign-box { background: #0f172a; border: 1px dashed var(--card-border); border-radius: 10px; padding: 16px; margin: 16px 0; display: grid; grid-template-columns: 1fr 1fr auto; gap: 12px; align-items: flex-end; }
+    @media (max-width: 768px) { .ref-assign-box { grid-template-columns: 1fr; } }
+    .match-controls-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 14px; }
+    .badge-status { padding: 4px 10px; border-radius: 20px; font-weight: 800; font-size: 0.8rem; text-transform: uppercase; }
+    .badge-PENDIENTE { background: #475569; color: white; }
+    .badge-EN_CURSO { background: #059669; color: white; }
+    .badge-PAUSADO { background: #d97706; color: white; }
+    .badge-FINALIZADO { background: #dc2626; color: white; }
+    .lineup-quick-add { background: rgba(15,23,42,0.6); padding: 12px; border-radius: 8px; margin-top: 14px; }
+  </style>
+</head>
+<body>
+  <div class="admin-wrapper">
+    <!-- LOGIN ADMIN (SE QUITA COMPLETAMENTE AL INICIAR SESIÓN) -->
+    <div id="adminAuthSection" class="auth-box">
+      <div class="badge-ref">🔐 ACCESO ADMIN</div>
+      <h2 style="margin: 12px 0;">Control Central de Partidos</h2>
+      <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 20px;">
+        Asigna árbitros desde los jugadores de la BBDD, genera códigos y gestiona pausas en directo.
+      </p>
+      <form id="adminLoginForm">
+        <div class="form-group">
+          <label for="adminUser">Usuario:</label>
+          <input type="text" id="adminUser" required placeholder="Usuario (ismael)" autocomplete="username">
+        </div>
+        <div class="form-group">
+          <label for="adminPass">Contraseña:</label>
+          <input type="password" id="adminPass" required placeholder="Contraseña" autocomplete="current-password">
+        </div>
+        <button type="submit" class="btn btn-primary btn-block" id="loginSubmitBtn">Entrar al Panel</button>
+      </form>
+      <div id="loginErrorMsg" class="alert-error hidden" style="margin-top: 14px;"></div>
+    </div>
+
+    <!-- DASHBOARD ADMIN (OCULTO HASTA INICIAR SESIÓN) -->
+    <div id="adminDashboard" style="display: none;">
+      <div class="top-nav">
+        <div>
+          <span class="badge-ref">Control Central</span>
+          <h1 style="font-size: 1.6rem; margin-top: 4px;">Gestión de Partidos y Árbitros</h1>
+        </div>
+        <div class="nav-links">
+          <a href="index.html">📱 Ir a Pantalla Árbitro</a>
+          <a href="http://localhost:3000/admin.html" target="_blank">📋 Admin Jugadores / Tierlist</a>
+          <button id="adminLogoutBtn" class="btn btn-ghost" style="margin-left: 14px; padding: 6px 12px;">Cerrar Sesión</button>
+        </div>
+      </div>
+
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+        <h2 style="font-size: 1.2rem;">Partidos Registrados</h2>
+        <button id="refreshMatchesBtn" class="btn btn-mini">🔄 Actualizar</button>
+      </div>
+
+      <!-- LISTA DE PARTIDOS -->
+      <div id="matchesContainer">
+        <div style="text-align: center; color: var(--text-muted); padding: 40px;">Cargando partidos...</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script>
+    const API_BASE = window.location.protocol === 'file:' ? 'http://localhost:3001' : '';
+    let allDbPlayers = [];
+    let allArbitros = []; // Jugadores + sustitutos con arbitro = 1
+
+    function getAdminToken() {
+      return sessionStorage.getItem('admin_token_ref');
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      if (getAdminToken()) {
+        showDashboard();
+      }
+
+      document.getElementById('adminLoginForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const user = document.getElementById('adminUser').value;
+        const pass = document.getElementById('adminPass').value;
+        const errDiv = document.getElementById('loginErrorMsg');
+        const submitBtn = document.getElementById('loginSubmitBtn');
+
+        errDiv.classList.add('hidden');
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Verificando...';
+
+        try {
+          const res = await fetch(`${API_BASE}/api/admin/login`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ username: user, password: pass })
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.error || 'Credenciales incorrectas');
+
+          sessionStorage.setItem('admin_token_ref', data.token);
+          showDashboard();
+        } catch (err) {
+          errDiv.textContent = err.message.includes('Failed to fetch') 
+            ? 'Error de conexión: El servidor (puerto 3001) está apagado. Ejecuta iniciar_todo.bat primero.'
+            : err.message;
+          errDiv.classList.remove('hidden');
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Entrar al Panel';
+        }
+      });
+
+      document.getElementById('adminLogoutBtn').addEventListener('click', () => {
+        sessionStorage.removeItem('admin_token_ref');
+        document.getElementById('adminAuthSection').style.display = 'block';
+        document.getElementById('adminDashboard').style.display = 'none';
+        document.getElementById('adminLoginForm').reset();
+      });
+
+      // Recargar partidos y también los candidatos a árbitro (por si el flag cambió desde Java)
+      document.getElementById('refreshMatchesBtn').addEventListener('click', async () => {
+        await loadDbPlayers();
+        await loadMatches();
+      });
+    });
+
+    async function showDashboard() {
+      document.getElementById('adminAuthSection').style.display = 'none';
+      document.getElementById('adminDashboard').style.display = 'block';
+      // Esperar a tener jugadores y candidatos a árbitro antes de pintar los partidos
+      await loadDbPlayers();
+      await loadMatches();
+    }
+
+    async function loadDbPlayers() {
+      try {
+        const res = await fetch(`${API_BASE}/api/admin/jugadores`);
+        allDbPlayers = await res.json();
+      } catch (err) {
+        console.error('Error cargando jugadores:', err);
+      }
+
+      // Candidatos a árbitro: jugadores + sustitutos con el flag arbitro activo
+      try {
+        const res = await fetch(`${API_BASE}/api/admin/arbitros-disponibles`);
+        allArbitros = await res.json();
+      } catch (err) {
+        console.error('Error cargando candidatos a árbitro:', err);
+        allArbitros = [];
+      }
+    }
+
+    async function loadMatches() {
+      const container = document.getElementById('matchesContainer');
+      try {
+        const res = await fetch(`${API_BASE}/api/admin/partidos`);
+        const matches = await res.json();
+
+        if (matches.length === 0) {
+          container.innerHTML = '<div style="text-align: center; color: var(--text-muted); padding: 40px;">No hay partidos programados.</div>';
+          return;
+        }
+
+        container.innerHTML = '';
+        matches.forEach(m => {
+          container.appendChild(createMatchCard(m));
+        });
+      } catch (err) {
+        container.innerHTML = `<div class="alert-error">${err.message}</div>`;
+      }
+    }
+
+    function createMatchCard(m) {
+      const card = document.createElement('div');
+      card.className = 'match-card-admin';
+
+      const currentPin = m.clave_acceso || 'Sin clave';
+      const refName = m.arbitro_nombre || '⚠️ Ningún árbitro asignado';
+      const statusClass = `badge-${m.estado}`;
+
+      // Opciones del selector de ÁRBITRO (jugadores + sustitutos habilitados como árbitro).
+      // El value lleva "TIPO:id" porque los IDs de jugadores y sustitutos pueden coincidir.
+      const tipoActual = m.tipo_arbitro || 'JUGADOR';
+      let refOptions = '<option value="">-- Seleccionar árbitro --</option>';
+
+      const jugadoresDisp = allArbitros.filter(a => a.tipo === 'JUGADOR');
+      const sustitutosDisp = allArbitros.filter(a => a.tipo === 'SUSTITUTO');
+
+      if (jugadoresDisp.length > 0) {
+        refOptions += '<optgroup label="Jugadores">';
+        jugadoresDisp.forEach(p => {
+          const selected = (tipoActual === 'JUGADOR' && p.id === m.id_arbitro) ? 'selected' : '';
+          refOptions += `<option value="JUGADOR:${p.id}" ${selected}>${p.nombre}</option>`;
+        });
+        refOptions += '</optgroup>';
+      }
+
+      if (sustitutosDisp.length > 0) {
+        refOptions += '<optgroup label="Sustitutos habilitados como árbitro">';
+        sustitutosDisp.forEach(p => {
+          const selected = (tipoActual === 'SUSTITUTO' && p.id === m.id_arbitro) ? 'selected' : '';
+          refOptions += `<option value="SUSTITUTO:${p.id}" ${selected}>${p.nombre}</option>`;
+        });
+        refOptions += '</optgroup>';
+      }
+
+      // Opciones de CONVOCATORIA (solo jugadores: la tabla alineaciones usa id_jugador)
+      let playerOptions = '<option value="">-- Seleccionar jugador --</option>';
+      allDbPlayers.forEach(p => {
+        playerOptions += `<option value="${p.id_jugador}">${p.nombre}</option>`;
+      });
+
+      card.innerHTML = `
+        <div class="match-card-header">
+          <div>
+            <span class="match-teams">${m.local_nombre} <span class="match-score-big">${m.goles_local} - ${m.goles_visitante}</span> ${m.visitante_nombre}</span>
+            <div style="font-size: 0.85rem; color: var(--text-muted); margin-top: 4px;">
+              Jornada ${m.id_jornada} | Minuto de juego registrado: <strong>${m.minuto_actual}'</strong>
+            </div>
+          </div>
+          <div>
+            <span class="badge-status ${statusClass}">${m.estado}</span>
+          </div>
+        </div>
+
+        <div style="display: flex; gap: 20px; flex-wrap: wrap; font-size: 0.9rem; margin-bottom: 12px;">
+          <div>👤 <strong>Árbitro actual:</strong> <span style="color: var(--accent-gold);">${refName}</span></div>
+          <div>🔑 <strong>PIN / Clave actual:</strong> <code style="background: #0f172a; padding: 2px 6px; border-radius: 4px; font-weight: 700; color: #38bdf8;">${currentPin}</code></div>
+        </div>
+
+        <div class="ref-assign-box">
+          <div class="form-group" style="margin-bottom: 0;">
+            <label style="font-size: 0.8rem; color: var(--text-muted);">Elegir árbitro (jugador o sustituto habilitado):</label>
+            <select id="playerSelect_${m.id_partido}" style="width: 100%; background: #1e293b; color: white; padding: 10px; border-radius: 8px; border: 1px solid var(--card-border);">
+              ${refOptions}
+            </select>
+          </div>
+          <div class="form-group" style="margin-bottom: 0;">
+            <label style="font-size: 0.8rem; color: var(--text-muted);">Código / PIN de Acceso:</label>
+            <div style="display: flex; gap: 6px;">
+              <input type="text" id="pinInput_${m.id_partido}" value="${m.clave_acceso || ''}" placeholder="PIN" style="flex: 1; padding: 8px; text-align: center; font-weight: 700;">
+              <button class="btn btn-mini" title="Generar PIN aleatorio" onclick="generateRandomPin(${m.id_partido})">🎲 Generar</button>
+            </div>
+          </div>
+          <button class="btn btn-primary" onclick="assignReferee(${m.id_partido})">
+            💾 Guardar y Asignar
+          </button>
+        </div>
+
+        <div class="match-controls-row">
+          <span style="font-size: 0.85rem; color: var(--text-muted); font-weight: 700;">Control del partido:</span>
+          
+          ${m.estado === 'EN_CURSO' ? `
+            <button class="btn btn-timer btn-pause" onclick="pauseMatch(${m.id_partido})">⏸ Parar Arbitraje (Pausar)</button>
+          ` : ''}
+
+          ${m.estado === 'PAUSADO' ? `
+            <button class="btn btn-timer btn-start" onclick="resumeMatch(${m.id_partido})">▶ Reanudar Arbitraje</button>
+          ` : ''}
+
+          ${m.estado === 'PENDIENTE' ? `
+            <button class="btn btn-timer btn-start" onclick="resumeMatch(${m.id_partido})">▶ Iniciar Partido</button>
+          ` : ''}
+
+          ${m.estado !== 'FINALIZADO' ? `
+            <button class="btn btn-ghost" style="color: #f87171;" onclick="finishMatchAdmin(${m.id_partido})">🏁 Finalizar</button>
+          ` : '<span style="color: #f87171; font-size: 0.85rem; font-weight: 700;">Partido concluido</span>'}
+        </div>
+
+        <div class="lineup-quick-add">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+            <strong style="font-size: 0.85rem;">Convocatoria rápida de jugadores a este partido:</strong>
+          </div>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <select id="lineupPlayer_${m.id_partido}" style="background: #1e293b; color: white; padding: 6px 10px; border-radius: 6px; border: 1px solid var(--card-border); font-size: 0.85rem;">
+              ${playerOptions}
+            </select>
+            <select id="lineupTeam_${m.id_partido}" style="background: #1e293b; color: white; padding: 6px 10px; border-radius: 6px; border: 1px solid var(--card-border); font-size: 0.85rem;">
+              <option value="${m.id_local}">Equipo Local (${m.local_nombre})</option>
+              <option value="${m.id_visitante}">Equipo Visitante (${m.visitante_nombre})</option>
+            </select>
+            <button class="btn btn-secondary btn-mini" onclick="addPlayerToLineup(${m.id_partido})">➕ Convocar</button>
+          </div>
+        </div>
+      `;
+
+      return card;
+    }
+
+    function generateRandomPin(idPartido) {
+      const pin = 'ARB-' + Math.floor(1000 + Math.random() * 9000);
+      document.getElementById(`pinInput_${idPartido}`).value = pin;
+    }
+
+    async function assignReferee(idPartido) {
+      // El value del select tiene el formato "TIPO:id" (JUGADOR:3 / SUSTITUTO:1)
+      const valor = document.getElementById(`playerSelect_${idPartido}`).value;
+      let tipoArbitro = 'JUGADOR';
+      let idJugador = null;
+
+      if (valor) {
+        const [tipo, id] = valor.split(':');
+        tipoArbitro = tipo === 'SUSTITUTO' ? 'SUSTITUTO' : 'JUGADOR';
+        idJugador = Number(id);
+      }
+
+      const claveAcceso = document.getElementById(`pinInput_${idPartido}`).value.trim();
+
+      if (!claveAcceso) {
+        showToast('Debes indicar o generar una clave de acceso.', 'error');
+        return;
+      }
+
+      try {
+        const res = await fetch(`${API_BASE}/api/admin/partido/${idPartido}/asignar-arbitro`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ idJugador, tipoArbitro, claveAcceso })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Error al asignar');
+
+        showToast('¡Árbitro y clave asignados con éxito! Los datos del partido se conservan intactos.', 'success');
+        loadMatches();
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    }
+
+    async function pauseMatch(idPartido) {
+      if (!confirm('¿Deseas PARAR el arbitraje? La app del árbitro quedará congelada hasta que se reanude o se reasigne otro árbitro.')) return;
+      try {
+        const res = await fetch(`${API_BASE}/api/admin/partido/${idPartido}/pausar`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({})
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Error al pausar');
+        showToast('Arbitraje pausado.', 'success');
+        loadMatches();
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    }
+
+    async function resumeMatch(idPartido) {
+      try {
+        const res = await fetch(`${API_BASE}/api/admin/partido/${idPartido}/reanudar`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' }
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Error al reanudar');
+        showToast('Arbitraje reanudado.', 'success');
+        loadMatches();
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    }
+
+    async function finishMatchAdmin(idPartido) {
+      if (!confirm('¿Finalizar oficialmente el partido?')) return;
+      try {
+        const res = await fetch(`${API_BASE}/api/arbitro/partido/${idPartido}/estado`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ estado: 'FINALIZADO' })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Error al finalizar');
+        showToast('Partido finalizado.', 'success');
+        loadMatches();
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    }
+
+    async function addPlayerToLineup(idPartido) {
+      const idJugador = document.getElementById(`lineupPlayer_${idPartido}`).value;
+      const idEquipo = document.getElementById(`lineupTeam_${idPartido}`).value;
+
+      if (!idJugador) {
+        showToast('Selecciona un jugador primero.', 'error');
+        return;
+      }
+
+      try {
+        const res = await fetch(`${API_BASE}/api/admin/partido/${idPartido}/alineacion`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ idEquipo: Number(idEquipo), idJugador: Number(idJugador) })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Error al convocar');
+
+        showToast('Jugador añadido a la convocatoria del partido.', 'success');
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    }
+
+    function showToast(msg, type = 'success') {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.className = `toast ${type}`;
+      toast.classList.remove('hidden');
+      setTimeout(() => toast.classList.add('hidden'), 3500);
+    }
+  </script>
+</body>
+</html>

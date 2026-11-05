@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Panel del Árbitro - Liga Fútbol Sala</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div class="app-container">
+    
+    <!-- PANTALLA 1: LOGIN POR CLAVE / PIN -->
+    <section id="loginScreen" class="screen">
+      <div class="login-card">
+        <div class="badge-ref">⚽ ÁRBITRO OFICIAL</div>
+        <h1>Acceso al Partido</h1>
+        <p class="subtitle">Introduce el PIN o clave de acceso que se te ha asignado para el encuentro.</p>
+        
+        <form id="loginForm">
+          <div class="form-group">
+            <label for="claveAccesoInput">Clave de Acceso:</label>
+            <input type="text" id="claveAccesoInput" placeholder="Ej: ARBITRO-1234" required autocomplete="off" autofocus>
+          </div>
+          <button type="submit" class="btn btn-primary btn-block" id="loginBtn">Entrar al Partido</button>
+        </form>
+
+        <div style="margin-top: 24px; border-top: 1px solid var(--card-border); padding-top: 16px;">
+          <a href="admin.html" style="color: var(--accent-gold); font-size: 0.85rem; text-decoration: none; font-weight: 700;">⚙️ Acceso Panel Administrador (ismael)</a>
+        </div>
+        
+        <div id="loginError" class="alert-error hidden"></div>
+      </div>
+    </section>
+
+    <!-- PANTALLA 2: PANEL DE CONTROL EN DIRECTO -->
+    <section id="matchScreen" class="screen hidden">
+      <!-- Cabecera y Marcador -->
+      <header class="match-header">
+        <div class="match-meta">
+          <span id="matchStatusBadge" class="status-badge">PENDIENTE</span>
+          <button id="logoutBtn" class="btn-logout" title="Salir">Cerrar Sesión</button>
+        </div>
+
+        <div class="scoreboard">
+          <div class="team team-local">
+            <span id="localTeamName" class="team-name">Local</span>
+            <span id="localScore" class="score">0</span>
+          </div>
+          <div class="score-divider">:</div>
+          <div class="team team-visitante">
+            <span id="visitanteScore" class="score">0</span>
+            <span id="visitanteTeamName" class="team-name">Visitante</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- Cronómetro Digital -->
+      <div class="timer-card">
+        <div class="timer-display" id="timerDisplay">00:00</div>
+        <div class="minute-badge">Minuto Oficial: <strong id="currentMinute">1'</strong></div>
+        
+        <div class="timer-controls">
+          <button id="startTimerBtn" class="btn btn-timer btn-start">▶ Iniciar</button>
+          <button id="pauseTimerBtn" class="btn btn-timer btn-pause hidden">⏸ Pausar</button>
+          <button id="resetTimerBtn" class="btn btn-timer btn-ghost">🔄 Reset</button>
+          <div class="minute-adjust">
+            <button id="minuteMinusBtn" class="btn-mini" title="-1 Minuto">-1m</button>
+            <button id="minutePlusBtn" class="btn-mini" title="+1 Minuto">+1m</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pestañas de Equipos para Convocados -->
+      <div class="team-tabs">
+        <button id="tabLocalBtn" class="tab-btn active">Equipo Local</button>
+        <button id="tabVisitanteBtn" class="tab-btn">Equipo Visitante</button>
+      </div>
+
+      <!-- Listado de Convocados del Equipo Activo -->
+      <div class="lineup-container">
+        <div id="lineupList" class="lineup-list">
+          <div class="loading-lineup">Cargando alineaciones...</div>
+        </div>
+      </div>
+
+      <!-- Feed de Eventos en Tiempo Real (Timeline) -->
+      <section class="events-feed-section">
+        <div class="feed-header">
+          <h3>Acta de Eventos en Vivo</h3>
+          <span id="eventsCount" class="events-counter">0 eventos</span>
+        </div>
+        <div id="eventsList" class="events-list">
+          <div class="empty-events">Aún no se han registrado eventos en este partido.</div>
+        </div>
+      </section>
+
+      <!-- Botón de Fin de Partido -->
+      <div class="match-footer-actions">
+        <button id="finishMatchBtn" class="btn btn-danger btn-block">🏁 Finalizar Partido Oficial</button>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- Toast Flotante -->
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
