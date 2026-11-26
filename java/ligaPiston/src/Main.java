@@ -8,7 +8,7 @@ void main() {
     System.out.println("Generando equipos a partir de la tierlist de MySQL...");
     List<Equipo> equipos = GeneradorEquipos.generar();
 
-    System.out.println("Guardando equipos y generando el calendario ficticio...");
+    System.out.println("Guardando equipos y generando el calendario (12 jornadas, 4 equipos, ciclos sin repetir hasta completar todos contra todos)... ");
     List<Jornada> jornadas = LigaDAO.guardarLiga(equipos);
 
     if (jornadas == null) {
@@ -37,7 +37,7 @@ void main() {
 
     System.out.println();
     System.out.println("=".repeat(90));
-    System.out.println("CALENDARIO FICTICIO (IDA Y VUELTA)");
+    System.out.println("CALENDARIO GENERADO");
     System.out.println("=".repeat(90));
 
     for (Jornada jornada : jornadas) {

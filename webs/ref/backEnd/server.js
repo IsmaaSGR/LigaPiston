@@ -20,18 +20,47 @@ app.use('/resources/players', express.static(playersUploadDir));
 app.use(express.static(path.resolve(__dirname, '../frontEnd')));
 
 // ==========================================
-// AUTENTICACIÓN ADMIN (ismael / profeta1234)
+// AUTENTICACIÓN ADMIN
 // ==========================================
+const ADMIN_CONFIG_PATH = path.resolve(__dirname, '../../../config/admin.json');
+
+function readAdminConfig() {
+  try {
+    return JSON.parse(fs.readFileSync(ADMIN_CONFIG_PATH, 'utf8'));
+  } catch {
+    return { username: 'admin', password: 'changeme' };
+  }
+}
+
+function getAdminToken() {
+  const cfg = readAdminConfig();
+  return 'admin-token-' + Buffer.from(`${cfg.username}:${cfg.password}`).toString('base64');
+}
+
+function requireAdmin(req, res, next) {
+  const authHeader = req.headers['authorization'];
+  if (!authHeader) {
+    return res.status(401).json({ error: 'Acceso no autorizado. Inicia sesión como administrador.' });
+  }
+  const token = authHeader.replace(/^Bearer\s+/i, '').trim();
+  if (token !== getAdminToken()) {
+    return res.status(403).json({ error: 'Token inválido o sesión de administrador expirada.' });
+  }
+  next();
+}
+
 app.post('/api/admin/login', (req, res) => {
   const { username, password } = req.body || {};
+  const cfg = readAdminConfig();
   const userClean = (username || '').trim().toLowerCase();
   const passClean = (password || '').trim();
+  const expectedUser = (cfg.username || 'admin').trim().toLowerCase();
 
-  if (userClean === 'ismael' && passClean === 'profeta1234') {
+  if (userClean === expectedUser && passClean === String(cfg.password)) {
     return res.json({
       ok: true,
-      token: 'admin-token-' + Buffer.from('ismael:profeta1234').toString('base64'),
-      user: 'ismael'
+      token: getAdminToken(),
+      user: cfg.username || 'admin'
     });
   }
   return res.status(401).json({ error: 'Credenciales de administrador incorrectas.' });
@@ -451,5 +480,7 @@ app.post('/api/arbitro/partido/:idPartido/estado', async (req, res) => {
 });
 
 app.listen(PORT, '0.0.0.0', () => {
+  const adminCfg = readAdminConfig();
   console.log(`[Árbitro App] Servidor activo en http://localhost:${PORT}`);
+  console.log(`[Admin] Usuario: ${adminCfg.username} | Password: ${adminCfg.password}`);
 });

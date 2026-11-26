@@ -1,96 +1,115 @@
-# Ecosistema Web - Liga Fútbol Sala (ProyectoLiga)
+# ProyectoLiga - Liga Fútbol Sala
 
-Plataforma web completa para la gestión de la liga: votación de Tierlists por Drag & Drop con sistema anti-trolleos y aplicación en tiempo real para el arbitraje oficial.
+Proyecto completo para gestionar una liga de fútbol sala de **4 equipos** con:
+- **Panel Admin Unificado** (temporadas/BBDD, equipos, horarios, partidos, corrección de goles/eventos).
+- **Web Tierlist** (votación jugadores/sustitutos, moderación, cálculo de tierlist).
+- **Web Árbitro** (acta en directo, goles/tarjetas, pausa/reanudación).
+- **MySQL** como base de datos (compatible con despliegue en VM Oracle Cloud estudiante).
 
----
+## Credenciales Admin
 
-## 🔑 Credenciales de Acceso
+- El usuario/contraseña admin se genera en `config/admin.json`.
+- También se muestra en consola al iniciar los servidores.
+- **Usuario actual:** `admin`
+- **Contraseña actual:** ver `config/admin.json` (generada aleatoriamente).
 
-* **Administrador (Ambas Webs):**
-  * **Usuario:** `ismael`
-  * **Contraseña:** `profeta1234`
-* **Base de Datos MySQL:**
-  * **Usuario:** `root`
-  * **Contraseña:** `2003`
-  * **Base de datos:** `liga_futbol`
+> Cambia la contraseña editando `config/admin.json` si lo necesitas.
 
----
+## Arranque más fácil (Docker / recomendado)
 
-## 📁 Estructura del Proyecto
+Requisitos: **Docker** y **Docker Compose**.
+
+```bash
+docker compose up -d --build
+```
+
+Eso levanta MySQL, importa `schema.sql`, y arranca los dos servidores.
+
+URLs:
+- Admin Unificado: http://localhost:3000/admin.html
+- Tierlist: http://localhost:3000/index.html
+- Equipos/Calendario: http://localhost:3000/equipos.html
+- Árbitro: http://localhost:3001/index.html
+
+Para parar:
+```bash
+docker compose down
+```
+
+> Si quieres cambiar credenciales de BD antes de arrancar, copia `.env.example` a `.env`.
+
+## Arranque en Windows (sin Docker)
+
+1. Instala **Node.js LTS** y **MySQL/MariaDB**.
+2. Importa `schema.sql` (`mysql -u root -p < schema.sql` o `importar_base_de_datos.bat`).
+3. Revisa `.env` en `webs/tier/backEnd/.env` y `webs/ref/backEnd/.env` (puedes partir de `.env.example`).
+4. Instala dependencias:
+   ```bat
+   cd webs\tier\backEnd && npm install
+   cd ..\..\ref\backEnd && npm install
+   ```
+5. Ejecuta `iniciar_todo.bat`.
+
+## Despliegue en Google Cloud (fácil)
+
+### Opción A: Compute Engine + Docker (la más fácil)
+
+1. Crea una VM Ubuntu en **Compute Engine**.
+2. Abre firewall TCP: `22`, `3000`, `3001`.
+3. Instala Docker en la VM.
+4. Sube el proyecto y ejecuta:
+   ```bash
+   docker compose up -d --build
+   ```
+5. Entra a `http://IP_EXTERNA:3000/admin.html`.
+
+### Opción B: Compute Engine + Node/PM2 (sin Docker)
+
+1. Crea VM Ubuntu y abre puertos `22,3000,3001`.
+2. Sube/clona el proyecto.
+3. Ejecuta:
+   ```bash
+   bash deploy/gcp/setup-vm.sh
+   sudo mysql < schema.sql
+   # ajusta webs/*/backEnd/.env
+   bash deploy/gcp/start-pm2.sh
+   ```
+
+> También puedes usar **Cloud SQL para MySQL**: solo cambia `DB_HOST/USER/PASSWORD/PORT` en los `.env`.
+
+## Funciones del Admin Unificado
+
+- **Temporadas/BBDD**: crear BBDD vacía desde `schema.sql`, activar temporada, resetear/vaciar BBDD activa.
+- **Equipos**: crear 4 equipos por defecto y renombrar equipos.
+- **Calendario**: generar 12/15/18 jornadas para 4 equipos, 2 partidos por jornada.
+- **Corrección de partidos**: editar marcador, estado, minuto, fecha; añadir/eliminar eventos (GOL/ASISTENCIA/AMARILLA/ROJA); asignar árbitro/PIN, pausar/reanudar. Recalcula clasificación.
+
+## Regla de calendario
+
+4 equipos, todos juegan cada jornada, 2 partidos por jornada. No se repite enfrentamiento hasta completar todos contra todos:
+
+- J1: 1 vs 2, 3 vs 4
+- J2: 1 vs 3, 2 vs 4
+- J3: 1 vs 4, 2 vs 3
+- J4: repite ciclo (alternando local/visitante por ciclo)
+
+12 jornadas = 4 ciclos · 15 = 5 ciclos · 18 = 6 ciclos.
+
+## Estructura
 
 ```text
 ProyectoLiga/
-├── resources/
-│   └── players/               # Fotos de avatares subidas desde la web
+├── config/                  # admin.json (password random), runtime.json (BBDD activa)
+├── schema.sql               # Esquema MySQL completo
 ├── webs/
-│   ├── ref/                   # WEB 2: Webapp para el Árbitro
-│   │   ├── backEnd/           # Servidor Node.js (Puerto 3001)
-│   │   └── frontEnd/          # App móvil árbitro + Panel Admin de Partidos
-│   └── tier/                  # WEB 1: Plataforma Votación Tierlist
-│       ├── backEnd/           # Servidor Node.js (Puerto 3000)
-│       └── frontEnd/          # Tablero Tierlist + Panel Admin de Jugadores/Sustitutos y Moderación
-├── java/ligaPiston/           # App Java: lee la BBDD, genera equipos y calendario, y los guarda en MySQL
-├── schema.sql                 # Esquema MySQL completo
-├── migracion_sustitutos.sql   # Migración aditiva (tierlist de sustitutos + flag árbitro)
-├── migracion_sustitutos_votantes.sql  # Votantes de sustitutos = jugadores (misma clave)
-├── iniciar_todo.bat           # 🚀 Inicia ambas webs con un solo clic
-├── iniciar_tierlist.bat       # Inicia Web 1 (Puerto 3000)
-└── iniciar_arbitro.bat        # Inicia Web 2 (Puerto 3001)
+│   ├── tier/                # Puerto 3000: tierlist + admin unificado
+│   └── ref/                 # Puerto 3001: árbitro
+├── java/ligaPiston/         # Generador Java (legacy/soporte)
+└── resources/players/       # Fotos
 ```
 
----
+## Notas
 
-## 🌐 Direcciones Web
-
-| Aplicación | Vista Pública / Árbitro | Panel de Administración (`ismael` / `profeta1234`) |
-| :--- | :--- | :--- |
-| **Web 1: Tierlist** | [http://localhost:3000](http://localhost:3000) | [http://localhost:3000/admin.html](http://localhost:3000/admin.html) |
-| **Web 1: Tierlist Sustitutos** | [http://localhost:3000/sustitutos.html](http://localhost:3000/sustitutos.html) | [http://localhost:3000/admin_sustitutos.html](http://localhost:3000/admin_sustitutos.html) |
-| **Web 1: Equipos y Calendario** | [http://localhost:3000/equipos.html](http://localhost:3000/equipos.html) | — |
-| **Web 2: Árbitro** | [http://localhost:3001](http://localhost:3001) | [http://localhost:3001/admin.html](http://localhost:3001/admin.html) |
-
-> El panel de admin de la Web 1 incluye un selector arriba para cambiar entre **Tierlist Jugadores** y **Tierlist Sustitutos**.
-
----
-
-## ⚽ Funcionalidades Destacadas
-
-> 🔒 **Modo anti-capturas en la votación (`/index.html`):** al identificarse con la clave, la página bloquea los atajos de captura (Imprimir pantalla, Ctrl/Cmd+Shift+S, Ctrl/Cmd+Shift+3/4/5), la impresión y el guardado de la página, limpia el portapapeles y muestra un escudo si la ventana pierde el foco. Se desactiva al enviar la votación.
-
-### 1. Panel de Administración de la Tierlist (`/admin.html`)
-* **Subida en vivo de jugadores:** Solo el administrador puede subir avatares y nombres de jugadores.
-* **Sistema Anti-Trolleos (Aceptar / Rechazar Votaciones):**
-  * Cuando un jugador vota su tierlist desde la web pública, esta **NO entra directamente** a la base de datos definitiva.
-  * Queda en una cola de moderación visible únicamente para ti en el panel de admin.
-  * Puedes hacer clic en `👁️ Ver Elecciones` para ver qué jugadores puso en cada tier.
-  * Si la tierlist es coherente, pulsas **`✅ Aceptar`** y se transfiere automáticamente a la tabla oficial `votos_tierlist` para que tu programa en Java la procese.
-  * Si es una broma o trolleo, pulsas **`❌ Rechazar`** y se descarta de inmediato sin alterar la base de datos oficial.
-
-### 2. Tierlist de Sustitutos y Flag de Árbitro (`/sustitutos.html` y `/admin_sustitutos.html`)
-* **La votan los mismos jugadores y con la misma clave** que la tierlist normal; no hay claves propias para sustitutos.
-* Cada jugador puede votar una vez cada tierlist (normal y sustitutos) de forma independiente (`voto_completado` y `voto_completado_sustitutos`).
-* Los votos pasan por la misma cola de moderación (`envios_tierlist_sustitutos`, `votos_tierlist_sustitutos_borrador`) antes de llegar a `votos_tierlist_sustitutos`.
-* **Flag `arbitro`:** columna booleana en `sustitutos`. Se gestiona desde la app Java (`UPDATE sustitutos SET arbitro = 1/0 WHERE ...`).
-* Cuando `arbitro = 1`, el sustituto aparece automáticamente en el selector de árbitros de la Web 2, junto a los jugadores.
-* Los partidos guardan `tipo_arbitro` (`JUGADOR` / `SUSTITUTO`) para saber a qué tabla pertenece `id_arbitro`.
-
-### 3. Generación de Equipos y Calendario (`/equipos.html`)
-* **App Java (`java/ligaPiston/src/Main.java`):**
-  * Lee la tierlist definitiva de MySQL (`JugadorDAO.obtenerTier1()` … `obtenerPorteros()`).
-  * Genera **4 equipos equilibrados**: cada equipo recibe un jugador de cada tier (1-5) y un portero, barajando el orden en cada ejecución.
-  * Genera un **calendario ficticio a doble vuelta**: 6 jornadas y 12 partidos, un sábado por jornada (18:00 y 20:00).
-  * Guarda todo en MySQL (`equipos`, `equipo_jugadores`, `clasificacion`, `jornadas`, `partidos`). Al regenerar, borra la liga anterior para no duplicar.
-* **Web animada (`/equipos.html`):**
-  * Muestra los 4 equipos en columnas. **No hay reproducción automática:** cada clic en **▶ Siguiente jugador** revela un único jugador, en orden Tier 1 → Tier 5 → Porteros, con carga ficticia y animación de entrada.
-  * Botones **▶ Siguiente jugador**, **⚡ Revelar todo** y **↻ Reiniciar**.
-  * Al terminar los 24 jugadores, se desbloquea el calendario con las 6 jornadas y sus partidos.
-  * Datos servidos por `GET /api/equipos` y `GET /api/calendario` desde el backend del puerto 3000.
-
-### 4. Panel Central de Partidos y Cambio de Árbitro a Mitad de Partido (`/admin.html`)
-* **Asignar Árbitro:** Selecciona a cualquier jugador de la BBDD (o sustituto con `arbitro = 1`) desde un menú desplegable y genera un código PIN (aleatorio o manual).
-* **Parar el Arbitraje:** Pulsa el botón `⏸ Parar Arbitraje` para congelar el partido. La aplicación del árbitro en el móvil queda pausada.
-* **Reasignar a Mitad de Partido:** Si el árbitro se tiene que marchar, seleccionas al nuevo jugador de la BBDD, le generas una nueva clave de acceso y pulsas `Guardar y Asignar`.
-* **Reanudar:** Pulsas `▶ Reanudar Arbitraje`. El nuevo árbitro inicia sesión con su nuevo PIN y:
-  * El cronómetro se sitúa exactamente en el minuto en que se pausó.
-  * El marcador (goles) y el historial de tarjetas se conservan al 100%.
-
+- Las temporadas/BBDD creadas desde admin son bases MySQL nuevas con el esquema vacío.
+- El admin unificado usa `config/runtime.json` para saber qué BBDD está activa.
+- Para corregir errores humanos del árbitro: usa **Partidos & Correcciones** en `admin.html`.

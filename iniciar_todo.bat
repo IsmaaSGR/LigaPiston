@@ -28,15 +28,14 @@ start http://localhost:3001
 echo.
 echo ========================================================
 echo   SERVIDORES ACTIVOS:
-echo   - Tierlist: http://localhost:3000
-echo   - Admin Tierlist: http://localhost:3000/admin.html
+echo   - Admin Unificado: http://localhost:3000/admin.html
+echo   - Tierlist: http://localhost:3000/index.html
 echo   - Tierlist Sustitutos: http://localhost:3000/sustitutos.html
 echo   - Admin Sustitutos: http://localhost:3000/admin_sustitutos.html
 echo   - Equipos y Calendario: http://localhost:3000/equipos.html
 echo   - Arbitro:  http://localhost:3001
-echo   - Admin Arbitro:  http://localhost:3001/admin.html
 echo.
-echo   (Credenciales Admin: ismael / profeta1234)
+echo   (Credenciales Admin: ver config/admin.json - se muestran al iniciar)
 echo.
 echo   ESTA ES LA UNICA VENTANA DE CONTROL.
 echo   Para APAGAR los servidores y salir, pulsa cualquier tecla.

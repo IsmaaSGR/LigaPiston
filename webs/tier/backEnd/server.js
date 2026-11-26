@@ -5,6 +5,7 @@ const fs = require('fs');
 const multer = require('multer');
 const pool = require('./db');
 const crearRouterSustitutos = require('./sustitutos');
+const crearAdminLigaRouter = require('./adminLiga');
 require('dotenv').config({ path: path.resolve(__dirname, '.env') });
 
 const app = express();
@@ -56,7 +57,20 @@ app.use(express.static(path.resolve(__dirname, '../frontEnd')));
 // ==========================================
 // SEGURIDAD Y AUTENTICACIÓN ADMIN
 // ==========================================
-const ADMIN_TOKEN = 'admin-token-' + Buffer.from('ismael:profeta1234').toString('base64');
+const ADMIN_CONFIG_PATH = path.resolve(__dirname, '../../../config/admin.json');
+
+function readAdminConfig() {
+  try {
+    return JSON.parse(fs.readFileSync(ADMIN_CONFIG_PATH, 'utf8'));
+  } catch {
+    return { username: 'admin', password: 'changeme' };
+  }
+}
+
+function getAdminToken() {
+  const cfg = readAdminConfig();
+  return 'admin-token-' + Buffer.from(`${cfg.username}:${cfg.password}`).toString('base64');
+}
 
 function requireAdmin(req, res, next) {
   const authHeader = req.headers['authorization'];
@@ -64,7 +78,7 @@ function requireAdmin(req, res, next) {
     return res.status(401).json({ error: 'Acceso no autorizado. Inicia sesión como administrador.' });
   }
   const token = authHeader.replace(/^Bearer\s+/i, '').trim();
-  if (token !== ADMIN_TOKEN) {
+  if (token !== getAdminToken()) {
     return res.status(403).json({ error: 'Token inválido o sesión de administrador expirada.' });
   }
   next();
@@ -73,14 +87,16 @@ function requireAdmin(req, res, next) {
 // POST /api/admin/login
 app.post('/api/admin/login', (req, res) => {
   const { username, password } = req.body || {};
+  const cfg = readAdminConfig();
   const userClean = (username || '').trim().toLowerCase();
   const passClean = (password || '').trim();
+  const expectedUser = (cfg.username || 'admin').trim().toLowerCase();
 
-  if (userClean === 'ismael' && passClean === 'profeta1234') {
+  if (userClean === expectedUser && passClean === String(cfg.password)) {
     return res.json({
       ok: true,
-      token: ADMIN_TOKEN,
-      user: 'ismael'
+      token: getAdminToken(),
+      user: cfg.username || 'admin'
     });
   }
   return res.status(401).json({ error: 'Usuario o contraseña de administrador incorrectos.' });
@@ -647,10 +663,18 @@ app.get('/api/calendario', async (req, res) => {
 });
 
 // ==========================================
+// ADMIN LIGA / TEMPORADAS / CALENDARIO / CORRECCIONES
+// ==========================================
+app.use(crearAdminLigaRouter({ requireAdmin }));
+
+// ==========================================
 // TIERLIST DE SUSTITUTOS (router independiente)
 // ==========================================
 app.use(crearRouterSustitutos({ requireAdmin, upload }));
 
 app.listen(PORT, '0.0.0.0', () => {
+  const adminCfg = readAdminConfig();
   console.log(`[Tierlist App] Servidor activo en http://localhost:${PORT}`);
+  console.log(`[Admin] Usuario: ${adminCfg.username} | Password: ${adminCfg.password}`);
+  console.log(`[Admin] Panel unificado: http://localhost:${PORT}/admin.html`);
 });

@@ -6,89 +6,71 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Genera un calendario ficticio de liga a doble vuelta (ida y vuelta).
- *
- * Con 4 equipos salen 6 jornadas y 2 partidos por jornada. Cada jornada
- * se juega un sábado, con partidos a las 18:00 y a las 20:00.
+ * Genera calendario para 4 equipos en ciclos de 3 jornadas.
+ * En cada ciclo se juegan todos contra todos sin repetir enfrentamientos:
+ *   J1: 1v2, 3v4
+ *   J2: 1v3, 2v4
+ *   J3: 1v4, 2v3
+ * A partir de J4 se repite el ciclo (alternando local/visitante por ciclo).
+ * Configuraciones válidas: 12, 15 o 18 jornadas (2 partidos por jornada).
  */
 public class GeneradorCalendario {
 
     private static final LocalTime PRIMER_HORARIO = LocalTime.of(18, 0);
     private static final LocalTime SEGUNDO_HORARIO = LocalTime.of(20, 0);
+    public static final int JORNADAS_POR_DEFECTO = 12;
 
     private GeneradorCalendario() {
     }
 
     public static List<Jornada> generar(List<Equipo> equipos) {
-        return generar(equipos, proximoSabado());
+        return generar(equipos, proximoSabado(), JORNADAS_POR_DEFECTO);
     }
 
     public static List<Jornada> generar(List<Equipo> equipos, LocalDate primeraFecha) {
-        if (equipos.size() < 2 || equipos.size() % 2 != 0) {
-            throw new IllegalArgumentException("Se necesitan un número par de equipos (mínimo 2).");
+        return generar(equipos, primeraFecha, JORNADAS_POR_DEFECTO);
+    }
+
+    public static List<Jornada> generar(List<Equipo> equipos, LocalDate primeraFecha, int totalJornadas) {
+        if (equipos.size() != 4) {
+            throw new IllegalArgumentException("Se requieren exactamente 4 equipos.");
+        }
+        if (totalJornadas != 12 && totalJornadas != 15 && totalJornadas != 18) {
+            throw new IllegalArgumentException("Las jornadas deben ser 12, 15 o 18.");
         }
 
-        List<Integer> orden = new ArrayList<>();
-        for (Equipo equipo : equipos) {
-            orden.add(equipo.getId());
-        }
+        List<Integer> ids = new ArrayList<>();
+        for (Equipo equipo : equipos) ids.add(equipo.getId());
+        int t1 = ids.get(0), t2 = ids.get(1), t3 = ids.get(2), t4 = ids.get(3);
 
-        // Rondas de la primera vuelta (método del círculo)
-        List<List<int[]>> rondas = new ArrayList<>();
-        int numeroRondas = equipos.size() - 1;
-        int partidosPorRonda = equipos.size() / 2;
-
-        for (int ronda = 0; ronda < numeroRondas; ronda++) {
-            List<int[]> partidos = new ArrayList<>();
-
-            for (int i = 0; i < partidosPorRonda; i++) {
-                int local = orden.get(i);
-                int visitante = orden.get(equipos.size() - 1 - i);
-
-                if (ronda % 2 == 1) {
-                    int intercambio = local;
-                    local = visitante;
-                    visitante = intercambio;
-                }
-
-                partidos.add(new int[]{local, visitante});
-            }
-
-            rondas.add(partidos);
-
-            // Rotar todos menos el primero
-            orden.add(1, orden.remove(orden.size() - 1));
-        }
-
-        // Segunda vuelta: mismos emparejamientos con local y visitante invertidos
-        int totalPrimeraVuelta = rondas.size();
-        for (int ronda = 0; ronda < totalPrimeraVuelta; ronda++) {
-            List<int[]> partidos = new ArrayList<>();
-            for (int[] partido : rondas.get(ronda)) {
-                partidos.add(new int[]{partido[1], partido[0]});
-            }
-            rondas.add(partidos);
-        }
+        List<int[][]> rondasBase = new ArrayList<>();
+        rondasBase.add(new int[][]{{t1, t2}, {t3, t4}});
+        rondasBase.add(new int[][]{{t1, t3}, {t2, t4}});
+        rondasBase.add(new int[][]{{t1, t4}, {t2, t3}});
 
         List<Jornada> jornadas = new ArrayList<>();
+        for (int j = 1; j <= totalJornadas; j++) {
+            int cycleIndex = (j - 1) / 3;
+            int roundIndex = (j - 1) % 3;
+            boolean swap = cycleIndex % 2 == 1;
+            int[][] base = rondasBase.get(roundIndex);
 
-        for (int i = 0; i < rondas.size(); i++) {
-            LocalDate fecha = primeraFecha.plusWeeks(i);
-            Jornada jornada = new Jornada(i + 1, fecha);
+            LocalDate fecha = primeraFecha.plusWeeks(j - 1);
+            Jornada jornada = new Jornada(j, fecha);
 
-            List<int[]> partidos = rondas.get(i);
-            for (int j = 0; j < partidos.size(); j++) {
-                LocalTime hora = (j == 0) ? PRIMER_HORARIO : SEGUNDO_HORARIO;
-                jornada.agregarPartido(new PartidoCalendario(
-                        partidos.get(j)[0],
-                        partidos.get(j)[1],
-                        fecha.atTime(hora)
-                ));
+            for (int p = 0; p < base.length; p++) {
+                int local = base[p][0];
+                int visitante = base[p][1];
+                if (swap) {
+                    int tmp = local;
+                    local = visitante;
+                    visitante = tmp;
+                }
+                LocalTime hora = (p == 0) ? PRIMER_HORARIO : SEGUNDO_HORARIO;
+                jornada.agregarPartido(new PartidoCalendario(local, visitante, fecha.atTime(hora)));
             }
-
             jornadas.add(jornada);
         }
-
         return jornadas;
     }
 

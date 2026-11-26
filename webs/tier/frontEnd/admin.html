@@ -3,674 +3,404 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Admin - Gestión de Jugadores y Moderación | Liga Fútbol Sala</title>
+  <title>Admin Unificado - Liga Fútbol Sala</title>
   <link rel="stylesheet" href="style.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
   <style>
-    .admin-wrapper { max-width: 1050px; margin: 0 auto; padding: 20px; }
-    .auth-box { max-width: 400px; margin: 60px auto; background: var(--card-bg); padding: 30px; border-radius: 12px; border: 1px solid var(--card-border); text-align: center; }
-    .grid-admin { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 24px; margin-bottom: 30px; }
-    @media (max-width: 850px) { .grid-admin { grid-template-columns: 1fr; } }
-    .admin-card { background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 12px; padding: 20px; }
-    .players-table { width: 100%; border-collapse: collapse; margin-top: 14px; font-size: 0.9rem; }
-    .players-table th, .players-table td { padding: 10px; text-align: left; border-bottom: 1px solid var(--card-border); }
-    .players-table img { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; vertical-align: middle; margin-right: 8px; }
-    .top-nav { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; border-bottom: 1px solid var(--card-border); padding-bottom: 16px; flex-wrap: wrap; gap: 12px; }
-    .nav-links a { color: var(--accent-blue); text-decoration: none; font-weight: 600; margin-left: 16px; }
-
-    /* Selector de tipo de tierlist (Jugadores / Sustitutos) */
-    .admin-mode-switch { display: flex; gap: 8px; background: #0f172a; border: 1px solid var(--card-border); border-radius: 10px; padding: 6px; margin-bottom: 24px; }
-    .admin-mode-switch a { flex: 1; text-align: center; padding: 10px 14px; border-radius: 8px; text-decoration: none; font-weight: 800; font-size: 0.95rem; color: var(--text-muted); transition: all 0.15s ease; }
-    .admin-mode-switch a.active { background: var(--accent-blue); color: #04121f; }
-    .admin-mode-switch a:not(.active):hover { background: #1e293b; color: white; }
-    
-    .moderation-section { background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 12px; padding: 20px; margin-top: 24px; }
-    .pending-card { background: #0f172a; border: 1px solid var(--card-border); border-radius: 10px; padding: 16px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; }
-    .pending-user { display: flex; align-items: center; gap: 12px; }
-    .pending-actions { display: flex; gap: 8px; }
-    .modal-preview-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; max-height: 450px; overflow-y: auto; padding: 10px 0; }
-    .preview-vote-card { background: #0f172a; border: 1px solid var(--card-border); border-radius: 8px; padding: 8px; text-align: center; font-size: 0.8rem; }
+    :root { --bg:#0b1220; --panel:#111827; --panel2:#0f172a; --border:#334155; --muted:#94a3b8; --text:#f8fafc; --accent:#38bdf8; --ok:#10b981; --warn:#f59e0b; --bad:#ef4444; }
+    body { background: linear-gradient(180deg,#0b1220,#111827); color:var(--text); font-family:'Outfit',sans-serif; margin:0; }
+    .wrap{max-width:1400px;margin:0 auto;padding:20px;}
+    .auth{max-width:420px;margin:60px auto;background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:28px;}
+    .card{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:18px;margin-bottom:18px;}
+    .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+    .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;}
+    @media(max-width:1000px){.grid2,.grid3{grid-template-columns:1fr;}}
+    h1,h2,h3{margin:0 0 10px 0;} p{margin:0 0 10px 0;}
+    .muted{color:var(--muted);font-size:.9rem;}
+    input,select,textarea{width:100%;box-sizing:border-box;background:#0b1220;color:var(--text);border:1px solid var(--border);border-radius:8px;padding:10px 12px;font:inherit;}
+    label{display:block;font-size:.85rem;color:var(--muted);margin-bottom:6px;font-weight:600;}
+    .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;}
+    .btn{border:0;border-radius:8px;padding:10px 14px;font-weight:700;cursor:pointer;font:inherit;}
+    .btn:disabled{opacity:.6;cursor:not-allowed;}
+    .btn-primary{background:var(--accent);color:#082f49;} .btn-ok{background:var(--ok);color:#052e1a;} .btn-warn{background:var(--warn);color:#1f1300;} .btn-bad{background:var(--bad);color:white;} .btn-ghost{background:#1e293b;color:var(--text);border:1px solid var(--border);} .btn-mini{padding:6px 10px;font-size:.82rem;}
+    table{width:100%;border-collapse:collapse;font-size:.9rem;} th,td{padding:10px;border-bottom:1px solid var(--border);text-align:left;vertical-align:top;}
+    th{color:var(--muted);font-size:.8rem;text-transform:uppercase;letter-spacing:.04em;}
+    .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px;}
+    .tab{background:#1e293b;color:var(--muted);border:1px solid var(--border);padding:10px 14px;border-radius:10px;cursor:pointer;font-weight:700;}
+    .tab.active{background:var(--accent);color:#082f49;border-color:var(--accent);}
+    .hidden{display:none !important;}
+    .pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:.75rem;font-weight:800;background:#1e293b;border:1px solid var(--border);}
+    .ok{color:#34d399;} .bad{color:#f87171;} .warn{color:#fbbf24;}
+    .topbar{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:18px;flex-wrap:wrap;}
+    .toast{position:fixed;right:20px;bottom:20px;background:#111827;border:1px solid var(--border);padding:12px 16px;border-radius:10px;z-index:9999;max-width:420px;}
+    .toast.success{border-color:#065f46;} .toast.error{border-color:#7f1d1d;}
+    .section{display:none;} .section.active{display:block;}
+    .mono{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;}
+    .scroll{max-height:420px;overflow:auto;}
+    .small{font-size:.82rem;color:var(--muted);}
+    .match-box{border:1px solid var(--border);border-radius:10px;padding:12px;margin-bottom:10px;background:var(--panel2);}
   </style>
 </head>
 <body>
-  <div class="admin-wrapper">
-    <!-- PANTALLA DE ACCESO (SE QUITA COMPLETAMENTE AL INICIAR SESIÓN) -->
-    <div id="adminAuthSection" class="auth-box">
-      <span class="badge" style="background: rgba(59, 130, 246, 0.2); color: var(--accent-blue);">ADMIN CENTRAL</span>
-      <h2 style="margin: 12px 0;">Acceso Administrador</h2>
-      <p style="color: var(--text-muted); margin-bottom: 20px; font-size: 0.9rem;">
-        Introduce tus credenciales para acceder a la gestión de jugadores y moderación.
-      </p>
-      <form id="adminLoginForm">
-        <div class="form-group" style="text-align: left;">
-          <label for="adminUser">Usuario:</label>
-          <input type="text" id="adminUser" required placeholder="Usuario (ismael)" autocomplete="username">
-        </div>
-        <div class="form-group" style="text-align: left;">
-          <label for="adminPass">Contraseña:</label>
-          <input type="password" id="adminPass" required placeholder="Contraseña" autocomplete="current-password">
-        </div>
-        <button type="submit" class="btn btn-primary btn-block" id="loginSubmitBtn">Iniciar Sesión</button>
+  <div class="wrap">
+    <div id="authBox" class="auth">
+      <h1>Panel Admin Unificado</h1>
+      <p class="muted">Acceso central para liga, equipos, horarios, partidos, goles y temporadas.</p>
+      <form id="loginForm">
+        <div style="margin-bottom:12px;"><label>Usuario</label><input id="loginUser" autocomplete="username" required></div>
+        <div style="margin-bottom:12px;"><label>Contraseña</label><input id="loginPass" type="password" autocomplete="current-password" required></div>
+        <button class="btn btn-primary" style="width:100%;" type="submit">Entrar</button>
       </form>
-      <div id="loginErrorMsg" class="alert-error hidden" style="margin-top: 14px; color: #fca5a5;"></div>
+      <div id="loginErr" class="bad small" style="margin-top:10px;"></div>
     </div>
 
-    <!-- PANEL PRINCIPAL ADMIN (TOTALMENTE OCULTO HASTA QUE SE AUTENTIQUE) -->
-    <div id="adminDashboard" style="display: none;">
-      <!-- SELECTOR: QUÉ TIERLIST QUIERES GESTIONAR -->
-      <div class="admin-mode-switch">
-        <a href="admin.html" class="active">👥 Tierlist Jugadores</a>
-        <a href="admin_sustitutos.html">🧤 Tierlist Sustitutos</a>
-      </div>
-
-      <div class="top-nav">
+    <div id="app" class="hidden">
+      <div class="topbar">
         <div>
-          <span class="badge">Fútbol Sala</span>
-          <h1 style="font-size: 1.6rem; margin-top: 4px;">Panel de Jugadores y Moderación</h1>
+          <h1 style="margin-bottom:2px;">Admin Unificado - Liga Fútbol Sala</h1>
+          <div class="muted">BBDD activa: <span id="activeDbLabel" class="mono pill"></span> · Usuario: <span id="adminUserLabel" class="mono"></span></div>
         </div>
-        <div class="nav-links">
-          <a href="index.html">⬅ Ver Votación Tierlist</a>
-          <a href="sustitutos.html">🧤 Ver Votación Sustitutos</a>
-          <a href="http://localhost:3001/admin.html" target="_blank">⚽ Admin Árbitros (Web 2)</a>
-          <button id="adminLogoutBtn" class="btn btn-ghost" style="margin-left: 14px; padding: 6px 12px;">Cerrar Sesión</button>
+        <div class="row">
+          <a href="index.html" class="btn btn-ghost btn-mini" style="text-decoration:none;">Tierlist</a>
+          <a href="equipos.html" class="btn btn-ghost btn-mini" style="text-decoration:none;">Equipos</a>
+          <a href="http://localhost:3001/admin.html" target="_blank" class="btn btn-ghost btn-mini" style="text-decoration:none;">Admin Árbitro (legacy)</a>
+          <button class="btn btn-ghost btn-mini" id="logoutBtn">Cerrar sesión</button>
         </div>
       </div>
 
-      <!-- SECCIÓN 1: MODERACIÓN ANTI-TROLLEOS Y CÁLCULO DE MEDIAS -->
-      <section class="moderation-section">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 12px;">
-          <div>
-            <h3>🛡️ Votaciones Pendientes de Revisión (Anti-Trolleos)</h3>
-            <p style="color: var(--text-muted); font-size: 0.85rem; margin-top: 2px;">
-              Revisa la tierlist hecha por cada jugador antes de incorporarla a la BBDD.
-            </p>
-          </div>
-          <div style="display: flex; gap: 10px; flex-wrap: wrap;">
-            <button class="btn btn-mini" onclick="loadPendingTierlists()">🔄 Actualizar</button>
-            <button id="btnCalcularTierlist" class="btn btn-primary" onclick="calcularTierlistDefinitiva()" style="font-weight: 800; background: #f59e0b; color: #000;">
-              ⚡ Calcular Tierlist Definitiva (Medias)
-            </button>
-          </div>
-        </div>
+      <div class="tabs">
+        <button class="tab active" data-tab="temporadas">Temporadas / BBDD</button>
+        <button class="tab" data-tab="equipos">Equipos & Calendario</button>
+        <button class="tab" data-tab="partidos">Partidos & Correcciones</button>
+        <button class="tab" data-tab="tierlist">Tierlist Jugadores</button>
+        <button class="tab" data-tab="sustitutos">Tierlist Sustitutos</button>
+      </div>
 
-        <div id="pendingTierlistsList">
-          <div style="text-align: center; color: var(--text-muted); padding: 20px;">Cargando votaciones pendientes...</div>
+      <section id="tab-temporadas" class="section active">
+        <div class="grid2">
+          <div class="card">
+            <h2>Temporadas / Bases de datos</h2>
+            <p class="muted">Crea una BBDD vacía como la actual para probar o guarrear sin tocar la principal. Puedes activar la temporada que quieras.</p>
+            <div class="row" style="margin-bottom:10px;">
+              <div style="flex:1;min-width:220px;"><label>Nombre BBDD (opcional)</label><input id="newSeasonName" placeholder="liga_futbol_prueba_1"></div>
+              <div style="flex:1;min-width:220px;"><label>Etiqueta</label><input id="newSeasonLabel" placeholder="Temporada de prueba"></div>
+            </div>
+            <div class="row">
+              <label style="display:flex;gap:8px;align-items:center;margin:0;"><input type="checkbox" id="newSeasonActivate" style="width:auto;"> Activar al crear</label>
+              <button class="btn btn-primary" id="createSeasonBtn">Crear BBDD vacía</button>
+              <button class="btn btn-warn" id="resetSeasonBtn">Resetear BBDD activa (vaciar)</button>
+            </div>
+            <div class="small" style="margin-top:10px;">La creación usa el <span class="mono">schema.sql</span> del proyecto. Resetear borra datos de la BBDD seleccionada/activa.</div>
+          </div>
+          <div class="card">
+            <h2>Temporadas disponibles</h2>
+            <div class="scroll"><table><thead><tr><th>BBDD</th><th>Etiqueta</th><th>Estado</th><th>Acción</th></tr></thead><tbody id="seasonsTbody"></tbody></table></div>
+          </div>
         </div>
       </section>
 
-      <!-- SECCIÓN 2: SUBIR JUGADOR Y GESTIÓN DE BBDD -->
-      <div class="grid-admin">
-        <!-- Subir Jugador -->
-        <div class="admin-card">
-          <h3>➕ Subir Nuevo Jugador</h3>
-          <p style="color: var(--text-muted); font-size: 0.85rem; margin-bottom: 16px;">
-            Sube el avatar y nombre. Aparecerá de forma inmediata en el tablero de votaciones.
-          </p>
-          <form id="uploadPlayerForm" enctype="multipart/form-data">
-            <div class="form-group">
-              <label>Nombre del Jugador:</label>
-              <input type="text" id="newPlayerName" name="nombre" required placeholder="Ej. Carlos Martínez">
-            </div>
-            <div class="form-group">
-              <label>Foto de Perfil (Avatar):</label>
-              <input type="file" id="newPlayerPhoto" name="foto" accept="image/*" required>
-              <div id="adminPreviewBox" class="preview-box hidden" style="margin-top: 10px;">
-                <img id="adminImagePreview" src="" alt="Previsualización">
-              </div>
-            </div>
-            <button type="submit" class="btn btn-success btn-block" id="btnUploadPlayer">Subir e Insertar en BBDD</button>
-          </form>
-        </div>
-
-        <!-- Lista de Jugadores Registrados -->
-        <div class="admin-card">
-          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
-            <h3>Jugadores en BBDD</h3>
-            <div style="display: flex; gap: 8px; align-items: center;">
-              <span id="playerTotalBadge" class="pool-counter">0</span>
-              <button class="btn btn-secondary btn-mini" onclick="regenerarTodasLasClaves()" title="Regenera claves nuevas de un solo uso para todos">🎲 Regenerar Todas las Claves</button>
-            </div>
+      <section id="tab-equipos" class="section">
+        <div class="grid2">
+          <div class="card">
+            <h2>Equipos (renombrar)</h2>
+            <p class="muted">Cambia el nombre de cualquier equipo. Afecta a calendario, clasificación y vistas.</p>
+            <div class="row" style="margin-bottom:10px;"><button class="btn btn-ghost btn-mini" id="createDefaultTeamsBtn">Crear 4 equipos por defecto</button><button class="btn btn-ghost btn-mini" id="reloadTeamsBtn">Recargar</button></div>
+            <div class="scroll"><table><thead><tr><th>ID</th><th>Nombre</th><th>Jugadores</th><th>Guardar</th></tr></thead><tbody id="teamsTbody"></tbody></table></div>
           </div>
-          <div style="max-height: 400px; overflow-y: auto; margin-top: 10px;">
-            <table class="players-table">
-              <thead>
-                <tr>
-                  <th>Foto / Nombre</th>
-                  <th>Clave de Acceso</th>
-                  <th>Estado Voto</th>
-                  <th>Acción</th>
-                </tr>
-              </thead>
-              <tbody id="adminPlayersList">
-                <tr><td colspan="4" style="text-align: center; color: var(--text-muted);">Cargando...</td></tr>
-              </tbody>
-            </table>
+          <div class="card">
+            <h2>Generar calendario</h2>
+            <p class="muted">4 equipos, todos juegan cada jornada, 2 partidos por jornada. No se repite un enfrentamiento hasta que todos hayan jugado contra todos (ciclos de 3 jornadas).</p>
+            <div class="grid2">
+              <div><label>Número de jornadas</label><select id="scheduleJornadas"><option value="12">12 jornadas (4 ciclos)</option><option value="15">15 jornadas (5 ciclos)</option><option value="18">18 jornadas (6 ciclos)</option></select></div>
+              <div><label>Fecha inicio (sábado recomendado)</label><input id="scheduleStart" type="date"></div>
+              <div><label>Hora primer partido</label><input id="scheduleH1" type="time" value="18:00"></div>
+              <div><label>Hora segundo partido</label><input id="scheduleH2" type="time" value="20:00"></div>
+            </div>
+            <div class="row" style="margin-top:12px;">
+              <button class="btn btn-primary" id="generateScheduleBtn">Generar horario</button>
+              <button class="btn btn-ghost" id="reloadScheduleBtn">Recargar partidos</button>
+            </div>
+            <div id="scheduleMsg" class="small" style="margin-top:10px;"></div>
+            <hr style="border-color:var(--border);margin:16px 0;">
+            <div class="small"><strong>Regla aplicada:</strong> J1 1v2,3v4 · J2 1v3,2v4 · J3 1v4,2v3 · J4 repite ciclo (alternando local/visitante por ciclo).</div>
           </div>
         </div>
-      </div>
+        <div class="card">
+          <h2>Vista rápida del calendario</h2>
+          <div class="scroll"><table><thead><tr><th>J</th><th>Fecha</th><th>Local</th><th>Marcador</th><th>Visitante</th><th>Estado</th></tr></thead><tbody id="schedulePreviewTbody"></tbody></table></div>
+        </div>
+      </section>
+
+      <section id="tab-partidos" class="section">
+        <div class="card">
+          <h2>Partidos y corrección de errores humanos</h2>
+          <p class="muted">Edita marcador, estado, minuto, fecha; añade o elimina goles/eventos. Al cambiar goles se recalcula la clasificación de los equipos implicados.</p>
+          <div class="row" style="margin-bottom:12px;">
+            <button class="btn btn-ghost btn-mini" id="reloadMatchesBtn">Recargar partidos</button>
+            <span class="small">Consejo: para corregir un gol mal puesto, elimina el evento GOL o edita el marcador directamente.</span>
+          </div>
+          <div id="matchesAdminList" class="scroll" style="max-height:70vh;"></div>
+        </div>
+      </section>
+
+      <section id="tab-tierlist" class="section">
+        <div class="card">
+          <h2>Tierlist Jugadores (resumen admin)</h2>
+          <p class="muted">Gestión rápida desde el admin unificado. Para la gestión completa original, usa <a href="admin_jugadores_legacy.html" style="color:var(--accent);">legacy</a> si la conservas, o las APIs existentes.</p>
+          <div class="row" style="margin-bottom:10px;">
+            <button class="btn btn-ghost btn-mini" id="reloadPlayersBtn">Recargar jugadores</button>
+            <button class="btn btn-ghost btn-mini" id="reloadPendingBtn">Recargar pendientes</button>
+            <button class="btn btn-warn btn-mini" id="calcTierBtn">Calcular tierlist definitiva</button>
+          </div>
+          <div class="grid2">
+            <div>
+              <h3>Jugadores</h3>
+              <div class="scroll"><table><thead><tr><th>Nombre</th><th>Clave</th><th>Voto</th></tr></thead><tbody id="playersTbody"></tbody></table></div>
+            </div>
+            <div>
+              <h3>Votaciones pendientes</h3>
+              <div class="scroll"><table><thead><tr><th>Votante</th><th>Fecha</th><th>Acciones</th></tr></thead><tbody id="pendingTbody"></tbody></table></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="tab-sustitutos" class="section">
+        <div class="card">
+          <h2>Tierlist Sustitutos (resumen)</h2>
+          <p class="muted">Acceso rápido. La pantalla completa original sigue en <a href="admin_sustitutos.html" style="color:var(--accent);">admin_sustitutos.html</a>.</p>
+          <div class="row">
+            <button class="btn btn-ghost btn-mini" id="reloadSustBtn">Recargar sustitutos</button>
+            <button class="btn btn-warn btn-mini" id="calcSustTierBtn">Calcular tierlist sustitutos</button>
+          </div>
+          <div class="scroll" style="margin-top:10px;"><table><thead><tr><th>Nombre</th><th>Árbitro</th><th>Tier</th></tr></thead><tbody id="sustTbody"></tbody></table></div>
+        </div>
+      </section>
     </div>
   </div>
-
-  <!-- MODAL PARA VER DETALLES DE UNA TIERLIST PENDIENTE -->
-  <div id="tierlistDetailModal" class="modal hidden">
-    <div class="modal-content" style="max-width: 650px;">
-      <div class="modal-header">
-        <h3 id="modalDetailTitle">Revisión de Tierlist</h3>
-        <button class="close-btn" onclick="closeDetailModal()">&times;</button>
-      </div>
-      <div id="modalDetailContent" class="modal-preview-grid">
-      </div>
-      <div class="form-actions" style="margin-top: 20px;">
-        <button class="btn btn-ghost" onclick="closeDetailModal()">Cerrar</button>
-        <button id="modalRejectBtn" class="btn btn-danger">❌ Rechazar</button>
-        <button id="modalApproveBtn" class="btn btn-success">✅ Aceptar Tierlist</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL DE RESULTADOS DE TIERLIST DEFINITIVA -->
-  <div id="tierlistResultModal" class="modal hidden" style="padding: 0; align-items: stretch; justify-content: stretch;">
-    <div class="modal-content" style="max-width: 100vw; width: 100vw; max-height: 100vh; height: 100vh; border-radius: 0; display: flex; flex-direction: column; padding: 12px 16px; margin: 0; overflow: hidden;">
-      <div class="modal-header" style="margin-bottom: 4px; flex-shrink: 0;">
-        <h3 style="font-size: 1.1rem;">🏆 Tierlist Definitiva — Vista Global</h3>
-        <button class="close-btn" onclick="document.getElementById('tierlistResultModal').classList.add('hidden')">&times;</button>
-      </div>
-      <p style="color: var(--text-muted); font-size: 0.72rem; margin-bottom: 4px; flex-shrink: 0;">
-        Media de todos los votos aprobados (menor media = mejor posición):
-      </p>
-      <!-- Las filas se generan por JS y se ajustan al espacio disponible -->
-      <div id="tierlistResultContent" style="flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 4px; overflow: hidden;">
-      </div>
-      <div style="display: flex; justify-content: flex-end; padding-top: 6px; flex-shrink: 0;">
-        <button class="btn btn-primary" style="padding: 6px 20px; font-size: 0.85rem;" onclick="document.getElementById('tierlistResultModal').classList.add('hidden')">Cerrar</button>
-      </div>
-    </div>
-  </div>
-
   <div id="toast" class="toast hidden"></div>
+<script>
+const API=''; const REF_API='http://localhost:3001';
+const $=id=>document.getElementById(id);
+const toast=(msg,type='success')=>{const t=$('toast');t.textContent=msg;t.className=`toast ${type}`;t.classList.remove('hidden');setTimeout(()=>t.classList.add('hidden'),3500);};
+const getToken=()=>sessionStorage.getItem('admin_token');
+const authHeaders=()=>({ 'Content-Type':'application/json', 'Authorization':'Bearer '+getToken() });
+async function api(url, opts={}){
+  const res = await fetch(url, { ...opts, headers: { ...(opts.headers||{}), ...(opts.auth?{Authorization:'Bearer '+getToken()}:{} ) } });
+  const data = await res.json().catch(()=>({}));
+  if(!res.ok) throw new Error(data.error || `Error ${res.status}`);
+  return data;
+}
 
-  <script>
-    const API_BASE = window.location.protocol === 'file:' ? 'http://localhost:3000' : '';
-    const DEFAULT_AVATAR = `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="%2394a3b8"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>`;
-    
-    // Recuperar token almacenado
-    function getAdminToken() {
-      return sessionStorage.getItem('admin_token');
-    }
+function showApp(){ $('authBox').classList.add('hidden'); $('app').classList.remove('hidden'); }
+function showAuth(){ $('app').classList.add('hidden'); $('authBox').classList.remove('hidden'); }
 
-    document.addEventListener('DOMContentLoaded', () => {
-      // Si ya hay token guardado de la sesión, mostrar dashboard y quitar formulario
-      if (getAdminToken()) {
-        showDashboard();
-      }
+$('loginForm').addEventListener('submit', async e=>{
+  e.preventDefault(); $('loginErr').textContent='';
+  try{
+    const data = await api('/api/admin/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:$('loginUser').value,password:$('loginPass').value})});
+    sessionStorage.setItem('admin_token', data.token);
+    sessionStorage.setItem('admin_user', data.user || 'admin');
+    await boot();
+  }catch(err){ $('loginErr').textContent=err.message; }
+});
+$('logoutBtn').onclick=()=>{ sessionStorage.removeItem('admin_token'); sessionStorage.removeItem('admin_user'); showAuth(); };
 
-      // Enviar login
-      document.getElementById('adminLoginForm').addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const user = document.getElementById('adminUser').value;
-        const pass = document.getElementById('adminPass').value;
-        const errDiv = document.getElementById('loginErrorMsg');
-        const submitBtn = document.getElementById('loginSubmitBtn');
-        
-        errDiv.classList.add('hidden');
-        submitBtn.disabled = true;
-        submitBtn.textContent = 'Verificando...';
+document.querySelectorAll('.tab').forEach(btn=>btn.addEventListener('click',()=>{
+  document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  btn.classList.add('active'); $('tab-'+btn.dataset.tab).classList.add('active');
+}));
 
-        try {
-          const res = await fetch(`${API_BASE}/api/admin/login`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ username: user, password: pass })
-          });
+let allArbitros=[];
+async function loadArbitros(){ try{ const r=await fetch(REF_API+'/api/admin/arbitros-disponibles'); allArbitros=await r.json(); }catch(e){ allArbitros=[]; } }
+async function boot(){
+  const token=getToken(); if(!token){ showAuth(); return; }
+  showApp();
+  $('adminUserLabel').textContent = sessionStorage.getItem('admin_user') || 'admin';
+  await refreshState();
+  await Promise.all([loadSeasons(), loadTeams(), loadArbitros(), loadMatches(), loadPlayers(), loadPending(), loadSustitutos()]);
+}
 
-          const data = await res.json();
-          if (!res.ok) throw new Error(data.error || 'Credenciales incorrectas');
+async function refreshState(){
+  try{ const s=await api('/api/admin/estado',{auth:true}); $('activeDbLabel').textContent=s.activeDatabase||''; $('adminUserLabel').textContent=s.adminUser||$('adminUserLabel').textContent; }
+  catch(e){ console.warn(e); }
+}
 
-          // Guardar token seguro
-          sessionStorage.setItem('admin_token', data.token);
-
-          // QUITAR TOTALMENTE EL FORMULARIO DE ACCESO Y MOSTRAR DASHBOARD
-          showDashboard();
-        } catch (err) {
-          errDiv.textContent = err.message.includes('Failed to fetch') 
-            ? 'Error de conexión: El servidor (puerto 3000) está apagado. Ejecuta iniciar_todo.bat primero.'
-            : err.message;
-          errDiv.classList.remove('hidden');
-        } finally {
-          submitBtn.disabled = false;
-          submitBtn.textContent = 'Iniciar Sesión';
-        }
-      });
-
-      // Cerrar Sesión
-      document.getElementById('adminLogoutBtn').addEventListener('click', () => {
-        sessionStorage.removeItem('admin_token');
-        document.getElementById('adminAuthSection').style.display = 'block';
-        document.getElementById('adminDashboard').style.display = 'none';
-        document.getElementById('adminLoginForm').reset();
-      });
-
-      // Previsualización de foto
-      document.getElementById('newPlayerPhoto').addEventListener('change', (e) => {
-        const file = e.target.files[0];
-        if (file) {
-          const reader = new FileReader();
-          reader.onload = (ev) => {
-            document.getElementById('adminImagePreview').src = ev.target.result;
-            document.getElementById('adminPreviewBox').classList.remove('hidden');
-          };
-          reader.readAsDataURL(file);
-        }
-      });
-
-      // Subida de jugador (solo con token)
-      document.getElementById('uploadPlayerForm').addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const token = getAdminToken();
-        if (!token) {
-          showToast('Sesión no autorizada', 'error');
-          return;
-        }
-
-        const formData = new FormData(e.target);
-        const btn = document.getElementById('btnUploadPlayer');
-        btn.disabled = true;
-        btn.textContent = 'Subiendo...';
-
-        try {
-          const res = await fetch(`${API_BASE}/api/admin/jugador`, {
-            method: 'POST',
-            headers: { 'Authorization': `Bearer ${token}` },
-            body: formData
-          });
-
-          const data = await res.json();
-          if (!res.ok) throw new Error(data.error || 'Error al guardar jugador');
-
-          showToast(`¡Jugador "${data.nombre}" creado exitosamente!`, 'success');
-          e.target.reset();
-          document.getElementById('adminPreviewBox').classList.add('hidden');
-          loadAdminPlayers();
-        } catch (err) {
-          showToast(err.message, 'error');
-        } finally {
-          btn.disabled = false;
-          btn.textContent = 'Subir e Insertar en BBDD';
-        }
-      });
+// Temporadas
+async function loadSeasons(){
+  const data = await api('/api/admin/temporadas',{auth:true});
+  $('activeDbLabel').textContent = data.activeDatabase || '';
+  const tb=$('seasonsTbody'); tb.innerHTML='';
+  (data.seasons||[]).forEach(s=>{
+    const active = s.name===data.activeDatabase;
+    const tr=document.createElement('tr');
+    tr.innerHTML=`<td class="mono">${s.name}</td><td>${s.label||''}</td><td>${active?'<span class="pill ok">ACTIVA</span>':'<span class="pill">inactiva</span>'}</td><td>${active?'':'<button class="btn btn-ghost btn-mini" data-act="'+s.name+'">Activar</button>'}</td>`;
+    tr.querySelector('[data-act]')?.addEventListener('click', async()=>{
+      try{ await api('/api/admin/temporadas/activar',{method:'POST',auth:true,headers:{'Content-Type':'application/json'},body:JSON.stringify({nombre:s.name})}); toast('Temporada activada'); await boot(); }catch(e){toast(e.message,'error')}
     });
+    tb.appendChild(tr);
+  });
+}
+$('createSeasonBtn').onclick=async()=>{
+  try{
+    const body={nombre:$('newSeasonName').value.trim(), etiqueta:$('newSeasonLabel').value.trim(), activar:$('newSeasonActivate').checked};
+    const r=await api('/api/admin/temporadas',{method:'POST',auth:true,headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    toast(`BBDD creada: ${r.database}`); $('newSeasonName').value=''; $('newSeasonLabel').value=''; $('newSeasonActivate').checked=false;
+    await boot();
+  }catch(e){toast(e.message,'error')}
+};
+$('resetSeasonBtn').onclick=async()=>{
+  const db=$('activeDbLabel').textContent;
+  if(!confirm(`Vas a VACIAR la BBDD activa (${db}). Se borrarán datos de esa temporada. ¿Continuar?`)) return;
+  try{ await api('/api/admin/temporadas/reset',{method:'POST',auth:true,headers:{'Content-Type':'application/json'},body:JSON.stringify({nombre:db})}); toast('BBDD reseteada/vaciada'); await boot(); }catch(e){toast(e.message,'error')}
+};
 
-    // Muestra el panel y quita por completo el bloque de login
-    function showDashboard() {
-      const authSec = document.getElementById('adminAuthSection');
-      const dashSec = document.getElementById('adminDashboard');
+// Equipos
+async function loadTeams(){
+  const equipos=await api('/api/admin/equipos',{auth:true});
+  const tb=$('teamsTbody'); tb.innerHTML='';
+  equipos.forEach(eq=>{
+    const tr=document.createElement('tr');
+    tr.innerHTML=`<td>${eq.id_equipo}</td><td><input value="${escapeHtml(eq.nombre||'')}" data-name="${eq.id_equipo}"></td><td>${eq.jugadores||0}</td><td><button class="btn btn-ok btn-mini" data-save="${eq.id_equipo}">Guardar</button></td>`;
+    tr.querySelector('[data-save]').onclick=async()=>{
+      const nombre=tr.querySelector('[data-name]').value.trim();
+      try{ await api(`/api/admin/equipos/${eq.id_equipo}`,{method:'PUT',auth:true,headers:{'Content-Type':'application/json'},body:JSON.stringify({nombre})}); toast('Equipo actualizado'); await loadTeams(); await loadMatches(); }catch(e){toast(e.message,'error')}
+    };
+    tb.appendChild(tr);
+  });
+}
 
-      authSec.style.display = 'none';
-      dashSec.style.display = 'block';
+$('createDefaultTeamsBtn').onclick=async()=>{ if(!confirm('Crear Equipo 1-4 por defecto (solo si no hay equipos)?')) return; try{ const r=await api('/api/admin/equipos/crear-defecto',{method:'POST',auth:true}); toast(r.message||'Equipos creados'); await loadTeams(); }catch(e){toast(e.message,'error')} };
+$('reloadTeamsBtn').onclick=loadTeams;
 
-      loadAdminPlayers();
-      loadPendingTierlists();
-    }
+// Calendario
+$('generateScheduleBtn').onclick=async()=>{
+  if(!confirm('Esto regenerará jornadas y partidos de la temporada activa (borra eventos/alineaciones/partidos/jornadas anteriores). ¿Continuar?')) return;
+  try{
+    const body={jornadas:Number($('scheduleJornadas').value), fechaInicio:$('scheduleStart').value||null, horaPrimero:$('scheduleH1').value||'18:00', horaSegundo:$('scheduleH2').value||'20:00'};
+    const r=await api('/api/admin/calendario/generar',{method:'POST',auth:true,headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    $('scheduleMsg').textContent=r.message||'Calendario generado'; toast(r.message||'Calendario generado'); await loadMatches();
+  }catch(e){ $('scheduleMsg').textContent=e.message; toast(e.message,'error'); }
+};
+$('reloadScheduleBtn').onclick=loadMatches;
 
-    async function loadAdminPlayers() {
-      const token = getAdminToken();
-      if (!token) return;
+async function loadMatches(){
+  const rows=await api('/api/admin/partidos',{auth:true});
+  // preview
+  const prev=$('schedulePreviewTbody'); prev.innerHTML='';
+  rows.forEach(p=>{
+    const tr=document.createElement('tr');
+    const fecha=p.fecha?new Date(p.fecha).toLocaleString('es-ES'):'';
+    tr.innerHTML=`<td>${p.numero_jornada}</td><td>${fecha}</td><td>${escapeHtml(p.local_nombre)}</td><td><strong>${p.goles_local} - ${p.goles_visitante}</strong></td><td>${escapeHtml(p.visitante_nombre)}</td><td>${p.estado}</td>`;
+    prev.appendChild(tr);
+  });
+  // detailed admin
+  const box=$('matchesAdminList'); box.innerHTML='';
+  rows.forEach(p=>{
+    const div=document.createElement('div'); div.className='match-box';
+    const fechaVal=p.fecha? new Date(p.fecha).toISOString().slice(0,16):'';
+    const refOpts = ['<option value="">-- Árbitro --</option>']
+      .concat(allArbitros.map(a=>`<option value="${a.tipo}:${a.id}" ${(p.tipo_arbitro===a.tipo && Number(p.id_arbitro)===Number(a.id))?'selected':''}>${a.tipo==='SUSTITUTO'?'[SUS] ':''}${escapeHtml(a.nombre)}</option>`)).join('');
+    div.innerHTML=`
+      <div class="row" style="justify-content:space-between;">
+        <div><strong>J${p.numero_jornada} · ${escapeHtml(p.local_nombre)} vs ${escapeHtml(p.visitante_nombre)}</strong> <span class="pill">${p.estado}</span></div>
+        <div class="small mono">ID ${p.id_partido}</div>
+      </div>
+      <div class="grid3" style="margin-top:10px;">
+        <div><label>Goles local</label><input type="number" min="0" value="${p.goles_local}" data-gl></div>
+        <div><label>Goles visitante</label><input type="number" min="0" value="${p.goles_visitante}" data-gv></div>
+        <div><label>Estado</label><select data-st>${['PENDIENTE','EN_CURSO','PAUSADO','FINALIZADO'].map(s=>`<option ${p.estado===s?'selected':''}>${s}</option>`).join('')}</select></div>
+        <div><label>Minuto actual</label><input type="number" min="0" value="${p.minuto_actual||0}" data-min></div>
+        <div><label>Fecha/hora</label><input type="datetime-local" value="${fechaVal}" data-fecha></div>
+        <div style="display:flex;align-items:end;gap:8px;"><button class="btn btn-ok btn-mini" data-save>Guardar partido</button><button class="btn btn-ghost btn-mini" data-events>Eventos</button></div>
+      </div>
+      <div class="grid3" style="margin-top:10px;">
+        <div><label>Árbitro asignado</label><select data-ref>${refOpts}</select></div>
+        <div><label>PIN/Clave árbitro</label><input value="${escapeHtml(p.clave_acceso||'')}" data-pin placeholder="ARB-1234"></div>
+        <div style="display:flex;align-items:end;gap:8px;flex-wrap:wrap;"><button class="btn btn-primary btn-mini" data-assign-ref>Asignar árbitro</button><button class="btn btn-warn btn-mini" data-pause>Pausar</button><button class="btn btn-ok btn-mini" data-resume>Reanudar</button></div>
+      </div>
+      <div class="hidden" data-events-box style="margin-top:10px;"></div>`;
+    div.querySelector('[data-save]').onclick=async()=>{
+      try{
+        const body={goles_local:Number(div.querySelector('[data-gl]').value), goles_visitante:Number(div.querySelector('[data-gv]').value), estado:div.querySelector('[data-st]').value, minuto_actual:Number(div.querySelector('[data-min]').value), fecha:div.querySelector('[data-fecha]').value||null};
+        await api(`/api/admin/partidos/${p.id_partido}`,{method:'PUT',auth:true,headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+        toast('Partido actualizado'); await loadMatches();
+      }catch(e){toast(e.message,'error')}
+    };
+    div.querySelector('[data-events]').onclick=()=>toggleEvents(p, div.querySelector('[data-events-box]'));
+    div.querySelector('[data-assign-ref]').onclick=async()=>{
+      try{
+        const val=div.querySelector('[data-ref]').value; let tipoArbitro='JUGADOR', idJugador=null;
+        if(val){ const [t,id]=val.split(':'); tipoArbitro=t; idJugador=Number(id); }
+        const claveAcceso=div.querySelector('[data-pin]').value.trim();
+        if(!claveAcceso){ toast('Indica PIN/clave','error'); return; }
+        const r=await fetch(`${REF_API}/api/admin/partido/${p.id_partido}/asignar-arbitro`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({idJugador,tipoArbitro,claveAcceso})});
+        const d=await r.json(); if(!r.ok) throw new Error(d.error||'Error'); toast('Árbitro asignado'); await loadMatches();
+      }catch(e){toast(e.message,'error')}
+    };
+    div.querySelector('[data-pause]').onclick=async()=>{ try{ const r=await fetch(`${REF_API}/api/admin/partido/${p.id_partido}/pausar`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({})}); const d=await r.json(); if(!r.ok) throw new Error(d.error||'Error'); toast('Partido pausado'); await loadMatches(); }catch(e){toast(e.message,'error')} };
+    div.querySelector('[data-resume]').onclick=async()=>{ try{ const r=await fetch(`${REF_API}/api/admin/partido/${p.id_partido}/reanudar`,{method:'POST',headers:{'Content-Type':'application/json'}}); const d=await r.json(); if(!r.ok) throw new Error(d.error||'Error'); toast('Partido reanudado'); await loadMatches(); }catch(e){toast(e.message,'error')} };
+    box.appendChild(div);
+  });
+}
+$('reloadMatchesBtn').onclick=loadMatches;
 
-      try {
-        const res = await fetch(`${API_BASE}/api/admin/jugadores`, {
-          headers: { 'Authorization': `Bearer ${token}` }
-        });
-        const jugadores = await res.json();
+async function toggleEvents(partido, box){
+  box.classList.toggle('hidden'); if(box.classList.contains('hidden')) return;
+  await renderEvents(partido, box);
+}
+async function renderEvents(partido, box){
+  const [eventos, alineaciones] = await Promise.all([
+    api(`/api/admin/partidos/${partido.id_partido}/eventos`,{auth:true}),
+    api(`/api/admin/partidos/${partido.id_partido}/alineaciones`,{auth:true})
+  ]);
+  box.innerHTML=`<div class="grid2"><div><h3>Eventos</h3><div class="scroll" style="max-height:260px;"><table><thead><tr><th>Min</th><th>Tipo</th><th>Jugador</th><th>Equipo</th><th></th></tr></thead><tbody>${eventos.map(ev=>`<tr><td>${ev.minuto}'</td><td>${ev.tipo}</td><td>${escapeHtml(ev.nombre_jugador||'')}</td><td>${escapeHtml(ev.nombre_equipo||'')}</td><td><button class="btn btn-bad btn-mini" data-del-ev="${ev.id_evento}">Eliminar</button></td></tr>`).join('') || '<tr><td colspan="5" class="small">Sin eventos</td></tr>'}</tbody></table></div></div>
+  <div><h3>Añadir evento / gol</h3><label>Alineación (jugador convocado)</label><select data-al>${alineaciones.map(a=>`<option value="${a.id_alineacion}">${escapeHtml(a.nombre_jugador)} — ${escapeHtml(a.nombre_equipo)}</option>`).join('')}</select><div class="grid2" style="margin-top:8px;"><div><label>Tipo</label><select data-tipo><option>GOL</option><option>ASISTENCIA</option><option>AMARILLA</option><option>ROJA</option></select></div><div><label>Minuto</label><input type="number" min="0" value="1" data-min></div></div><div class="row" style="margin-top:10px;"><button class="btn btn-ok btn-mini" data-add>Añadir evento</button><span class="small">Si no hay alineaciones, convoca jugadores desde Admin Árbitro (legacy) o endpoint de alineación.</span></div></div></div>`;
+  box.querySelectorAll('[data-del-ev]').forEach(btn=>btn.onclick=async()=>{
+    if(!confirm('¿Eliminar evento? Si es GOL, se restará del marcador.')) return;
+    try{ await api(`/api/admin/partidos/${partido.id_partido}/eventos/${btn.dataset.delEv}`,{method:'DELETE',auth:true}); toast('Evento eliminado'); await renderEvents(partido, box); await loadMatches(); }catch(e){toast(e.message,'error')}
+  });
+  box.querySelector('[data-add]').onclick=async()=>{
+    try{
+      const body={id_alineacion:Number(box.querySelector('[data-al]').value), tipo:box.querySelector('[data-tipo]').value, minuto:Number(box.querySelector('[data-min]').value)};
+      await api(`/api/admin/partidos/${partido.id_partido}/eventos`,{method:'POST',auth:true,headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+      toast('Evento añadido'); await renderEvents(partido, box); await loadMatches();
+    }catch(e){toast(e.message,'error')}
+  };
+}
 
-        document.getElementById('playerTotalBadge').textContent = `${jugadores.length} jugadores`;
-        const tbody = document.getElementById('adminPlayersList');
-        tbody.innerHTML = '';
+// Tierlist jugadores resumen
+async function loadPlayers(){
+  try{ const rows=await api('/api/admin/jugadores',{auth:true}); const tb=$('playersTbody'); tb.innerHTML='';
+    rows.forEach(j=>{ const tr=document.createElement('tr'); tr.innerHTML=`<td>${escapeHtml(j.nombre)}</td><td class="mono">${j.clave_votacion||''}</td><td>${j.voto_completado?'✅':'⏳'}</td>`; tb.appendChild(tr); });
+  }catch(e){ /* ignore if no auth route shape */ }
+}
+async function loadPending(){
+  try{ const rows=await api('/api/admin/tierlists/pendientes',{auth:true}); const tb=$('pendingTbody'); tb.innerHTML='';
+    rows.forEach(p=>{ const tr=document.createElement('tr'); tr.innerHTML=`<td>${escapeHtml(p.nombre_votante)}</td><td>${new Date(p.fecha_envio).toLocaleString('es-ES')}</td><td><button class="btn btn-ok btn-mini" data-ap="${p.id_envio}">Aprobar</button> <button class="btn btn-bad btn-mini" data-re="${p.id_envio}">Rechazar</button></td>`;
+      tr.querySelector('[data-ap]').onclick=async()=>{ try{ await api(`/api/admin/tierlists/${p.id_envio}/aprobar`,{method:'POST',auth:true}); toast('Aprobada'); loadPending(); }catch(e){toast(e.message,'error')} };
+      tr.querySelector('[data-re]').onclick=async()=>{ try{ await api(`/api/admin/tierlists/${p.id_envio}/rechazar`,{method:'POST',auth:true}); toast('Rechazada'); loadPending(); }catch(e){toast(e.message,'error')} };
+      tb.appendChild(tr); });
+  }catch(e){}
+}
+$('reloadPlayersBtn').onclick=loadPlayers; $('reloadPendingBtn').onclick=loadPending;
+$('calcTierBtn').onclick=async()=>{ if(!confirm('¿Calcular tierlist definitiva de jugadores?')) return; try{ await api('/api/admin/calcular-tierlist',{method:'POST',auth:true}); toast('Tierlist calculada'); }catch(e){toast(e.message,'error')} };
 
-        if (jugadores.length === 0) {
-          tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;">No hay jugadores registrados todavía.</td></tr>';
-          return;
-        }
+// Sustitutos resumen
+async function loadSustitutos(){
+  try{ const rows=await api('/api/admin/sustitutos',{auth:true}); const tb=$('sustTbody'); tb.innerHTML='';
+    rows.forEach(s=>{ const tr=document.createElement('tr'); tr.innerHTML=`<td>${escapeHtml(s.nombre)}</td><td>${s.arbitro?'Sí':'No'}</td><td>${s.tier||'-'}</td>`; tb.appendChild(tr); });
+  }catch(e){}
+}
+$('reloadSustBtn').onclick=loadSustitutos;
+$('calcSustTierBtn').onclick=async()=>{ if(!confirm('¿Calcular tierlist definitiva de sustitutos?')) return; try{ await api('/api/admin/calcular-tierlist-sustitutos',{method:'POST',auth:true}); toast('Tierlist sustitutos calculada'); }catch(e){toast(e.message,'error')} };
 
-        jugadores.forEach(j => {
-          const tr = document.createElement('tr');
-          const votoStatus = j.voto_completado 
-            ? '<span style="color: #10b981; font-weight: 700; font-size: 0.8rem;">✓ Ya votó</span>' 
-            : '<span style="color: #eab308; font-weight: 700; font-size: 0.8rem;">Pendiente</span>';
+function escapeHtml(v){ return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 
-          tr.innerHTML = `
-            <td>
-              <img src="${j.foto_url || DEFAULT_AVATAR}" onerror="this.src='${DEFAULT_AVATAR}'">
-              <strong>${j.nombre}</strong>
-            </td>
-            <td>
-              <code style="background: #0f172a; padding: 4px 8px; border-radius: 4px; color: #38bdf8; font-weight: 800; font-size: 0.9rem;">${j.clave_votacion || 'Sin clave'}</code>
-              <button class="btn btn-ghost" style="padding: 2px 6px; font-size: 0.75rem; margin-left: 4px;" onclick="regenerarClave(${j.id_jugador}, '${j.nombre}')" title="Generar nueva clave de un solo uso">🎲</button>
-            </td>
-            <td>${votoStatus}</td>
-            <td>
-              <button class="btn btn-ghost" style="padding: 4px 8px; color: #f87171; font-size: 0.8rem;" onclick="deletePlayer(${j.id_jugador}, '${j.nombre}')">Eliminar</button>
-            </td>
-          `;
-          tbody.appendChild(tr);
-        });
-      } catch (err) {
-        console.error(err);
-      }
-    }
-
-    async function regenerarClave(idJugador, nombre) {
-      const token = getAdminToken();
-      try {
-        const res = await fetch(`${API_BASE}/api/admin/jugador/${idJugador}/generar-clave`, {
-          method: 'POST',
-          headers: { 'Authorization': `Bearer ${token}` }
-        });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error || 'Error al generar clave');
-        showToast(`Nueva clave para ${nombre}: ${data.clave_votacion}`, 'success');
-        loadAdminPlayers();
-      } catch (err) {
-        showToast(err.message, 'error');
-      }
-    }
-
-    async function regenerarTodasLasClaves() {
-      if (!confirm('¿Deseas generar nuevas claves de acceso de un solo uso para TODOS los jugadores?')) return;
-      const token = getAdminToken();
-      try {
-        const res = await fetch(`${API_BASE}/api/admin/jugadores/generar-todas-claves`, {
-          method: 'POST',
-          headers: { 'Authorization': `Bearer ${token}` }
-        });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error || 'Error');
-        showToast('¡Claves de un solo uso regeneradas para todos!', 'success');
-        loadAdminPlayers();
-      } catch (err) {
-        showToast(err.message, 'error');
-      }
-    }
-
-    async function deletePlayer(id, nombre) {
-      if (!confirm(`¿Eliminar al jugador "${nombre}"? Se borrarán sus votos y estadísticas asociadas.`)) return;
-      const token = getAdminToken();
-      try {
-        const res = await fetch(`${API_BASE}/api/admin/jugador/${id}`, {
-          method: 'DELETE',
-          headers: { 'Authorization': `Bearer ${token}` }
-        });
-        if (!res.ok) throw new Error('Error al eliminar');
-        showToast('Jugador eliminado', 'success');
-        loadAdminPlayers();
-      } catch (err) {
-        showToast(err.message, 'error');
-      }
-    }
-
-    // MODERACIÓN ANTI-TROLLEOS
-    async function loadPendingTierlists() {
-      const listDiv = document.getElementById('pendingTierlistsList');
-      const token = getAdminToken();
-      if (!token) return;
-
-      try {
-        const res = await fetch(`${API_BASE}/api/admin/tierlists/pendientes`, {
-          headers: { 'Authorization': `Bearer ${token}` }
-        });
-        const pendientes = await res.json();
-
-        if (pendientes.length === 0) {
-          listDiv.innerHTML = '<div style="text-align: center; color: var(--text-muted); padding: 20px;">🎉 No hay votaciones pendientes de moderación. Todo limpio.</div>';
-          return;
-        }
-
-        listDiv.innerHTML = '';
-        pendientes.forEach(p => {
-          const card = document.createElement('div');
-          card.className = 'pending-card';
-
-          const fecha = new Date(p.fecha_envio).toLocaleString('es-ES', { dateStyle: 'short', timeStyle: 'short' });
-
-          card.innerHTML = `
-            <div class="pending-user">
-              <img src="${p.foto_votante || DEFAULT_AVATAR}" style="width: 44px; height: 44px; border-radius: 50%; object-fit: cover; border: 2px solid var(--accent-blue);" onerror="this.src='${DEFAULT_AVATAR}'">
-              <div>
-                <strong>${p.nombre_votante}</strong>
-                <div style="font-size: 0.8rem; color: var(--text-muted);">${p.total_votos} posiciones votadas | Enviado: ${fecha}</div>
-              </div>
-            </div>
-            <div class="pending-actions">
-              <button class="btn btn-secondary btn-mini" onclick="inspectTierlist(${p.id_envio}, '${p.nombre_votante}')">👁️ Ver Elecciones</button>
-              <button class="btn btn-danger btn-mini" onclick="rejectTierlist(${p.id_envio})">❌ Rechazar</button>
-              <button class="btn btn-success btn-mini" onclick="approveTierlist(${p.id_envio})">✅ Aceptar</button>
-            </div>
-          `;
-          listDiv.appendChild(card);
-        });
-      } catch (err) {
-        listDiv.innerHTML = `<div class="alert-error">${err.message}</div>`;
-      }
-    }
-
-    async function inspectTierlist(idEnvio, nombreVotante) {
-      const token = getAdminToken();
-      document.getElementById('modalDetailTitle').textContent = `Tierlist enviada por: ${nombreVotante}`;
-      const content = document.getElementById('modalDetailContent');
-      content.innerHTML = '<div style="grid-column: 1/-1; text-align: center;">Cargando elecciones...</div>';
-      document.getElementById('tierlistDetailModal').classList.remove('hidden');
-
-      try {
-        const res = await fetch(`${API_BASE}/api/admin/tierlists/${idEnvio}`, {
-          headers: { 'Authorization': `Bearer ${token}` }
-        });
-        const votos = await res.json();
-
-        content.innerHTML = '';
-        votos.forEach(v => {
-          const box = document.createElement('div');
-          box.className = 'preview-vote-card';
-          box.innerHTML = `
-            <div style="font-weight: 800; color: var(--accent-gold); margin-bottom: 4px;">${(v.tier === '6' || v.tier === 'PORTERO') ? 'PORTERO' : 'TIER ' + v.tier} #${v.posicion}</div>
-            <img src="${v.foto_jugador || DEFAULT_AVATAR}" style="width: 38px; height: 38px; border-radius: 50%; object-fit: cover;" onerror="this.src='${DEFAULT_AVATAR}'">
-            <div style="font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${v.nombre_jugador}</div>
-          `;
-          content.appendChild(box);
-        });
-
-        document.getElementById('modalApproveBtn').onclick = () => {
-          closeDetailModal();
-          approveTierlist(idEnvio);
-        };
-        document.getElementById('modalRejectBtn').onclick = () => {
-          closeDetailModal();
-          rejectTierlist(idEnvio);
-        };
-      } catch (err) {
-        content.innerHTML = `<div style="grid-column: 1/-1; color: #f87171;">${err.message}</div>`;
-      }
-    }
-
-    function closeDetailModal() {
-      document.getElementById('tierlistDetailModal').classList.add('hidden');
-    }
-
-    async function approveTierlist(idEnvio) {
-      const token = getAdminToken();
-      try {
-        const res = await fetch(`${API_BASE}/api/admin/tierlists/${idEnvio}/aprobar`, {
-          method: 'POST',
-          headers: { 'Authorization': `Bearer ${token}` }
-        });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error || 'Error al aprobar');
-
-        showToast('¡Tierlist APROBADA y guardada de forma definitiva en la BBDD!', 'success');
-        loadPendingTierlists();
-      } catch (err) {
-        showToast(err.message, 'error');
-      }
-    }
-
-    async function rejectTierlist(idEnvio) {
-      if (!confirm('¿Rechazar esta tierlist? Los votos serán descartados y no influirán en la clasificación final.')) return;
-      const token = getAdminToken();
-      try {
-        const res = await fetch(`${API_BASE}/api/admin/tierlists/${idEnvio}/rechazar`, {
-          method: 'POST',
-          headers: { 'Authorization': `Bearer ${token}` }
-        });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error || 'Error al rechazar');
-
-        showToast('Tierlist rechazada.', 'error');
-        loadPendingTierlists();
-      } catch (err) {
-        showToast(err.message, 'error');
-      }
-    }
-
-    // CÁLCULO DE LA TIERLIST DEFINITIVA (MEDIAS)
-    async function calcularTierlistDefinitiva() {
-      const token = getAdminToken();
-      if (!token) {
-        showToast('Debes iniciar sesión como administrador', 'error');
-        return;
-      }
-
-      const conf = confirm('¿Deseas calcular la Tierlist Definitiva a partir de las medias de todos los votos aprobados? Esto actualizará la tabla oficial de jugadores en MySQL.');
-      if (!conf) return;
-
-      const btn = document.getElementById('btnCalcularTierlist');
-      btn.disabled = true;
-      btn.textContent = '⏳ Calculando medias...';
-
-      try {
-        const res = await fetch(`${API_BASE}/api/admin/calcular-tierlist`, {
-          method: 'POST',
-          headers: { 'Authorization': `Bearer ${token}` }
-        });
-
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error || 'Error al calcular');
-
-        showToast('¡Tierlist definitiva calculada y guardada en MySQL!', 'success');
-        showCalculationResults(data);
-      } catch (err) {
-        showToast(err.message, 'error');
-      } finally {
-        btn.disabled = false;
-        btn.textContent = '⚡ Calcular Tierlist Definitiva (Medias)';
-      }
-    }
-
-    function showCalculationResults(data) {
-      const container = document.getElementById('tierlistResultContent');
-      container.innerHTML = '';
-
-      const tiers = {
-        '1':       { name: 'TIER 1',   sub: 'Élite',      color: '#ef4444', players: [] },
-        '2':       { name: 'TIER 2',   sub: 'Destacados', color: '#f97316', players: [] },
-        '3':       { name: 'TIER 3',   sub: 'Sólidos',    color: '#eab308', players: [] },
-        '4':       { name: 'TIER 4',   sub: 'Promedio',   color: '#3b82f6', players: [] },
-        '5':       { name: 'TIER 5',   sub: 'Desarrollo', color: '#8b5cf6', players: [] },
-        'PORTERO': { name: 'PORTEROS', sub: 'Bajo Palos', color: '#06b6d4', players: [] }
-      };
-
-      (data.campo || []).forEach(p => { if (tiers[p.tier]) tiers[p.tier].players.push(p); });
-      (data.porteros || []).forEach(p => { tiers['PORTERO'].players.push(p); });
-
-      // Contar cuántos tiers tienen datos para repartir el espacio equitativamente
-      const tiersConDatos = Object.keys(tiers).filter(k => tiers[k].players.length > 0);
-
-      tiersConDatos.forEach(tKey => {
-        const t = tiers[tKey];
-
-        const row = document.createElement('div');
-        row.style.cssText = `
-          background: #0f172a;
-          border: 1px solid #334155;
-          border-radius: 6px;
-          display: flex;
-          align-items: stretch;
-          flex: 1;
-          min-height: 0;
-          overflow: hidden;
-        `;
-
-        // Label lateral de tier
-        const label = document.createElement('div');
-        label.style.cssText = `
-          min-width: 80px;
-          width: 80px;
-          background: ${t.color};
-          display: flex;
-          flex-direction: column;
-          align-items: center;
-          justify-content: center;
-          padding: 4px 6px;
-          color: ${['#3', '#6'].some(c => t.color.includes(c)) ? '#082f49' : 'white'};
-          flex-shrink: 0;
-        `;
-        label.innerHTML = `
-          <div style="font-weight:900;font-size:clamp(0.6rem,1.2vw,0.85rem);letter-spacing:0.5px;">${t.name}</div>
-          <div style="font-size:clamp(0.5rem,0.9vw,0.7rem);opacity:0.9;text-transform:uppercase;">${t.sub}</div>
-        `;
-
-        // Grid de jugadores
-        const grid = document.createElement('div');
-        grid.style.cssText = `
-          flex: 1;
-          display: grid;
-          grid-template-columns: repeat(4, 1fr);
-          gap: 4px;
-          padding: 4px 6px;
-          align-items: center;
-          min-width: 0;
-        `;
-
-        t.players.forEach(p => {
-          const cell = document.createElement('div');
-          cell.style.cssText = `
-            background: #1e293b;
-            border: 1px solid #334155;
-            border-radius: 5px;
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            padding: 3px 6px;
-            min-width: 0;
-            height: 100%;
-          `;
-          cell.innerHTML = `
-            <span style="font-weight:800;font-size:clamp(0.55rem,1vw,0.72rem);color:#64748b;min-width:16px;flex-shrink:0;">#${p.posicion_tier}</span>
-            <img src="${p.foto_url || DEFAULT_AVATAR}"
-                 style="width:clamp(24px,3vw,38px);height:clamp(24px,3vw,38px);border-radius:50%;object-fit:cover;flex-shrink:0;"
-                 onerror="this.src='${DEFAULT_AVATAR}'">
-            <div style="min-width:0;flex:1;overflow:hidden;">
-              <div style="font-weight:700;font-size:clamp(0.55rem,1vw,0.75rem);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#f8fafc;">${p.nombre}</div>
-              <div style="font-size:clamp(0.5rem,0.85vw,0.68rem);color:#38bdf8;">⌀ <strong>${p.media}</strong></div>
-            </div>
-          `;
-          grid.appendChild(cell);
-        });
-
-        row.appendChild(label);
-        row.appendChild(grid);
-        container.appendChild(row);
-      });
-
-      document.getElementById('tierlistResultModal').classList.remove('hidden');
-    }
-
-    function showToast(msg, type = 'success') {
-      const toast = document.getElementById('toast');
-      toast.textContent = msg;
-      toast.className = `toast ${type}`;
-      toast.classList.remove('hidden');
-      setTimeout(() => toast.classList.add('hidden'), 3500);
-    }
-  </script>
+boot().catch(e=>{ console.error(e); showAuth(); });
+</script>
 </body>
 </html>
