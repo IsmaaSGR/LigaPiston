@@ -32,12 +32,83 @@ const toast = document.getElementById('toast');
 const DEFAULT_AVATAR = `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="%2394a3b8"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>`;
 
 // Inicialización
-document.addEventListener('DOMContentLoaded', () => {
-  setupKeyAuth();
+document.addEventListener('DOMContentLoaded', async () => {
   setupEventListeners();
   setupDragAndDrop();
+
+  const estado = await obtenerEstadoTierlist();
+  if (estado && estado.sustitutos && estado.sustitutos.abierta === false) {
+    await mostrarTierlistDefinitiva(estado);
+    return;
+  }
+
+  voterAuthModal.style.display = 'flex';
+  setupKeyAuth();
   loadPlayers();
 });
+
+async function obtenerEstadoTierlist() {
+  try {
+    const res = await fetch(`${API_BASE}/api/tierlist/estado`);
+    const data = await res.json();
+    return res.ok ? data : null;
+  } catch {
+    return null;
+  }
+}
+
+async function mostrarTierlistDefinitiva(estado) {
+  voterAuthModal.style.display = 'none';
+  if (voterWelcomeBox) voterWelcomeBox.classList.add('hidden');
+
+  const board = document.querySelector('.tierlist-board');
+  const poolSection = document.querySelector('.pool-section');
+  const actionBar = document.querySelector('.action-bar');
+  if (poolSection) poolSection.style.display = 'none';
+  if (actionBar) actionBar.style.display = 'none';
+
+  const h1 = document.querySelector('.main-header h1');
+  if (h1) h1.textContent = 'Tierlist definitiva · Sustitutos';
+
+  const banner = document.createElement('div');
+  banner.className = 'definitiva-banner';
+  banner.innerHTML = `
+    <div>
+      <span class="badge">Votación cerrada</span>
+      <h2 style="margin-top:6px;">Tierlist definitiva de sustitutos</h2>
+      <p class="definitiva-info"></p>
+    </div>
+    <a href="index.html" class="btn btn-secondary" style="text-decoration:none;">🏠 Volver al inicio</a>`;
+  const info = banner.querySelector('.definitiva-info');
+  if (info) {
+    const fecha = estado.sustitutos.cerrada_en
+      ? new Date(estado.sustitutos.cerrada_en).toLocaleDateString('es-ES', { day: '2-digit', month: 'long', year: 'numeric' })
+      : '';
+    info.textContent = fecha
+      ? `Cerrada el ${fecha}. No hace falta clave: esta es la tierlist oficial de la temporada.`
+      : 'No hace falta clave: esta es la tierlist oficial de la temporada.';
+  }
+  if (board) board.parentNode.insertBefore(banner, board);
+
+  try {
+    const res = await fetch(`${API_BASE}/api/tierlist-sustitutos/definitiva`);
+    const datos = await res.json();
+    if (!res.ok) throw new Error(datos.error || 'No se pudo cargar la tierlist definitiva.');
+
+    if (!Array.isArray(datos) || datos.length === 0) {
+      if (board) {
+        board.innerHTML = '<div class="definitiva-empty">La votación está cerrada, pero todavía no hay una tierlist definitiva publicada. Pide al administrador que la calcule y publique.</div>';
+      }
+      return;
+    }
+
+    window.TierBoard.render(board, datos, { readonly: true });
+  } catch (err) {
+    if (board) {
+      board.innerHTML = `<div class="definitiva-empty">${String(err.message || 'Error al cargar la tierlist definitiva.').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))}</div>`;
+    }
+  }
+}
 
 // 1. Manejo del Login con la clave del jugador (la misma que usa para la tierlist normal)
 function setupKeyAuth() {

@@ -72,7 +72,7 @@ async function init() {
       elements.stage.innerHTML = `
         <div class="stage-loading">
           Todavía no hay equipos generados.<br>
-          Ejecuta la app de Java para generar los equipos y el calendario.
+          Un administrador puede crearlos desde el panel (Equipos → Generador de equipos).
         </div>`;
       setStatus('Sin equipos', '0 / 24 jugadores revelados');
       renderCalendar(calendario);
@@ -438,7 +438,7 @@ function renderCalendar(jornadas) {
   if (!Array.isArray(jornadas) || !jornadas.length) {
     const vacio = document.createElement('p');
     vacio.className = 'calendar-empty';
-    vacio.textContent = 'Todavía no hay calendario generado. Ejecuta la app de Java para crearlo.';
+    vacio.textContent = 'Todavía no hay calendario generado. Un administrador puede crearlo desde el panel (Calendario & Asignar).';
     elements.calendarGrid.appendChild(vacio);
     return;
   }
@@ -478,7 +478,7 @@ function renderCalendar(jornadas) {
       marcador.className = 'match-vs';
       marcador.textContent = partido.estado === 'FINALIZADO'
         ? `${partido.goles_local} - ${partido.goles_visitante}`
-        : 'VS';
+        : partido.estado === 'CANCELADO' ? 'CANCELADO' : 'VS';
 
       const visitante = document.createElement('span');
       visitante.className = 'match-team visitante';

@@ -5,6 +5,7 @@
 // ==========================================
 const express = require('express');
 const pool = require('./db');
+const tierlistCore = require('./tierlistCore');
 
 module.exports = function crearRouterSustitutos({ requireAdmin, upload }) {
   const router = express.Router();
@@ -20,6 +21,14 @@ module.exports = function crearRouterSustitutos({ requireAdmin, upload }) {
       const { claveAcceso } = req.body || {};
       if (!claveAcceso || !claveAcceso.trim()) {
         return res.status(400).json({ error: 'Debes introducir tu clave de acceso.' });
+      }
+
+      const estado = await tierlistCore.obtenerEstado();
+      if (!estado.sustitutos.abierta) {
+        return res.status(403).json({
+          error: 'La tierlist de sustitutos está cerrada. Consulta la tierlist definitiva sin clave.',
+          cerrada: true
+        });
       }
 
       const [rows] = await pool.query(
@@ -58,7 +67,7 @@ module.exports = function crearRouterSustitutos({ requireAdmin, upload }) {
   router.get('/api/sustitutos', async (req, res) => {
     try {
       const [sustitutos] = await pool.query(
-        'SELECT id_sustituto, nombre, foto_url FROM sustitutos ORDER BY nombre ASC'
+        'SELECT id_sustituto, nombre, foto_url, rol FROM sustitutos ORDER BY nombre ASC'
       );
       res.json(sustitutos);
     } catch (err) {
@@ -73,6 +82,18 @@ module.exports = function crearRouterSustitutos({ requireAdmin, upload }) {
 
     if (!idVotante || !Array.isArray(votos) || votos.length === 0) {
       return res.status(400).json({ error: 'Estructura de votos inválida.' });
+    }
+
+    try {
+      const estado = await tierlistCore.obtenerEstado();
+      if (!estado.sustitutos.abierta) {
+        return res.status(403).json({
+          error: 'La tierlist de sustitutos está cerrada. Ya no se admiten votos.',
+          cerrada: true
+        });
+      }
+    } catch (err) {
+      return res.status(500).json({ error: 'No se pudo comprobar el estado de la tierlist.' });
     }
 
     const connection = await pool.getConnection();
@@ -98,6 +119,39 @@ module.exports = function crearRouterSustitutos({ requireAdmin, upload }) {
       if (jug.voto_completado_sustitutos) {
         await connection.rollback();
         return res.status(403).json({ error: 'Ya has emitido tu voto de sustitutos. Cada jugador vota una sola vez.' });
+      }
+
+      // Validar que cada sustituto va a la zona que le corresponde según su rol.
+      const idsVotados = [...new Set(votos.map(v => Number(v.idVotado)).filter(Boolean))];
+      if (idsVotados.length === 0) {
+        await connection.rollback();
+        return res.status(400).json({ error: 'No hay sustitutos válidos en la votación.' });
+      }
+      const [rolesRows] = await connection.query(
+        'SELECT id_sustituto, rol FROM sustitutos WHERE id_sustituto IN (?)',
+        [idsVotados]
+      );
+      const roles = new Map(rolesRows.map(r => [Number(r.id_sustituto), String(r.rol || 'CAMPO').toUpperCase()]));
+
+      for (const v of votos) {
+        if (!v.idVotado || !v.tier || !v.posicion) {
+          await connection.rollback();
+          return res.status(400).json({ error: 'Datos de voto incompletos en uno o más registros.' });
+        }
+        const tier = String(v.tier).toUpperCase() === 'PORTERO' ? '6' : String(v.tier);
+        const rol = roles.get(Number(v.idVotado));
+        if (!rol) {
+          await connection.rollback();
+          return res.status(400).json({ error: 'Uno de los sustitutos votados ya no existe.' });
+        }
+        if (rol === 'PORTERO' && tier !== '6') {
+          await connection.rollback();
+          return res.status(400).json({ error: 'Los porteros solo pueden colocarse en la tier PORTERO.' });
+        }
+        if (rol !== 'PORTERO' && tier === '6') {
+          await connection.rollback();
+          return res.status(400).json({ error: 'Solo los porteros pueden colocarse en la tier PORTERO.' });
+        }
       }
 
       const [envioRes] = await connection.query(
@@ -163,7 +217,7 @@ module.exports = function crearRouterSustitutos({ requireAdmin, upload }) {
   router.get('/api/admin/sustitutos', requireAdmin, async (req, res) => {
     try {
       const [sustitutos] = await pool.query(
-        'SELECT id_sustituto, nombre, foto_url, arbitro FROM sustitutos ORDER BY nombre ASC'
+        'SELECT id_sustituto, nombre, foto_url, rol, arbitro FROM sustitutos ORDER BY nombre ASC'
       );
       res.json(sustitutos);
     } catch (err) {
@@ -175,6 +229,7 @@ module.exports = function crearRouterSustitutos({ requireAdmin, upload }) {
   router.post('/api/admin/sustituto', requireAdmin, upload.single('foto'), async (req, res) => {
     try {
       const { nombre } = req.body;
+      const rol = String(req.body.rol || '').toUpperCase() === 'PORTERO' ? 'PORTERO' : 'CAMPO';
       if (!nombre || !nombre.trim()) {
         return res.status(400).json({ error: 'El nombre del sustituto es obligatorio.' });
       }
@@ -182,15 +237,16 @@ module.exports = function crearRouterSustitutos({ requireAdmin, upload }) {
       const foto_url = req.file ? `/resources/players/${req.file.filename}` : null;
 
       const [result] = await pool.query(
-        'INSERT INTO sustitutos (nombre, foto_url) VALUES (?, ?)',
-        [nombre.trim(), foto_url]
+        'INSERT INTO sustitutos (nombre, foto_url, rol) VALUES (?, ?, ?)',
+        [nombre.trim(), foto_url, rol]
       );
 
       res.status(201).json({
         message: 'Sustituto registrado exitosamente',
         id_sustituto: result.insertId,
         nombre: nombre.trim(),
-        foto_url
+        foto_url,
+        rol
       });
     } catch (err) {
       if (err.code === 'ER_DUP_ENTRY') {
@@ -198,6 +254,23 @@ module.exports = function crearRouterSustitutos({ requireAdmin, upload }) {
       }
       console.error('Error al insertar sustituto:', err);
       res.status(500).json({ error: 'Error interno del servidor al crear el sustituto.' });
+    }
+  });
+
+  // Cambiar el rol de un sustituto (campo / portero)
+  router.put('/api/admin/sustituto/:id/rol', requireAdmin, async (req, res) => {
+    try {
+      const { id } = req.params;
+      const rol = String(req.body?.rol || '').toUpperCase() === 'PORTERO' ? 'PORTERO' : 'CAMPO';
+      const [result] = await pool.query(
+        'UPDATE sustitutos SET rol = ?, tier = NULL, posicion_tier = NULL WHERE id_sustituto = ?',
+        [rol, id]
+      );
+      if (result.affectedRows === 0) return res.status(404).json({ error: 'Sustituto no encontrado.' });
+      res.json({ message: 'Rol actualizado.', id_sustituto: Number(id), rol });
+    } catch (err) {
+      console.error('Error al cambiar rol de sustituto:', err);
+      res.status(500).json({ error: 'Error al cambiar el rol del sustituto.' });
     }
   });
 
@@ -322,106 +395,17 @@ module.exports = function crearRouterSustitutos({ requireAdmin, upload }) {
     const connection = await pool.getConnection();
     try {
       await connection.beginTransaction();
-
-      const [votos] = await connection.query(`
-        SELECT vt.id_votado, vt.tier, vt.posicion, s.nombre, s.foto_url
-        FROM votos_tierlist_sustitutos vt
-        JOIN sustitutos s ON vt.id_votado = s.id_sustituto
-      `);
-
-      if (votos.length === 0) {
-        await connection.rollback();
-        return res.status(400).json({
-          error: 'No hay votos aprobados de sustitutos para calcular la media.'
-        });
-      }
-
-      const campoStats = {};
-      const porteroStats = {};
-
-      votos.forEach(v => {
-        const id = v.id_votado;
-        if (v.tier === '6' || v.tier === 'PORTERO') {
-          if (!porteroStats[id]) {
-            porteroStats[id] = { id, nombre: v.nombre, foto_url: v.foto_url, totalPos: 0, count: 0 };
-          }
-          porteroStats[id].totalPos += Number(v.posicion);
-          porteroStats[id].count += 1;
-        } else {
-          const globalRank = (Number(v.tier) - 1) * 4 + Number(v.posicion);
-          if (!campoStats[id]) {
-            campoStats[id] = { id, nombre: v.nombre, foto_url: v.foto_url, totalRank: 0, count: 0 };
-          }
-          campoStats[id].totalRank += globalRank;
-          campoStats[id].count += 1;
-        }
-      });
-
-      // Desempate: a igual media, va primero quien haya recibido más votos
-      const ordenarRanking = (a, b) =>
-        a.media - b.media ||
-        b.votosRecibidos - a.votosRecibidos ||
-        a.id - b.id;
-
-      const campoRanking = Object.values(campoStats).map(p => ({
-        id: p.id,
-        nombre: p.nombre,
-        foto_url: p.foto_url,
-        media: Number((p.totalRank / p.count).toFixed(2)),
-        votosRecibidos: p.count
-      })).sort(ordenarRanking);
-
-      const porteroRanking = Object.values(porteroStats).map(p => ({
-        id: p.id,
-        nombre: p.nombre,
-        foto_url: p.foto_url,
-        media: Number((p.totalPos / p.count).toFixed(2)),
-        votosRecibidos: p.count
-      })).sort(ordenarRanking);
-
-      await connection.query('UPDATE sustitutos SET tier = NULL, posicion_tier = NULL');
-
-      const tiersAsignados = [];
-      campoRanking.slice(0, 20).forEach((player, index) => {
-        player.tier = String(Math.floor(index / 4) + 1);
-        player.posicion_tier = (index % 4) + 1;
-        tiersAsignados.push(player);
-      });
-
-      for (const p of tiersAsignados) {
-        await connection.query(
-          'UPDATE sustitutos SET tier = ?, posicion_tier = ? WHERE id_sustituto = ?',
-          [p.tier, p.posicion_tier, p.id]
-        );
-      }
-
-      const porterosAsignados = [];
-      porteroRanking.slice(0, 4).forEach((player, index) => {
-        player.tier = '6';
-        player.posicion_tier = index + 1;
-        porterosAsignados.push(player);
-      });
-
-      for (const p of porterosAsignados) {
-        await connection.query(
-          'UPDATE sustitutos SET tier = ?, posicion_tier = ? WHERE id_sustituto = ?',
-          [p.tier, p.posicion_tier, p.id]
-        );
-      }
-
+      const resultado = await tierlistCore.calcularDefinitivaSustitutos(connection);
       await connection.commit();
 
       res.json({
         message: '¡Tierlist definitiva de sustitutos calculada y guardada con éxito!',
-        totalJugadoresCampo: tiersAsignados.length,
-        totalPorteros: porterosAsignados.length,
-        campo: tiersAsignados,
-        porteros: porterosAsignados
+        ...resultado
       });
     } catch (err) {
       await connection.rollback();
       console.error('Error al calcular tierlist de sustitutos:', err);
-      res.status(500).json({ error: 'Error al calcular la media de votos: ' + err.message });
+      res.status(err.statusCode || 500).json({ error: err.message || 'Error al calcular la media de votos.' });
     } finally {
       connection.release();
     }

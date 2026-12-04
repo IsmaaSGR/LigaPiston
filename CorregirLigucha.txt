@@ -1,0 +1,16 @@
+
+
+También quiero que cuando creo una tierlist antes de empezar la temporada, esté activa. Pero quiero poder "cerrarla", para que nadie la haga tarde y no descuadre. Una vez cerrada, quiero que cuando alguien se meta en la página de las tiers, salta la tierlist definitiva. Sin codigo ni nada.
+
+Otra cosa, es que quiero que las imágenes de los jugadores en la tierlist, se vea más grande, y en lugar de un círculo, un cuadrado. También que cuando vas a revisarlas en el panel de admin, se vea la tier ENTRERA. Ya que eso se va a hacer desde el pc. Es decir, el admin ve la tier exactamente igual gráfica/estéticamente que el que la envía cuando la tiene terminada.
+
+También quiero que al añadir jugadores a la tierlist sea Jugadores de campo, y Porteros. Para que luego en la tierlist, solo puedan ser colocados en la tier portero los que yo he añadido como porteros. Los porteros no pueden ser jugador de campo ni los jugadores de campo pueden ser porteros.
+HAY QUE CONTINUAR ESTA
+
+Cárgate la app de java, y que todas sus operaciones sean por la web o BBDD, me da exactamente igual.
+
+La asignación de árbitros ha dejado de funcionar. Y quiero que el generador de equipos solo pueda usarlo y verlo el admin. Mételo dentro del panel. También quiero que cuando termine de generar un equipo, pueda guardarlo o generarlos otra vez. Solo se añaden a la BBDD los equipos si los guardo, si no, se pierden. 
+En el panel de admin quiero una sección que sea calendario y otra que sea equipos. Y quiero juntar calendario y asignar. En equipos quiero ver los equipos y sus jugadores.   También quiero que correcciones me la pongas en esa barra. 
+
+En la página de la tabla, le pulsas a cada equipo, y ves las estadísticas del Excel de cada jugador. En lugar de unificarlas todas en un apartado. En asignar, en vez de tantas opciones, quiero un menú en el que estén todos los botones. En lugar de todos ahí juntos y mezclados. Y quiero una opción que sea "cambios". Quiero poder seleccionar un jugador del equipo y meter un sustituto. 
+

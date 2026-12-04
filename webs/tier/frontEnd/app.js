@@ -43,13 +43,86 @@ const captureGuard = {
 const DEFAULT_AVATAR = `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="%2394a3b8"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>`;
 
 // Inicialización
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('DOMContentLoaded', async () => {
   setupCaptureGuard();
-  setupKeyAuth();
   setupEventListeners();
   setupDragAndDrop();
+
+  const estado = await obtenerEstadoTierlist();
+  if (estado && estado.jugadores && estado.jugadores.abierta === false) {
+    await mostrarTierlistDefinitiva(estado);
+    return;
+  }
+
+  // Si no se pudo consultar el estado, se mantiene el acceso normal por clave.
+  voterAuthModal.style.display = 'flex';
+  setupKeyAuth();
   loadPlayers();
 });
+
+async function obtenerEstadoTierlist() {
+  try {
+    const res = await fetch(`${API_BASE}/api/tierlist/estado`);
+    const data = await res.json();
+    return res.ok ? data : null;
+  } catch {
+    return null;
+  }
+}
+
+async function mostrarTierlistDefinitiva(estado) {
+  voterAuthModal.style.display = 'none';
+  if (voterWelcomeBox) voterWelcomeBox.classList.add('hidden');
+  if (captureModeNote) captureModeNote.classList.add('hidden');
+
+  const board = document.querySelector('.tierlist-board');
+  const poolSection = document.querySelector('.pool-section');
+  const actionBar = document.querySelector('.action-bar');
+  if (poolSection) poolSection.style.display = 'none';
+  if (actionBar) actionBar.style.display = 'none';
+
+  const h1 = document.querySelector('.main-header h1');
+  if (h1) h1.textContent = 'Tierlist definitiva';
+
+  const banner = document.createElement('div');
+  banner.className = 'definitiva-banner';
+  banner.innerHTML = `
+    <div>
+      <span class="badge">Votación cerrada</span>
+      <h2 style="margin-top:6px;">Tierlist definitiva de jugadores</h2>
+      <p class="definitiva-info"></p>
+    </div>
+    <a href="index.html" class="btn btn-secondary" style="text-decoration:none;">🏠 Volver al inicio</a>`;
+  const info = banner.querySelector('.definitiva-info');
+  if (info) {
+    const fecha = estado.jugadores.cerrada_en
+      ? new Date(estado.jugadores.cerrada_en).toLocaleDateString('es-ES', { day: '2-digit', month: 'long', year: 'numeric' })
+      : '';
+    info.textContent = fecha
+      ? `Cerrada el ${fecha}. No hace falta clave: esta es la tierlist oficial de la temporada.`
+      : 'No hace falta clave: esta es la tierlist oficial de la temporada.';
+  }
+  if (board) board.parentNode.insertBefore(banner, board);
+
+  try {
+    const res = await fetch(`${API_BASE}/api/tierlist/definitiva`);
+    const datos = await res.json();
+    if (!res.ok) throw new Error(datos.error || 'No se pudo cargar la tierlist definitiva.');
+
+    if (!Array.isArray(datos) || datos.length === 0) {
+      if (board) {
+        board.innerHTML = '<div class="definitiva-empty">La votación está cerrada, pero todavía no hay una tierlist definitiva publicada. Pide al administrador que la calcule y publique.</div>';
+      }
+      return;
+    }
+
+    window.TierBoard.render(board, datos, { readonly: true });
+  } catch (err) {
+    if (board) {
+      board.innerHTML = `<div class="definitiva-empty">${String(err.message || 'Error al cargar la tierlist definitiva.').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))}</div>`;
+    }
+  }
+}
 
 // 1. Manejo del Login con Clave del Jugador
 function setupKeyAuth() {
@@ -296,6 +369,7 @@ function createPlayerCard(player) {
   card.dataset.id = player.id_jugador;
   card.dataset.nombre = player.nombre;
   card.dataset.foto = player.foto_url || '';
+  card.dataset.rol = esPortero(player) ? 'PORTERO' : 'CAMPO';
 
   const avatar = document.createElement('img');
   avatar.className = 'player-avatar';
@@ -311,6 +385,13 @@ function createPlayerCard(player) {
   card.appendChild(avatar);
   card.appendChild(name);
 
+  if (card.dataset.rol === 'PORTERO') {
+    const role = document.createElement('span');
+    role.className = 'player-role';
+    role.textContent = 'POR';
+    card.appendChild(role);
+  }
+
   // 1. Click rápido para colocar en el primer hueco libre o devolver
   card.addEventListener('click', () => {
     // Si acaba de terminar un drag táctil en móvil, ignorar click sintético
@@ -322,11 +403,15 @@ function createPlayerCard(player) {
       renderPlayerPool(searchPlayer.value);
       updateProgress();
     } else {
-      const firstFreeSlot = Array.from(slots).find(s => !s.querySelector('.player-card'));
+      const firstFreeSlot = primerHuecoCompatible(card);
       if (firstFreeSlot) {
         firstFreeSlot.appendChild(card);
         renderPlayerPool(searchPlayer.value);
         updateProgress();
+      } else {
+        showToast(card.dataset.rol === 'PORTERO'
+          ? 'No quedan huecos libres en la tier PORTERO.'
+          : 'No quedan huecos libres de campo.', 'error');
       }
     }
   });
@@ -335,6 +420,23 @@ function createPlayerCard(player) {
   setupTouchDragForCard(card);
 
   return card;
+}
+
+function esPortero(player) {
+  return String(player.rol || 'CAMPO').toUpperCase() === 'PORTERO';
+}
+
+function cardEsPortero(card) {
+  return String(card.dataset.rol || 'CAMPO').toUpperCase() === 'PORTERO';
+}
+
+function slotAceptaJugador(card, slot) {
+  const tier = String(slot.dataset.tier || '');
+  return cardEsPortero(card) ? tier === '6' : tier !== '6';
+}
+
+function primerHuecoCompatible(card) {
+  return Array.from(slots).find(s => !s.querySelector('.player-card') && slotAceptaJugador(card, s));
 }
 
 // Soporte táctil completo para móviles (Touch Events)
@@ -414,14 +516,22 @@ function setupTouchDragForCard(card) {
         const existingCard = targetSlot.querySelector('.player-card');
         const sourceSlot = card.closest('.slot');
 
-        if (existingCard && existingCard !== card) {
-          if (sourceSlot) {
-            sourceSlot.appendChild(existingCard);
-          } else {
-            targetSlot.removeChild(existingCard);
+        if (!slotAceptaJugador(card, targetSlot)) {
+          showToast(cardEsPortero(card)
+            ? 'Los porteros solo pueden colocarse en la tier PORTERO.'
+            : 'Los jugadores de campo no pueden colocarse en la tier PORTERO.', 'error');
+        } else if (existingCard && existingCard !== card && sourceSlot && !slotAceptaJugador(existingCard, sourceSlot)) {
+          showToast('Ese hueco no es compatible con el jugador que ya está dentro.', 'error');
+        } else {
+          if (existingCard && existingCard !== card) {
+            if (sourceSlot) {
+              sourceSlot.appendChild(existingCard);
+            } else {
+              targetSlot.removeChild(existingCard);
+            }
           }
+          targetSlot.appendChild(card);
         }
-        targetSlot.appendChild(card);
       } else if (targetPool || (elemBelow && elemBelow.closest('.pool-section'))) {
         const sourceSlot = card.closest('.slot');
         if (sourceSlot) sourceSlot.removeChild(card);
@@ -518,9 +628,25 @@ function setupDragAndDrop() {
       if (!currentDraggedCard) return;
 
       const existingCard = slot.querySelector('.player-card');
+      const sourceSlot = currentDraggedCard.closest('.slot');
+
+      if (!slotAceptaJugador(currentDraggedCard, slot)) {
+        showToast(cardEsPortero(currentDraggedCard)
+          ? 'Los porteros solo pueden colocarse en la tier PORTERO.'
+          : 'Los jugadores de campo no pueden colocarse en la tier PORTERO.', 'error');
+        renderPlayerPool(searchPlayer.value);
+        updateProgress();
+        return;
+      }
+
+      if (existingCard && existingCard !== currentDraggedCard && sourceSlot && !slotAceptaJugador(existingCard, sourceSlot)) {
+        showToast('Ese hueco no es compatible con el jugador que ya está dentro.', 'error');
+        renderPlayerPool(searchPlayer.value);
+        updateProgress();
+        return;
+      }
 
       if (existingCard && existingCard !== currentDraggedCard) {
-        const sourceSlot = currentDraggedCard.closest('.slot');
         if (sourceSlot) {
           sourceSlot.appendChild(existingCard);
         } else {

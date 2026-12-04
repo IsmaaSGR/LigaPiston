@@ -6,6 +6,7 @@ const multer = require('multer');
 const pool = require('./db');
 const crearRouterSustitutos = require('./sustitutos');
 const crearAdminLigaRouter = require('./adminLiga');
+const tierlistCore = require('./tierlistCore');
 require('dotenv').config({ path: path.resolve(__dirname, '.env') });
 
 const app = express();
@@ -61,7 +62,7 @@ const ADMIN_CONFIG_PATH = path.resolve(__dirname, '../../../config/admin.json');
 
 function readAdminConfig() {
   try {
-    return JSON.parse(fs.readFileSync(ADMIN_CONFIG_PATH, 'utf8'));
+    return JSON.parse(fs.readFileSync(ADMIN_CONFIG_PATH, 'utf8').replace(/^\uFEFF/, ''));
   } catch {
     return { username: 'admin', password: 'changeme' };
   }
@@ -113,6 +114,14 @@ app.post('/api/votante/login', async (req, res) => {
     const { claveAcceso } = req.body || {};
     if (!claveAcceso || !claveAcceso.trim()) {
       return res.status(400).json({ error: 'Debes introducir tu clave de acceso.' });
+    }
+
+    const estado = await tierlistCore.obtenerEstado();
+    if (!estado.jugadores.abierta) {
+      return res.status(403).json({
+        error: 'La tierlist de jugadores está cerrada. Consulta la tierlist definitiva sin clave.',
+        cerrada: true
+      });
     }
 
     const [rows] = await pool.query(
@@ -188,6 +197,7 @@ app.post('/api/admin/jugadores/generar-todas-claves', requireAdmin, async (req, 
 app.post('/api/admin/jugador', requireAdmin, upload.single('foto'), async (req, res) => {
   try {
     const { nombre } = req.body;
+    const rol = String(req.body.rol || '').toUpperCase() === 'PORTERO' ? 'PORTERO' : 'CAMPO';
     if (!nombre || !nombre.trim()) {
       return res.status(400).json({ error: 'El nombre del jugador es obligatorio.' });
     }
@@ -200,8 +210,8 @@ app.post('/api/admin/jugador', requireAdmin, upload.single('foto'), async (req, 
     const pin = 'VOTE-' + Math.floor(1000 + Math.random() * 9000);
 
     const [result] = await pool.query(
-      'INSERT INTO jugadores (nombre, foto_url, clave_votacion, voto_completado) VALUES (?, ?, ?, FALSE)',
-      [nombre.trim(), foto_url, pin]
+      'INSERT INTO jugadores (nombre, foto_url, rol, clave_votacion, voto_completado) VALUES (?, ?, ?, ?, FALSE)',
+      [nombre.trim(), foto_url, rol, pin]
     );
 
     res.status(201).json({
@@ -209,6 +219,7 @@ app.post('/api/admin/jugador', requireAdmin, upload.single('foto'), async (req, 
       id_jugador: result.insertId,
       nombre: nombre.trim(),
       foto_url,
+      rol,
       clave_votacion: pin
     });
   } catch (err) {
@@ -217,6 +228,23 @@ app.post('/api/admin/jugador', requireAdmin, upload.single('foto'), async (req, 
     }
     console.error('Error al insertar jugador:', err);
     res.status(500).json({ error: 'Error interno del servidor al crear el jugador.' });
+  }
+});
+
+// Cambiar el rol de un jugador (campo / portero)
+app.put('/api/admin/jugador/:id/rol', requireAdmin, async (req, res) => {
+  try {
+    const { id } = req.params;
+    const rol = String(req.body?.rol || '').toUpperCase() === 'PORTERO' ? 'PORTERO' : 'CAMPO';
+    const [result] = await pool.query(
+      'UPDATE jugadores SET rol = ?, tier = NULL, posicion_tier = NULL WHERE id_jugador = ?',
+      [rol, id]
+    );
+    if (result.affectedRows === 0) return res.status(404).json({ error: 'Jugador no encontrado.' });
+    res.json({ message: 'Rol actualizado.', id_jugador: Number(id), rol });
+  } catch (err) {
+    console.error('Error al cambiar rol de jugador:', err);
+    res.status(500).json({ error: 'Error al cambiar el rol del jugador.' });
   }
 });
 
@@ -237,7 +265,7 @@ app.delete('/api/admin/jugador/:id', requireAdmin, async (req, res) => {
 app.get('/api/jugadores', async (req, res) => {
   try {
     const [jugadores] = await pool.query(
-      'SELECT id_jugador, nombre, foto_url, voto_completado FROM jugadores ORDER BY nombre ASC'
+      'SELECT id_jugador, nombre, foto_url, rol, voto_completado FROM jugadores ORDER BY nombre ASC'
     );
     res.json(jugadores);
   } catch (err) {
@@ -250,7 +278,7 @@ app.get('/api/jugadores', async (req, res) => {
 app.get('/api/admin/jugadores', requireAdmin, async (req, res) => {
   try {
     const [jugadores] = await pool.query(
-      'SELECT id_jugador, nombre, foto_url, clave_votacion, voto_completado FROM jugadores ORDER BY nombre ASC'
+      'SELECT id_jugador, nombre, foto_url, rol, clave_votacion, voto_completado FROM jugadores ORDER BY nombre ASC'
     );
     res.json(jugadores);
   } catch (err) {
@@ -269,6 +297,18 @@ app.post('/api/votos', async (req, res) => {
 
   if (!idVotante || !Array.isArray(votos) || votos.length === 0) {
     return res.status(400).json({ error: 'Estructura de votos inválida.' });
+  }
+
+  try {
+    const estado = await tierlistCore.obtenerEstado();
+    if (!estado.jugadores.abierta) {
+      return res.status(403).json({
+        error: 'La tierlist de jugadores está cerrada. Ya no se admiten votos.',
+        cerrada: true
+      });
+    }
+  } catch (err) {
+    return res.status(500).json({ error: 'No se pudo comprobar el estado de la tierlist.' });
   }
 
   const connection = await pool.getConnection();
@@ -297,7 +337,40 @@ app.post('/api/votos', async (req, res) => {
       return res.status(403).json({ error: 'Ya has emitido tu voto. La clave era de un solo uso.' });
     }
 
-    // 2. Crear envío en borrador
+    // 2. Validar que cada jugador va a la zona que le corresponde según su rol.
+    const idsVotados = [...new Set(votos.map(v => Number(v.idVotado)).filter(Boolean))];
+    if (idsVotados.length === 0) {
+      await connection.rollback();
+      return res.status(400).json({ error: 'No hay jugadores válidos en la votación.' });
+    }
+    const [rolesRows] = await connection.query(
+      'SELECT id_jugador, rol FROM jugadores WHERE id_jugador IN (?)',
+      [idsVotados]
+    );
+    const roles = new Map(rolesRows.map(r => [Number(r.id_jugador), String(r.rol || 'CAMPO').toUpperCase()]));
+
+    for (const v of votos) {
+      if (!v.idVotado || !v.tier || !v.posicion) {
+        await connection.rollback();
+        return res.status(400).json({ error: 'Datos de voto incompletos en uno o más registros.' });
+      }
+      const tier = String(v.tier).toUpperCase() === 'PORTERO' ? '6' : String(v.tier);
+      const rol = roles.get(Number(v.idVotado));
+      if (!rol) {
+        await connection.rollback();
+        return res.status(400).json({ error: 'Uno de los jugadores votados ya no existe.' });
+      }
+      if (rol === 'PORTERO' && tier !== '6') {
+        await connection.rollback();
+        return res.status(400).json({ error: 'Los porteros solo pueden colocarse en la tier PORTERO.' });
+      }
+      if (rol !== 'PORTERO' && tier === '6') {
+        await connection.rollback();
+        return res.status(400).json({ error: 'Solo los porteros pueden colocarse en la tier PORTERO.' });
+      }
+    }
+
+    // 3. Crear envío en borrador
     const [envioRes] = await connection.query(
       "INSERT INTO envios_tierlist (id_votante, estado) VALUES (?, 'PENDIENTE')",
       [idVotante]
@@ -438,121 +511,90 @@ app.post('/api/admin/tierlists/:idEnvio/rechazar', requireAdmin, async (req, res
 });
 
 // ==========================================
+// ESTADO DE LAS TIERLISTS (ABIERTA / CERRADA)
+// ==========================================
+app.get('/api/tierlist/estado', async (req, res) => {
+  try {
+    const estado = await tierlistCore.obtenerEstado();
+    res.json({ ok: true, ...estado });
+  } catch (err) {
+    console.error('Error al consultar estado de tierlists:', err);
+    res.status(500).json({ error: 'Error al consultar el estado de las tierlists.' });
+  }
+});
+
+// Abrir/cerrar la votación. Al cerrar se publica la definitiva con los votos aprobados.
+app.post('/api/admin/tierlist/estado', requireAdmin, async (req, res) => {
+  const tipo = req.body?.tipo === 'sustitutos' ? 'sustitutos' : 'jugadores';
+  const abierta = req.body?.abierta === true || req.body?.abierta === 1 || req.body?.abierta === '1';
+
+  try {
+    // DDL fuera de la transacción: CREATE TABLE provocaría un commit implícito.
+    await tierlistCore.ensureTierlistEstado();
+
+    const connection = await pool.getConnection();
+    let calculo = null;
+    try {
+      await connection.beginTransaction();
+
+      if (!abierta) {
+        try {
+          calculo = await tierlistCore.calcularDefinitiva(tipo, connection);
+        } catch (err) {
+          // Cerrar siempre debe funcionar aunque todavía no haya votos aprobados.
+          calculo = { error: err.message };
+        }
+      }
+
+      await tierlistCore.setAbierta(connection, tipo, abierta);
+      await connection.commit();
+    } catch (err) {
+      await connection.rollback();
+      throw err;
+    } finally {
+      connection.release();
+    }
+
+    const estado = await tierlistCore.obtenerEstado();
+    res.json({
+      ok: true,
+      tipo,
+      abierta,
+      ...estado,
+      calculo,
+      message: abierta
+        ? 'Votación abierta de nuevo.'
+        : 'Tierlist cerrada. La definitiva ya está disponible sin clave.'
+    });
+  } catch (err) {
+    console.error('Error al cambiar estado de tierlist:', err);
+    res.status(500).json({ error: 'Error al cambiar el estado de la tierlist: ' + err.message });
+  }
+});
+
+// ==========================================
 // CÁLCULO AUTOMÁTICO DE TIERLIST DEFINITIVA (MEDIAS)
 // ==========================================
 app.post('/api/admin/calcular-tierlist', requireAdmin, async (req, res) => {
   const connection = await pool.getConnection();
   try {
     await connection.beginTransaction();
-
-    const [votos] = await connection.query(`
-      SELECT vt.id_votado, vt.tier, vt.posicion, j.nombre, j.foto_url
-      FROM votos_tierlist vt
-      JOIN jugadores j ON vt.id_votado = j.id_jugador
-    `);
-
-    if (votos.length === 0) {
-      await connection.rollback();
-      return res.status(400).json({
-        error: 'No hay votos aprobados en la base de datos para calcular la media.'
-      });
-    }
-
-    const campoStats = {};
-    const porteroStats = {};
-
-    votos.forEach(v => {
-      const id = v.id_votado;
-      if (v.tier === '6' || v.tier === 'PORTERO') {
-        if (!porteroStats[id]) {
-          porteroStats[id] = { id, nombre: v.nombre, foto_url: v.foto_url, totalPos: 0, count: 0 };
-        }
-        porteroStats[id].totalPos += Number(v.posicion);
-        porteroStats[id].count += 1;
-      } else {
-        const tierNum = Number(v.tier);
-        const globalRank = (tierNum - 1) * 4 + Number(v.posicion);
-
-        if (!campoStats[id]) {
-          campoStats[id] = { id, nombre: v.nombre, foto_url: v.foto_url, totalRank: 0, count: 0 };
-        }
-        campoStats[id].totalRank += globalRank;
-        campoStats[id].count += 1;
-      }
-    });
-
-    // Desempate: a igual media, va primero quien haya recibido más votos
-    const ordenarRanking = (a, b) =>
-      a.media - b.media ||
-      b.votosRecibidos - a.votosRecibidos ||
-      a.id - b.id;
-
-    const campoRanking = Object.values(campoStats).map(p => ({
-      id: p.id,
-      nombre: p.nombre,
-      foto_url: p.foto_url,
-      media: Number((p.totalRank / p.count).toFixed(2)),
-      votosRecibidos: p.count
-    })).sort(ordenarRanking);
-
-    const porteroRanking = Object.values(porteroStats).map(p => ({
-      id: p.id,
-      nombre: p.nombre,
-      foto_url: p.foto_url,
-      media: Number((p.totalPos / p.count).toFixed(2)),
-      votosRecibidos: p.count
-    })).sort(ordenarRanking);
-
-    await connection.query('UPDATE jugadores SET tier = NULL, posicion_tier = NULL');
-
-    const tiersAsignados = [];
-    campoRanking.slice(0, 20).forEach((player, index) => {
-      const tierIndex = Math.floor(index / 4) + 1;
-      const posIndex = (index % 4) + 1;
-
-      player.tier = String(tierIndex);
-      player.posicion_tier = posIndex;
-      tiersAsignados.push(player);
-    });
-
-    for (const p of tiersAsignados) {
-      await connection.query(
-        'UPDATE jugadores SET tier = ?, posicion_tier = ? WHERE id_jugador = ?',
-        [p.tier, p.posicion_tier, p.id]
-      );
-    }
-
-    const porterosAsignados = [];
-    porteroRanking.slice(0, 4).forEach((player, index) => {
-      player.tier = '6';
-      player.posicion_tier = index + 1;
-      porterosAsignados.push(player);
-    });
-
-    for (const p of porterosAsignados) {
-      await connection.query(
-        'UPDATE jugadores SET tier = ?, posicion_tier = ? WHERE id_jugador = ?',
-        [p.tier, p.posicion_tier, p.id]
-      );
-    }
-
+    const resultado = await tierlistCore.calcularDefinitivaJugadores(connection);
     await connection.commit();
 
     res.json({
       message: '¡Tierlist definitiva calculada y guardada con éxito en MySQL!',
-      totalJugadoresCampo: tiersAsignados.length,
-      totalPorteros: porterosAsignados.length,
-      campo: tiersAsignados,
-      porteros: porterosAsignados
+      ...resultado
     });
   } catch (err) {
     await connection.rollback();
     console.error('Error al calcular tierlist:', err);
-    res.status(500).json({ error: 'Error al calcular la media de votos: ' + err.message });
+    res.status(err.statusCode || 500).json({ error: err.message || 'Error al calcular la media de votos.' });
   } finally {
     connection.release();
   }
 });
+
 
 // Endpoint público para consultar la Tierlist Definitiva oficial
 app.get('/api/tierlist/definitiva', async (req, res) => {
@@ -663,6 +705,150 @@ app.get('/api/calendario', async (req, res) => {
 });
 
 // ==========================================
+// TABLA DE CLASIFICACIÓN EN VIVO (PÚBLICA)
+// ==========================================
+app.get('/api/tabla', async (req, res) => {
+  try {
+    const [equipos] = await pool.query(
+      'SELECT id_equipo, nombre FROM equipos ORDER BY id_equipo ASC'
+    );
+    const [partidos] = await pool.query(`
+      SELECT p.id_partido, p.id_jornada, p.id_local, p.id_visitante,
+             p.goles_local, p.goles_visitante, p.estado, p.minuto_actual,
+             el.nombre AS local_nombre, ev.nombre AS visitante_nombre
+      FROM partidos p
+      JOIN equipos el ON el.id_equipo = p.id_local
+      JOIN equipos ev ON ev.id_equipo = p.id_visitante
+      WHERE p.estado IN ('FINALIZADO', 'EN_CURSO', 'PAUSADO')
+      ORDER BY p.id_jornada ASC, p.id_partido ASC
+    `);
+
+    const stats = new Map(equipos.map(e => [Number(e.id_equipo), {
+      id_equipo: Number(e.id_equipo),
+      nombre: e.nombre,
+      pj: 0, pg: 0, pe: 0, pp: 0,
+      gf: 0, gc: 0, dg: 0, puntos: 0,
+      en_vivo: 0,
+      resultados: []
+    }]));
+
+    const enVivo = [];
+
+    for (const p of partidos) {
+      const local = stats.get(Number(p.id_local));
+      const visitante = stats.get(Number(p.id_visitante));
+      if (!local || !visitante) continue;
+
+      const gl = Number(p.goles_local || 0);
+      const gv = Number(p.goles_visitante || 0);
+      const esVivo = p.estado !== 'FINALIZADO';
+
+      local.pj++;
+      visitante.pj++;
+      local.gf += gl;
+      local.gc += gv;
+      visitante.gf += gv;
+      visitante.gc += gl;
+
+      if (gl > gv) {
+        local.pg++; visitante.pp++;
+        local.puntos += 3;
+        if (!esVivo) local.resultados.push('V');
+        if (!esVivo) visitante.resultados.push('D');
+      } else if (gl < gv) {
+        visitante.pg++; local.pp++;
+        visitante.puntos += 3;
+        if (!esVivo) visitante.resultados.push('V');
+        if (!esVivo) local.resultados.push('D');
+      } else {
+        local.pe++; visitante.pe++;
+        local.puntos++; visitante.puntos++;
+        if (!esVivo) {
+          local.resultados.push('E');
+          visitante.resultados.push('E');
+        }
+      }
+
+      if (esVivo) {
+        local.en_vivo++;
+        visitante.en_vivo++;
+        enVivo.push({
+          id_partido: p.id_partido,
+          jornada: p.id_jornada,
+          local: p.local_nombre,
+          visitante: p.visitante_nombre,
+          goles_local: gl,
+          goles_visitante: gv,
+          estado: p.estado,
+          minuto: p.minuto_actual || 1
+        });
+      }
+    }
+
+    const clasificacion = [...stats.values()].map(s => {
+      s.dg = s.gf - s.gc;
+      s.forma = s.resultados.slice(-5);
+      delete s.resultados;
+      return s;
+    }).sort((a, b) =>
+      b.puntos - a.puntos ||
+      b.dg - a.dg ||
+      b.gf - a.gf ||
+      a.nombre.localeCompare(b.nombre)
+    ).map((s, i) => ({ ...s, posicion: i + 1 }));
+
+    res.json({
+      ok: true,
+      clasificacion,
+      en_vivo: enVivo,
+      actualizado: new Date().toISOString()
+    });
+  } catch (err) {
+    console.error('Error al consultar tabla:', err);
+    res.status(500).json({ error: 'Error al consultar la clasificación.' });
+  }
+});
+
+// ==========================================
+// ESTADÍSTICAS POR JUGADOR DE UN EQUIPO (PÚBLICA)
+// ==========================================
+app.get('/api/tabla/equipo/:id', async (req, res) => {
+  const idEquipo = Number(req.params.id);
+  if (!idEquipo) return res.status(400).json({ error: 'Equipo inválido.' });
+  try {
+    const [[equipo]] = await pool.query(
+      'SELECT id_equipo, nombre FROM equipos WHERE id_equipo = ?',
+      [idEquipo]
+    );
+    if (!equipo) return res.status(404).json({ error: 'Equipo no encontrado.' });
+
+    // Las estadísticas se calculan directamente de los eventos para que las
+    // correcciones del admin se reflejen siempre, sin contadores desfasados.
+    const [jugadores] = await pool.query(`
+      SELECT j.id_jugador, j.nombre, j.foto_url, j.rol, j.tier, j.posicion_tier, j.mvp,
+             COUNT(DISTINCT pa.id_partido) AS pj,
+             COALESCE(SUM(CASE WHEN e.tipo = 'GOL' THEN 1 ELSE 0 END), 0) AS goles,
+             COALESCE(SUM(CASE WHEN e.tipo = 'ASISTENCIA' THEN 1 ELSE 0 END), 0) AS asistencias,
+             COALESCE(SUM(CASE WHEN e.tipo = 'AMARILLA' THEN 1 ELSE 0 END), 0) AS amarillas,
+             COALESCE(SUM(CASE WHEN e.tipo = 'ROJA' THEN 1 ELSE 0 END), 0) AS rojas
+      FROM equipo_jugadores ej
+      JOIN jugadores j ON j.id_jugador = ej.id_jugador
+      LEFT JOIN alineaciones a ON a.id_jugador = j.id_jugador
+      LEFT JOIN partidos pa ON pa.id_partido = a.id_partido AND pa.estado <> 'CANCELADO'
+      LEFT JOIN eventos e ON e.id_alineacion = a.id_alineacion AND pa.id_partido IS NOT NULL
+      WHERE ej.id_equipo = ?
+      GROUP BY j.id_jugador, j.nombre, j.foto_url, j.rol, j.tier, j.posicion_tier, j.mvp
+      ORDER BY goles DESC, asistencias DESC, j.nombre ASC
+    `, [idEquipo]);
+
+    res.json({ ok: true, equipo, jugadores });
+  } catch (err) {
+    console.error('Error al consultar estadísticas del equipo:', err);
+    res.status(500).json({ error: 'Error al consultar las estadísticas del equipo.' });
+  }
+});
+
+// ==========================================
 // ADMIN LIGA / TEMPORADAS / CALENDARIO / CORRECCIONES
 // ==========================================
 app.use(crearAdminLigaRouter({ requireAdmin }));
@@ -672,9 +858,19 @@ app.use(crearAdminLigaRouter({ requireAdmin }));
 // ==========================================
 app.use(crearRouterSustitutos({ requireAdmin, upload }));
 
-app.listen(PORT, '0.0.0.0', () => {
-  const adminCfg = readAdminConfig();
-  console.log(`[Tierlist App] Servidor activo en http://localhost:${PORT}`);
-  console.log(`[Admin] Usuario: ${adminCfg.username} | Password: ${adminCfg.password}`);
-  console.log(`[Admin] Panel unificado: http://localhost:${PORT}/admin.html`);
-});
+async function startServer() {
+  try {
+    await crearAdminLigaRouter.ensureSchemaUpgrades();
+  } catch (err) {
+    console.error('No se pudieron aplicar las migraciones de la BBDD:', err.message);
+  }
+
+  app.listen(PORT, '0.0.0.0', () => {
+    const adminCfg = readAdminConfig();
+    console.log(`[Tierlist App] Servidor activo en http://localhost:${PORT}`);
+    console.log(`[Admin] Usuario: ${adminCfg.username} | Password: ${adminCfg.password}`);
+    console.log(`[Admin] Panel unificado: http://localhost:${PORT}/admin.html`);
+  });
+}
+
+startServer();

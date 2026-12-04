@@ -7,7 +7,10 @@ const RUNTIME_PATH = path.resolve(__dirname, '../../../config/runtime.json');
 
 function readRuntime() {
   try {
-    return JSON.parse(fs.readFileSync(RUNTIME_PATH, 'utf8'));
+    // En Windows el archivo puede haberse guardado con BOM; JSON.parse no lo
+    // admite y haría que se perdieran las temporadas registradas.
+    const raw = fs.readFileSync(RUNTIME_PATH, 'utf8').replace(/^\uFEFF/, '');
+    return JSON.parse(raw);
   } catch {
     return { activeDatabase: process.env.DB_NAME || 'liga_futbol', seasons: [] };
   }

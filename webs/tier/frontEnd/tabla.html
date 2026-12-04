@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Tabla - Liga Pistón</title>
+  <style>
+    :root{
+      --bg:#080b12; --card:#111827; --card2:#0d1420; --border:#1f2b3d;
+      --text:#f8fafc; --muted:#8fa3bf; --green:#22c55e; --blue:#3b82f6;
+      --amber:#f59e0b; --red:#ef4444; --cyan:#22d3ee;
+    }
+    *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+    body{margin:0;background:radial-gradient(900px 500px at 50% -10%,#132238 0%,var(--bg) 60%);color:var(--text);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh;}
+    .app{max-width:1120px;margin:0 auto;padding:22px 16px 40px;}
+    .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:22px;}
+    .brand{display:flex;align-items:center;gap:12px;}
+    .bolt{width:46px;height:46px;display:grid;place-items:center;border-radius:14px;background:linear-gradient(135deg,var(--cyan),var(--blue));font-size:1.5rem;box-shadow:0 10px 30px rgba(59,130,246,.3);}
+    .brand h1{margin:0;font-size:1.15rem;letter-spacing:.14em;font-weight:900;}
+    .brand p{margin:2px 0 0;color:var(--muted);font-size:.82rem;}
+    .live-pill{display:flex;align-items:center;gap:8px;background:#0b1420;border:1px solid var(--border);border-radius:999px;padding:9px 14px;font-size:.82rem;font-weight:700;color:var(--muted);}
+    .live-pill.activo{color:#bbf7d0;border-color:rgba(34,197,94,.45);background:rgba(34,197,94,.08);}
+    .dot{width:9px;height:9px;border-radius:50%;background:#475569;}
+    .live-pill.activo .dot{background:var(--green);box-shadow:0 0 0 0 rgba(34,197,94,.6);animation:pulso 1.6s infinite;}
+    @keyframes pulso{70%{box-shadow:0 0 0 10px rgba(34,197,94,0);}100%{box-shadow:0 0 0 0 rgba(34,197,94,0);}}
+    .title-row{display:flex;align-items:end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px;}
+    .title-row h2{margin:0;font-size:clamp(1.5rem,5vw,2.1rem);font-weight:900;letter-spacing:.02em;}
+    .updated{color:var(--muted);font-size:.82rem;}
+    .live-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin-bottom:14px;}
+    .live-card{background:linear-gradient(135deg,rgba(34,197,94,.13),var(--card2));border:1px solid rgba(34,197,94,.35);border-radius:14px;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;}
+    .live-card .mini{font-size:.7rem;font-weight:900;color:var(--green);letter-spacing:.12em;}
+    .live-card .score{font-size:1.35rem;font-weight:900;font-variant-numeric:tabular-nums;}
+    .live-card .names{font-size:.85rem;color:var(--text);line-height:1.35;}
+    .card{background:linear-gradient(180deg,var(--card),var(--card2));border:1px solid var(--border);border-radius:18px;overflow:hidden;box-shadow:0 22px 60px rgba(0,0,0,.35);}
+    table{width:100%;border-collapse:collapse;font-size:.92rem;}
+    thead th{background:rgba(255,255,255,.03);color:var(--muted);font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;padding:14px 10px;text-align:center;border-bottom:1px solid var(--border);}
+    thead th.team-col{text-align:left;padding-left:18px;}
+    tbody td{padding:15px 10px;text-align:center;border-bottom:1px solid rgba(31,43,61,.7);font-variant-numeric:tabular-nums;}
+    tbody tr:last-child td{border-bottom:0;}
+    tbody tr:hover{background:rgba(255,255,255,.025);}
+    .pos-col{width:52px;text-align:center;}
+    .pos{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:9px;font-weight:900;font-size:.85rem;border-left:4px solid transparent;}
+    .pos-1{border-left-color:var(--blue);background:rgba(59,130,246,.12);color:#bfdbfe;}
+    .pos-2{border-left-color:var(--green);background:rgba(34,197,94,.12);color:#bbf7d0;}
+    .pos-3{border-left-color:var(--amber);background:rgba(245,158,11,.12);color:#fde68a;}
+    .pos-4{border-left-color:#64748b;background:rgba(100,116,139,.12);color:#cbd5e1;}
+    .team-col{text-align:left;}
+    .team{display:flex;align-items:center;gap:11px;min-width:170px;}
+    .badge{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-weight:900;font-size:.8rem;color:#06121f;flex:none;}
+    .team-name{font-weight:800;white-space:nowrap;}
+    .live-tag{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(34,197,94,.16);color:#86efac;font-size:.62rem;font-weight:900;letter-spacing:.08em;vertical-align:middle;}
+    .pts{font-size:1.25rem;font-weight:900;color:#fff;}
+    .dg.positiva{color:var(--green);} .dg.negativa{color:var(--red);}
+    .forma{display:flex;gap:4px;justify-content:center;}
+    .f{width:20px;height:20px;border-radius:6px;display:grid;place-items:center;font-size:.66rem;font-weight:900;}
+    .f.V{background:rgba(34,197,94,.18);color:#86efac;} .f.E{background:rgba(148,163,184,.16);color:#cbd5e1;} .f.D{background:rgba(239,68,68,.16);color:#fca5a5;} .f.empty{background:rgba(255,255,255,.04);color:#475569;}
+    tbody tr.team-row{cursor:pointer;}
+    tbody tr.team-row:hover .team-name{text-decoration:underline;}
+    tbody tr.team-row:focus-visible{outline:2px solid var(--cyan);outline-offset:-2px;}
+    .hint{color:var(--muted);font-size:.76rem;margin-top:10px;}
+    .modal{position:fixed;inset:0;background:rgba(2,6,23,.88);display:grid;place-items:center;z-index:200;padding:16px;}
+    .modal.hidden{display:none;}
+    .modal-card{background:linear-gradient(180deg,var(--card),var(--card2));border:1px solid var(--border);border-radius:18px;width:min(860px,100%);max-height:88vh;overflow:auto;box-shadow:0 28px 80px rgba(0,0,0,.7);}
+    .modal-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 18px;border-bottom:1px solid var(--border);position:sticky;top:0;background:var(--card);z-index:2;}
+    .modal-head h3{margin:0;font-size:1.05rem;font-weight:900;}
+    .modal-close{border:1px solid var(--border);background:#0b1420;color:var(--text);border-radius:9px;width:36px;height:36px;font-size:1rem;cursor:pointer;font-weight:900;}
+    .modal-body{padding:14px 16px 18px;}
+    .player-list{display:flex;flex-direction:column;gap:8px;}
+    .player-row{display:flex;align-items:center;gap:12px;background:#0b1420;border:1px solid var(--border);border-radius:12px;padding:9px 12px;}
+    .player-row img,.player-row .ph{width:44px;height:44px;border-radius:10px;object-fit:cover;flex:none;background:#1e293b;display:grid;place-items:center;font-weight:900;color:#cbd5e1;font-size:.8rem;}
+    .player-row .info{flex:1;min-width:0;}
+    .player-row .info strong{display:block;font-size:.9rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+    .player-row .info span{color:var(--muted);font-size:.74rem;}
+    .player-stats{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;}
+    .stat{min-width:42px;text-align:center;background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:8px;padding:4px 6px;}
+    .stat b{display:block;font-size:.88rem;font-variant-numeric:tabular-nums;}
+    .stat span{font-size:.6rem;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;}
+    @media(max-width:560px){.player-row{align-items:flex-start;flex-wrap:wrap;}.player-stats{width:100%;justify-content:flex-start;}}
+    .legend{display:flex;gap:16px;flex-wrap:wrap;color:var(--muted);font-size:.76rem;margin-top:14px;}
+    .legend span{display:flex;align-items:center;gap:6px;}
+    .legend i{width:12px;height:12px;border-radius:4px;display:inline-block;}
+    footer{margin-top:18px;color:var(--muted);font-size:.78rem;line-height:1.6;}
+    .error{background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.35);color:#fecaca;border-radius:12px;padding:14px;margin-top:14px;}
+    @media(max-width:640px){
+      .app{padding:16px 10px 30px;}
+      .col-stats{display:none;}
+      thead th,tbody td{padding:12px 6px;}
+      .team-col,.team{min-width:0;}
+      .team-name{font-size:.84rem;overflow:hidden;text-overflow:ellipsis;max-width:120px;}
+      .badge{width:30px;height:30px;border-radius:8px;}
+      .forma{display:none;}
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="bolt">⚡</div>
+        <div>
+          <h1>LIGA PISTÓN</h1>
+          <p>Fútbol Sala · Clasificación en directo</p>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+        <a href="index.html" style="text-decoration:none;color:var(--text);background:#0b1420;border:1px solid var(--border);border-radius:999px;padding:9px 14px;font-size:.82rem;font-weight:800;">🏠 Inicio</a>
+        <div class="live-pill" id="livePill">
+          <span class="dot"></span>
+          <span id="liveText">Sin partidos en curso</span>
+        </div>
+      </div>
+    </header>
+
+    <div class="title-row">
+      <h2>TABLA DE CLASIFICACIÓN</h2>
+      <div class="updated" id="updated">Cargando...</div>
+    </div>
+
+    <section id="liveMatches" class="live-strip hidden"></section>
+
+    <section class="card">
+      <table>
+        <thead>
+          <tr>
+            <th class="pos-col">#</th>
+            <th class="team-col">Equipo</th>
+            <th>PJ</th>
+            <th class="col-stats">G</th>
+            <th class="col-stats">E</th>
+            <th class="col-stats">P</th>
+            <th class="col-stats">GF</th>
+            <th class="col-stats">GC</th>
+            <th>DG</th>
+            <th class="col-stats">Últimos 5</th>
+            <th>PTS</th>
+          </tr>
+        </thead>
+        <tbody id="tablaBody">
+          <tr><td colspan="11" style="color:var(--muted);padding:26px;">Cargando clasificación...</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <div class="legend">
+      <span><i style="background:var(--blue)"></i> 1º puesto</span>
+      <span><i style="background:var(--green)"></i> 2º puesto</span>
+      <span><i style="background:var(--amber)"></i> 3º puesto</span>
+      <span><i style="background:#64748b"></i> 4º puesto</span>
+    </div>
+    <p class="hint">Pulsa en un equipo para ver las estadísticas de cada jugador.</p>
+
+    <footer>
+      Los partidos en curso cuentan <strong>momentáneamente</strong> como si hubieran terminado: victoria = 3 pts, empate = 1 pt por equipo.<br>
+      La tabla se refresca sola cada 5 segundos.
+    </footer>
+  </div>
+
+  <div id="teamModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="teamModalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="teamModalTitle">Estadísticas del equipo</h3>
+        <button class="modal-close" id="teamModalClose" aria-label="Cerrar">✕</button>
+      </div>
+      <div class="modal-body" id="teamModalBody"></div>
+    </div>
+  </div>
+
+  <script src="tabla.js"></script>
+</body>
+</html>

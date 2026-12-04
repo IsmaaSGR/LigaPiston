@@ -31,6 +31,15 @@
     .tab{background:#1e293b;color:var(--muted);border:1px solid var(--border);padding:10px 14px;border-radius:10px;cursor:pointer;font-weight:700;}
     .tab.active{background:var(--accent);color:#082f49;border-color:var(--accent);}
     .hidden{display:none !important;}
+    .modal{position:fixed;inset:0;background:rgba(2,6,23,.86);display:grid;place-items:center;z-index:200;padding:20px;}
+    .modal-card{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:22px;width:min(560px,100%);max-height:86vh;overflow:auto;box-shadow:0 24px 70px rgba(0,0,0,.65);}
+    #detalleModal .modal-card{width:min(1080px,100%);}
+    .modal-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px;}
+    .modal-step{color:var(--muted);font-size:.85rem;font-weight:800;letter-spacing:.12em;margin:10px 0;}
+    .modal-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+    .modal-grid button{min-height:60px;padding:10px;font:inherit;font-weight:800;border:1px solid var(--border);border-radius:10px;background:#0f172a;color:var(--text);cursor:pointer;}
+    .modal-grid button.sel{background:var(--accent);color:#082f49;border-color:var(--accent);}
+    .modal-summary{background:#0f172a;border:1px solid var(--border);border-radius:10px;padding:12px;margin-bottom:12px;line-height:1.6;}
     .pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:.75rem;font-weight:800;background:#1e293b;border:1px solid var(--border);}
     .ok{color:#34d399;} .bad{color:#f87171;} .warn{color:#fbbf24;}
     .topbar{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:18px;flex-wrap:wrap;}
@@ -60,20 +69,27 @@
       <div class="topbar">
         <div>
           <h1 style="margin-bottom:2px;">Admin Unificado - Liga Fútbol Sala</h1>
-          <div class="muted">BBDD activa: <span id="activeDbLabel" class="mono pill"></span> · Usuario: <span id="adminUserLabel" class="mono"></span></div>
+          <div class="muted" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <span>Temporada:</span>
+            <select id="seasonSelect" style="width:auto;min-width:210px;max-width:360px;" title="Cambiar la temporada/BBDD activa"></select>
+            <span id="activeDbLabel" class="mono pill"></span>
+            <span>· Usuario: <span id="adminUserLabel" class="mono"></span></span>
+          </div>
         </div>
         <div class="row">
-          <a href="index.html" class="btn btn-ghost btn-mini" style="text-decoration:none;">Tierlist</a>
-          <a href="equipos.html" class="btn btn-ghost btn-mini" style="text-decoration:none;">Equipos</a>
-          <a href="http://localhost:3001/admin.html" target="_blank" class="btn btn-ghost btn-mini" style="text-decoration:none;">Admin Árbitro (legacy)</a>
+          <a href="index.html" class="btn btn-ghost btn-mini" style="text-decoration:none;">Inicio</a>
+          <a href="tabla.html" class="btn btn-ghost btn-mini" style="text-decoration:none;">📊 Tabla</a>
+          <a href="asignar.html" class="btn btn-ghost btn-mini" style="text-decoration:none;">🎯 Asignar</a>
+          <a href="correcciones.html" class="btn btn-ghost btn-mini" style="text-decoration:none;">✏️ Correcciones</a>
           <button class="btn btn-ghost btn-mini" id="logoutBtn">Cerrar sesión</button>
         </div>
       </div>
 
       <div class="tabs">
         <button class="tab active" data-tab="temporadas">Temporadas / BBDD</button>
-        <button class="tab" data-tab="equipos">Equipos & Calendario</button>
-        <button class="tab" data-tab="partidos">Partidos & Correcciones</button>
+        <button class="tab" data-tab="calendario">Calendario & Asignar</button>
+        <button class="tab" data-tab="equipos">Equipos</button>
+        <button class="tab" data-tab="participantes">Participantes</button>
         <button class="tab" data-tab="tierlist">Tierlist Jugadores</button>
         <button class="tab" data-tab="sustitutos">Tierlist Sustitutos</button>
       </div>
@@ -82,7 +98,7 @@
         <div class="grid2">
           <div class="card">
             <h2>Temporadas / Bases de datos</h2>
-            <p class="muted">Crea una BBDD vacía como la actual para probar o guarrear sin tocar la principal. Puedes activar la temporada que quieras.</p>
+            <p class="muted">Crea una BBDD vacía como la actual para probar sin tocar la principal. Cambia de temporada con el selector de arriba.</p>
             <div class="row" style="margin-bottom:10px;">
               <div style="flex:1;min-width:220px;"><label>Nombre BBDD (opcional)</label><input id="newSeasonName" placeholder="liga_futbol_prueba_1"></div>
               <div style="flex:1;min-width:220px;"><label>Etiqueta</label><input id="newSeasonLabel" placeholder="Temporada de prueba"></div>
@@ -90,9 +106,9 @@
             <div class="row">
               <label style="display:flex;gap:8px;align-items:center;margin:0;"><input type="checkbox" id="newSeasonActivate" style="width:auto;"> Activar al crear</label>
               <button class="btn btn-primary" id="createSeasonBtn">Crear BBDD vacía</button>
-              <button class="btn btn-warn" id="resetSeasonBtn">Resetear BBDD activa (vaciar)</button>
+              <button class="btn btn-warn" id="resetSeasonBtn">♻️ Resetear temporada (mantener jugadores)</button>
             </div>
-            <div class="small" style="margin-top:10px;">La creación usa el <span class="mono">schema.sql</span> del proyecto. Resetear borra datos de la BBDD seleccionada/activa.</div>
+            <div class="small" style="margin-top:10px;">La creación usa el <span class="mono">schema.sql</span> del proyecto. <strong>Resetear</strong> conserva solo jugadores y sustitutos (nombre y foto); borra equipos, calendario, partidos, eventos, clasificación, votos y claves. Sus estadísticas y tiers vuelven a cero.</div>
           </div>
           <div class="card">
             <h2>Temporadas disponibles</h2>
@@ -101,14 +117,8 @@
         </div>
       </section>
 
-      <section id="tab-equipos" class="section">
+      <section id="tab-calendario" class="section">
         <div class="grid2">
-          <div class="card">
-            <h2>Equipos (renombrar)</h2>
-            <p class="muted">Cambia el nombre de cualquier equipo. Afecta a calendario, clasificación y vistas.</p>
-            <div class="row" style="margin-bottom:10px;"><button class="btn btn-ghost btn-mini" id="createDefaultTeamsBtn">Crear 4 equipos por defecto</button><button class="btn btn-ghost btn-mini" id="reloadTeamsBtn">Recargar</button></div>
-            <div class="scroll"><table><thead><tr><th>ID</th><th>Nombre</th><th>Jugadores</th><th>Guardar</th></tr></thead><tbody id="teamsTbody"></tbody></table></div>
-          </div>
           <div class="card">
             <h2>Generar calendario</h2>
             <p class="muted">4 equipos, todos juegan cada jornada, 2 partidos por jornada. No se repite un enfrentamiento hasta que todos hayan jugado contra todos (ciclos de 3 jornadas).</p>
@@ -126,42 +136,96 @@
             <hr style="border-color:var(--border);margin:16px 0;">
             <div class="small"><strong>Regla aplicada:</strong> J1 1v2,3v4 · J2 1v3,2v4 · J3 1v4,2v3 · J4 repite ciclo (alternando local/visitante por ciclo).</div>
           </div>
+          <div class="card">
+            <h2>Vista rápida del calendario</h2>
+            <div class="scroll"><table><thead><tr><th>J</th><th>Fecha</th><th>Local</th><th>Marcador</th><th>Visitante</th><th>Estado</th></tr></thead><tbody id="schedulePreviewTbody"></tbody></table></div>
+          </div>
         </div>
         <div class="card">
-          <h2>Vista rápida del calendario</h2>
-          <div class="scroll"><table><thead><tr><th>J</th><th>Fecha</th><th>Local</th><th>Marcador</th><th>Visitante</th><th>Estado</th></tr></thead><tbody id="schedulePreviewTbody"></tbody></table></div>
+          <h2>Partidos · asignar, árbitro, estado y cambios</h2>
+          <p class="muted">Todo el trabajo del partido desde aquí: asignar/preparar árbitro, pausar, reanudar, finalizar, cancelar, resetear y hacer cambios con sustitutos.</p>
+          <div class="row" style="margin-bottom:10px;">
+            <button class="btn btn-ghost btn-mini" id="reloadMatchesBtn">Recargar partidos</button>
+          </div>
+          <div id="matchesAdminList"></div>
         </div>
       </section>
 
-      <section id="tab-partidos" class="section">
+      <section id="tab-equipos" class="section">
         <div class="card">
-          <h2>Partidos y corrección de errores humanos</h2>
-          <p class="muted">Edita marcador, estado, minuto, fecha; añade o elimina goles/eventos. Al cambiar goles se recalcula la clasificación de los equipos implicados.</p>
-          <div class="row" style="margin-bottom:12px;">
-            <button class="btn btn-ghost btn-mini" id="reloadMatchesBtn">Recargar partidos</button>
-            <span class="small">Consejo: para corregir un gol mal puesto, elimina el evento GOL o edita el marcador directamente.</span>
+          <h2>Equipos y sus jugadores</h2>
+          <p class="muted">Cada equipo muestra su plantilla. Puedes renombrarlos o editar la plantilla a mano.</p>
+          <div class="row" style="margin-bottom:10px;">
+            <button class="btn btn-ghost btn-mini" id="createDefaultTeamsBtn">Crear 4 equipos por defecto</button>
+            <button class="btn btn-ghost btn-mini" id="reloadTeamsBtn">Recargar</button>
           </div>
-          <div id="matchesAdminList" class="scroll" style="max-height:70vh;"></div>
+          <div id="teamsList"></div>
+        </div>
+        <div class="card">
+          <h2>🎲 Generador de equipos (solo admin)</h2>
+          <p class="muted">Reparte la tierlist definitiva en 4 equipos equilibrados: un jugador de cada tier y los porteros repartidos. Genera todas las veces que quieras: <strong>nada se guarda hasta que pulses Guardar</strong>.</p>
+          <div class="row" style="margin-bottom:12px;">
+            <button class="btn btn-primary" id="generateTeamsBtn">Generar equipos</button>
+            <button class="btn btn-ok" id="saveTeamsBtn" disabled>Guardar equipos en BBDD</button>
+            <span id="generatorMsg" class="small muted"></span>
+          </div>
+          <div id="generatedTeams"></div>
+        </div>
+      </section>
+
+      <section id="tab-participantes" class="section">
+        <div class="grid2">
+          <div class="card">
+            <h2>➕ Añadir participante</h2>
+            <p class="muted">Personas que pueden ser designadas árbitro sin tener ficha de jugador. También aparecen en el selector de árbitro de <strong>Asignar</strong>.</p>
+            <div style="margin-bottom:8px;"><label>Nombre</label><input id="participanteNombre" placeholder="Ej. Árbitro invitado"></div>
+            <label style="display:flex;gap:8px;align-items:center;margin-bottom:10px;"><input type="checkbox" id="participanteArbitro" checked style="width:auto;"> Disponible como árbitro</label>
+            <button class="btn btn-primary" id="addParticipanteBtn">Añadir participante</button>
+            <div class="small muted" style="margin-top:10px;">Los jugadores y sustitutos se designan desde <a href="asignar.html" style="color:var(--accent);">Asignar partidos</a>.</div>
+          </div>
+          <div class="card">
+            <h2>Participantes registrados</h2>
+            <div class="row" style="margin-bottom:8px;"><button class="btn btn-ghost btn-mini" id="reloadParticipantesBtn">Recargar</button></div>
+            <div class="scroll"><table><thead><tr><th>Nombre</th><th>Árbitro</th><th>Partidos</th><th></th></tr></thead><tbody id="participantesTbody"></tbody></table></div>
+          </div>
         </div>
       </section>
 
       <section id="tab-tierlist" class="section">
         <div class="card">
-          <h2>Tierlist Jugadores (resumen admin)</h2>
-          <p class="muted">Gestión rápida desde el admin unificado. Para la gestión completa original, usa <a href="admin_jugadores_legacy.html" style="color:var(--accent);">legacy</a> si la conservas, o las APIs existentes.</p>
-          <div class="row" style="margin-bottom:10px;">
-            <button class="btn btn-ghost btn-mini" id="reloadPlayersBtn">Recargar jugadores</button>
-            <button class="btn btn-ghost btn-mini" id="reloadPendingBtn">Recargar pendientes</button>
-            <button class="btn btn-warn btn-mini" id="calcTierBtn">Calcular tierlist definitiva</button>
+          <h2>🔒 Estado de la votación</h2>
+          <p class="muted">Abierta: los votantes entran con su clave. Cerrada: la web pública muestra la tierlist definitiva sin pedir clave y se bloquean nuevos votos.</p>
+          <div class="row" style="align-items:center;gap:10px;flex-wrap:wrap;">
+            <span id="estadoJugadoresBadge" style="font-weight:800;padding:6px 12px;border-radius:999px;background:#334155;">Comprobando…</span>
+            <button class="btn btn-ok btn-mini" id="abrirTierlistBtn">Abrir votación</button>
+            <button class="btn btn-bad btn-mini" id="cerrarTierlistBtn">Cerrar y publicar definitiva</button>
+            <button class="btn btn-ghost btn-mini" id="verDefinitivaBtn">Ver tierlist definitiva</button>
+            <a class="btn btn-ghost btn-mini" href="tierlist.html" target="_blank" rel="noopener">Abrir web pública ↗</a>
           </div>
+        </div>
+        <div class="card">
+          <h2>Tierlist Jugadores</h2>
+          <p class="muted">Todo en un solo sitio: subir jugadores, claves, moderar votos y calcular la definitiva.</p>
           <div class="grid2">
             <div>
-              <h3>Jugadores</h3>
-              <div class="scroll"><table><thead><tr><th>Nombre</th><th>Clave</th><th>Voto</th></tr></thead><tbody id="playersTbody"></tbody></table></div>
+              <h3>➕ Subir jugador</h3>
+              <form id="uploadJugadorForm" enctype="multipart/form-data">
+                <div style="margin-bottom:8px;"><label>Nombre</label><input name="nombre" required placeholder="Ej. Carlos Martínez"></div>
+                <div style="margin-bottom:8px;"><label>Tipo</label><select name="rol" required><option value="CAMPO">Jugador de campo</option><option value="PORTERO">Portero</option></select></div>
+                <div style="margin-bottom:8px;"><label>Foto</label><input name="foto" type="file" accept="image/*" required></div>
+                <button class="btn btn-primary btn-mini" type="submit" id="uploadJugadorBtn">Subir jugador</button>
+              </form>
+              <div class="row" style="margin-top:12px;">
+                <button class="btn btn-ghost btn-mini" id="reloadPlayersBtn">Recargar jugadores</button>
+                <button class="btn btn-warn btn-mini" id="regenTodasClavesBtn">Regenerar todas las claves</button>
+                <button class="btn btn-warn btn-mini" id="calcTierBtn">Calcular definitiva</button>
+              </div>
+              <div class="scroll" style="margin-top:10px;"><table><thead><tr><th>Jugador</th><th>Tipo</th><th>Clave</th><th>Voto</th><th></th></tr></thead><tbody id="playersTbody"></tbody></table></div>
             </div>
             <div>
-              <h3>Votaciones pendientes</h3>
-              <div class="scroll"><table><thead><tr><th>Votante</th><th>Fecha</th><th>Acciones</th></tr></thead><tbody id="pendingTbody"></tbody></table></div>
+              <h3>🛡️ Votaciones pendientes</h3>
+              <div class="row" style="margin-bottom:8px;"><button class="btn btn-ghost btn-mini" id="reloadPendingBtn">Recargar pendientes</button></div>
+              <div id="pendingJugadores" class="scroll"></div>
             </div>
           </div>
         </div>
@@ -169,20 +233,84 @@
 
       <section id="tab-sustitutos" class="section">
         <div class="card">
-          <h2>Tierlist Sustitutos (resumen)</h2>
-          <p class="muted">Acceso rápido. La pantalla completa original sigue en <a href="admin_sustitutos.html" style="color:var(--accent);">admin_sustitutos.html</a>.</p>
-          <div class="row">
-            <button class="btn btn-ghost btn-mini" id="reloadSustBtn">Recargar sustitutos</button>
-            <button class="btn btn-warn btn-mini" id="calcSustTierBtn">Calcular tierlist sustitutos</button>
+          <h2>🔒 Estado de la votación</h2>
+          <p class="muted">Abierta: los sustitutos entran con su clave. Cerrada: la web pública muestra la tierlist definitiva sin pedir clave y se bloquean nuevos votos.</p>
+          <div class="row" style="align-items:center;gap:10px;flex-wrap:wrap;">
+            <span id="estadoSustitutosBadge" style="font-weight:800;padding:6px 12px;border-radius:999px;background:#334155;">Comprobando…</span>
+            <button class="btn btn-ok btn-mini" id="abrirSustTierlistBtn">Abrir votación</button>
+            <button class="btn btn-bad btn-mini" id="cerrarSustTierlistBtn">Cerrar y publicar definitiva</button>
+            <button class="btn btn-ghost btn-mini" id="verDefinitivaSustBtn">Ver tierlist definitiva</button>
+            <a class="btn btn-ghost btn-mini" href="sustitutos.html" target="_blank" rel="noopener">Abrir web pública ↗</a>
           </div>
-          <div class="scroll" style="margin-top:10px;"><table><thead><tr><th>Nombre</th><th>Árbitro</th><th>Tier</th></tr></thead><tbody id="sustTbody"></tbody></table></div>
+        </div>
+        <div class="card">
+          <h2>Tierlist Sustitutos</h2>
+          <p class="muted">Gestión completa de sustitutos y moderación, integrada en este panel.</p>
+          <div class="grid2">
+            <div>
+              <h3>➕ Subir sustituto</h3>
+              <form id="uploadSustitutoForm" enctype="multipart/form-data">
+                <div style="margin-bottom:8px;"><label>Nombre</label><input name="nombre" required placeholder="Ej. Diego Ruiz"></div>
+                <div style="margin-bottom:8px;"><label>Tipo</label><select name="rol" required><option value="CAMPO">Jugador de campo</option><option value="PORTERO">Portero</option></select></div>
+                <div style="margin-bottom:8px;"><label>Foto</label><input name="foto" type="file" accept="image/*" required></div>
+                <button class="btn btn-primary btn-mini" type="submit" id="uploadSustitutoBtn">Subir sustituto</button>
+              </form>
+              <div class="row" style="margin-top:12px;">
+                <button class="btn btn-ghost btn-mini" id="reloadSustBtn">Recargar sustitutos</button>
+                <button class="btn btn-warn btn-mini" id="calcSustTierBtn">Calcular definitiva</button>
+              </div>
+              <div class="scroll" style="margin-top:10px;"><table><thead><tr><th>Nombre</th><th>Tipo</th><th>Árbitro</th><th>Tier</th><th></th></tr></thead><tbody id="sustTbody"></tbody></table></div>
+            </div>
+            <div>
+              <h3>🛡️ Votaciones pendientes</h3>
+              <div class="row" style="margin-bottom:8px;"><button class="btn btn-ghost btn-mini" id="reloadPendingSustBtn">Recargar pendientes</button></div>
+              <div id="pendingSustitutos" class="scroll"></div>
+            </div>
+          </div>
         </div>
       </section>
     </div>
   </div>
+  <div id="adminEventModal" class="modal hidden">
+    <div class="modal-card">
+      <div class="modal-head">
+        <strong id="adminEventTitle">AÑADIR EVENTO</strong>
+        <button class="btn btn-ghost btn-mini" id="adminEventClose">✕</button>
+      </div>
+      <div id="adminEventBody"></div>
+    </div>
+  </div>
+  <div id="detalleModal" class="modal hidden">
+    <div class="modal-card">
+      <div class="modal-head">
+        <strong id="detalleModalTitle">TIERLIST ENVIADA</strong>
+        <button class="btn btn-ghost btn-mini" id="detalleModalClose">✕</button>
+      </div>
+      <div id="detalleModalBody" class="modal-grid"></div>
+      <div class="row" id="detalleModalAcciones" style="margin-top:14px;">
+        <button class="btn btn-ok btn-mini" id="detalleModalAprobar">Aprobar</button>
+        <button class="btn btn-bad btn-mini" id="detalleModalRechazar">Rechazar</button>
+      </div>
+    </div>
+  </div>
+  <div id="rosterModal" class="modal hidden">
+    <div class="modal-card">
+      <div class="modal-head">
+        <strong id="rosterTitle">PLANTILLA</strong>
+        <button class="btn btn-ghost btn-mini" id="rosterClose">✕</button>
+      </div>
+      <p class="small muted">Elige hasta 6 jugadores. Si un jugador estaba en otro equipo, se moverá a este.</p>
+      <div id="rosterOpciones" class="modal-grid"></div>
+      <div class="row" style="margin-top:14px;">
+        <button class="btn btn-ok" id="rosterSave">Guardar plantilla</button>
+        <span id="rosterMsg" class="small muted"></span>
+      </div>
+    </div>
+  </div>
   <div id="toast" class="toast hidden"></div>
+<script src="tierBoard.js"></script>
 <script>
-const API=''; const REF_API='http://localhost:3001';
+const API='';
 const $=id=>document.getElementById(id);
 const toast=(msg,type='success')=>{const t=$('toast');t.textContent=msg;t.className=`toast ${type}`;t.classList.remove('hidden');setTimeout(()=>t.classList.add('hidden'),3500);};
 const getToken=()=>sessionStorage.getItem('admin_token');
@@ -215,13 +343,14 @@ document.querySelectorAll('.tab').forEach(btn=>btn.addEventListener('click',()=>
 }));
 
 let allArbitros=[];
-async function loadArbitros(){ try{ const r=await fetch(REF_API+'/api/admin/arbitros-disponibles'); allArbitros=await r.json(); }catch(e){ allArbitros=[]; } }
+async function loadArbitros(){ try{ allArbitros=await api('/api/admin/arbitros-disponibles',{auth:true}); }catch(e){ allArbitros=[]; } }
 async function boot(){
   const token=getToken(); if(!token){ showAuth(); return; }
   showApp();
   $('adminUserLabel').textContent = sessionStorage.getItem('admin_user') || 'admin';
   await refreshState();
-  await Promise.all([loadSeasons(), loadTeams(), loadArbitros(), loadMatches(), loadPlayers(), loadPending(), loadSustitutos()]);
+  await loadArbitros();
+  await Promise.all([loadSeasons(), loadTeams(), loadParticipantes(), loadMatches(), loadPlayers(), loadPending('jugadores'), loadSustitutos(), loadPending('sustitutos'), loadTierlistEstados()]);
 }
 
 async function refreshState(){
@@ -232,18 +361,48 @@ async function refreshState(){
 // Temporadas
 async function loadSeasons(){
   const data = await api('/api/admin/temporadas',{auth:true});
-  $('activeDbLabel').textContent = data.activeDatabase || '';
+  const active = data.activeDatabase || '';
+  $('activeDbLabel').textContent = active;
+
+  const sel = $('seasonSelect');
+  sel.innerHTML = '';
+  (data.seasons||[]).forEach(s=>{
+    const opt = document.createElement('option');
+    opt.value = s.name;
+    opt.textContent = s.label ? `${s.label} (${s.name})` : s.name;
+    sel.appendChild(opt);
+  });
+  if (active) sel.value = active;
+
   const tb=$('seasonsTbody'); tb.innerHTML='';
   (data.seasons||[]).forEach(s=>{
-    const active = s.name===data.activeDatabase;
+    const isActive = s.name===active;
     const tr=document.createElement('tr');
-    tr.innerHTML=`<td class="mono">${s.name}</td><td>${s.label||''}</td><td>${active?'<span class="pill ok">ACTIVA</span>':'<span class="pill">inactiva</span>'}</td><td>${active?'':'<button class="btn btn-ghost btn-mini" data-act="'+s.name+'">Activar</button>'}</td>`;
+    tr.innerHTML=`<td class="mono">${s.name}</td><td>${escapeHtml(s.label||'')}</td><td>${isActive?'<span class="pill ok">ACTIVA</span>':'<span class="pill">inactiva</span>'}</td><td>${isActive?'':'<button class="btn btn-ghost btn-mini" data-act="'+s.name+'">Activar</button>'}</td>`;
     tr.querySelector('[data-act]')?.addEventListener('click', async()=>{
       try{ await api('/api/admin/temporadas/activar',{method:'POST',auth:true,headers:{'Content-Type':'application/json'},body:JSON.stringify({nombre:s.name})}); toast('Temporada activada'); await boot(); }catch(e){toast(e.message,'error')}
     });
     tb.appendChild(tr);
   });
 }
+
+$('seasonSelect').addEventListener('change', async()=>{
+  const nombre = $('seasonSelect').value;
+  const actual = $('activeDbLabel').textContent;
+  if(!nombre || nombre===actual) return;
+  if(!confirm(`¿Activar la temporada ${nombre}? Todas las páginas pasarán a usar esa BBDD.`)){
+    $('seasonSelect').value = actual;
+    return;
+  }
+  try{
+    await api('/api/admin/temporadas/activar',{method:'POST',auth:true,headers:{'Content-Type':'application/json'},body:JSON.stringify({nombre})});
+    toast('Temporada activada');
+    await boot();
+  }catch(e){
+    toast(e.message,'error');
+    $('seasonSelect').value = actual;
+  }
+});
 $('createSeasonBtn').onclick=async()=>{
   try{
     const body={nombre:$('newSeasonName').value.trim(), etiqueta:$('newSeasonLabel').value.trim(), activar:$('newSeasonActivate').checked};
@@ -254,27 +413,193 @@ $('createSeasonBtn').onclick=async()=>{
 };
 $('resetSeasonBtn').onclick=async()=>{
   const db=$('activeDbLabel').textContent;
-  if(!confirm(`Vas a VACIAR la BBDD activa (${db}). Se borrarán datos de esa temporada. ¿Continuar?`)) return;
-  try{ await api('/api/admin/temporadas/reset',{method:'POST',auth:true,headers:{'Content-Type':'application/json'},body:JSON.stringify({nombre:db})}); toast('BBDD reseteada/vaciada'); await boot(); }catch(e){toast(e.message,'error')}
+  if(!confirm(`Vas a resetear la temporada activa (${db}).\n\nSe MANTIENEN los jugadores y sustitutos (nombre y foto).\nSe BORRAN equipos, calendario, partidos, eventos, clasificación, votos y claves.\nLas estadísticas y tiers de los jugadores vuelven a cero.\n\n¿Continuar?`)) return;
+  try{
+    const r=await api('/api/admin/temporadas/reset',{method:'POST',auth:true,headers:{'Content-Type':'application/json'},body:JSON.stringify({nombre:db})});
+    toast(r.message || 'Temporada reseteada');
+    await boot();
+  }catch(e){toast(e.message,'error')}
+};
+
+// Participantes (árbitros sin ficha de jugador)
+async function loadParticipantes(){
+  try{
+    const rows=await api('/api/admin/participantes',{auth:true});
+    const tb=$('participantesTbody'); tb.innerHTML='';
+    if(!rows.length){ tb.innerHTML='<tr><td colspan="4" class="muted small">Todavía no hay participantes.</td></tr>'; return; }
+    rows.forEach(p=>{
+      const tr=document.createElement('tr');
+      tr.innerHTML=`<td><input value="${escapeHtml(p.nombre||'')}" data-nombre="${p.id_participante}"></td>
+        <td style="text-align:center;"><input type="checkbox" data-arbitro="${p.id_participante}" style="width:auto;" ${p.arbitro?'checked':''}></td>
+        <td>${p.partidos||0}</td>
+        <td><div class="row"><button class="btn btn-ok btn-mini" data-save="${p.id_participante}">Guardar</button><button class="btn btn-bad btn-mini" data-del="${p.id_participante}">✕</button></div></td>`;
+      tr.querySelector('[data-save]').onclick=async()=>{
+        try{
+          const nombre=tr.querySelector('[data-nombre]').value.trim();
+          const arbitro=tr.querySelector('[data-arbitro]').checked;
+          await api(`/api/admin/participantes/${p.id_participante}`,{method:'PUT',auth:true,headers:{'Content-Type':'application/json'},body:JSON.stringify({nombre,arbitro})});
+          toast('Participante actualizado'); await loadParticipantes(); await loadArbitros();
+        }catch(e){toast(e.message,'error')}
+      };
+      tr.querySelector('[data-del]').onclick=async()=>{
+        if(!confirm(`¿Eliminar a ${p.nombre}? Si estaba asignado como árbitro, el partido quedará sin árbitro.`)) return;
+        try{ await api(`/api/admin/participantes/${p.id_participante}`,{method:'DELETE',auth:true}); toast('Participante eliminado'); await loadParticipantes(); await loadArbitros(); }
+        catch(e){toast(e.message,'error')}
+      };
+      tb.appendChild(tr);
+    });
+  }catch(e){
+    const tb=$('participantesTbody');
+    if(tb) tb.innerHTML=`<tr><td colspan="4" class="bad small">${escapeHtml(e.message)}</td></tr>`;
+  }
+}
+$('addParticipanteBtn').onclick=async()=>{
+  const nombre=$('participanteNombre').value.trim();
+  if(!nombre){ toast('Escribe un nombre.','error'); return; }
+  try{
+    await api('/api/admin/participantes',{method:'POST',auth:true,headers:{'Content-Type':'application/json'},body:JSON.stringify({nombre,arbitro:$('participanteArbitro').checked})});
+    $('participanteNombre').value=''; $('participanteArbitro').checked=true;
+    toast('Participante añadido'); await loadParticipantes(); await loadArbitros();
+  }catch(e){toast(e.message,'error')}
+};
+$('reloadParticipantesBtn').onclick=()=>{loadParticipantes();loadArbitros();};
+
+// Plantillas de equipo (repartir los jugadores conservados tras un reset)
+let rosterActual=null;
+let rosterSeleccion=new Set();
+let rosterJugadores=[];
+async function abrirPlantilla(equipo){
+  try{
+    rosterActual=equipo;
+    rosterJugadores=await api('/api/admin/jugadores-roster',{auth:true});
+    rosterSeleccion=new Set(rosterJugadores.filter(j=>Number(j.id_equipo)===Number(equipo.id_equipo)).map(j=>Number(j.id_jugador)));
+    $('rosterTitle').textContent='PLANTILLA · '+equipo.nombre.toUpperCase();
+    $('rosterMsg').textContent=`${rosterSeleccion.size}/6 seleccionados`;
+    renderRoster();
+    $('rosterModal').classList.remove('hidden');
+  }catch(e){toast(e.message,'error')}
+}
+function renderRoster(){
+  const box=$('rosterOpciones');
+  box.innerHTML=rosterJugadores.map(j=>{
+    const sel=rosterSeleccion.has(Number(j.id_jugador));
+    const otro=j.id_equipo && Number(j.id_equipo)!==Number(rosterActual.id_equipo) ? ` · ${escapeHtml(j.equipo_nombre||('Equipo '+j.id_equipo))}` : '';
+    return `<button type="button" data-jugador="${j.id_jugador}" class="${sel?'sel':''}" style="text-align:left;">${escapeHtml(j.nombre)}<span class="small muted" style="display:block;font-weight:600;">${sel?'En este equipo':'Sin equipo'}${otro}</span></button>`;
+  }).join('') || '<p class="muted small">No hay jugadores. Súbelos desde la tierlist.</p>';
+  box.querySelectorAll('button[data-jugador]').forEach(b=>b.onclick=()=>{
+    const id=Number(b.dataset.jugador);
+    if(rosterSeleccion.has(id)) rosterSeleccion.delete(id);
+    else{
+      if(rosterSeleccion.size>=6){ toast('Máximo 6 jugadores por equipo.','error'); return; }
+      rosterSeleccion.add(id);
+    }
+    $('rosterMsg').textContent=`${rosterSeleccion.size}/6 seleccionados`;
+    renderRoster();
+  });
+}
+$('rosterClose').onclick=()=>{ $('rosterModal').classList.add('hidden'); rosterActual=null; };
+$('rosterModal').onclick=e=>{ if(e.target===$('rosterModal')){ $('rosterModal').classList.add('hidden'); rosterActual=null; } };
+$('rosterSave').onclick=async()=>{
+  if(!rosterActual) return;
+  try{
+    await api(`/api/admin/equipos/${rosterActual.id_equipo}/jugadores`,{method:'PUT',auth:true,headers:{'Content-Type':'application/json'},body:JSON.stringify({ids:[...rosterSeleccion]})});
+    toast('Plantilla guardada'); $('rosterModal').classList.add('hidden'); rosterActual=null;
+    await loadTeams();
+  }catch(e){toast(e.message,'error')}
 };
 
 // Equipos
 async function loadTeams(){
   const equipos=await api('/api/admin/equipos',{auth:true});
-  const tb=$('teamsTbody'); tb.innerHTML='';
-  equipos.forEach(eq=>{
-    const tr=document.createElement('tr');
-    tr.innerHTML=`<td>${eq.id_equipo}</td><td><input value="${escapeHtml(eq.nombre||'')}" data-name="${eq.id_equipo}"></td><td>${eq.jugadores||0}</td><td><button class="btn btn-ok btn-mini" data-save="${eq.id_equipo}">Guardar</button></td>`;
-    tr.querySelector('[data-save]').onclick=async()=>{
-      const nombre=tr.querySelector('[data-name]').value.trim();
-      try{ await api(`/api/admin/equipos/${eq.id_equipo}`,{method:'PUT',auth:true,headers:{'Content-Type':'application/json'},body:JSON.stringify({nombre})}); toast('Equipo actualizado'); await loadTeams(); await loadMatches(); }catch(e){toast(e.message,'error')}
+  const box=$('teamsList'); box.innerHTML='';
+  if(!equipos.length){
+    box.innerHTML='<p class="muted">No hay equipos todavía. Genera equipos con el generador o crea 4 por defecto.</p>';
+    return;
+  }
+  box.innerHTML=equipos.map(eq=>{
+    const jugadores=eq.plantilla||[];
+    return `<div class="match-box" data-team="${eq.id_equipo}">
+      <div class="row" style="justify-content:space-between;">
+        <div class="row" style="flex:1;min-width:260px;">
+          <input data-name value="${escapeHtml(eq.nombre||'')}" style="max-width:280px;">
+          <button class="btn btn-ok btn-mini" data-save>Guardar nombre</button>
+          <button class="btn btn-ghost btn-mini" data-roster>Editar plantilla</button>
+        </div>
+        <span class="pill">${jugadores.length} jugadores</span>
+      </div>
+      <div class="row" style="margin-top:10px;gap:6px;">
+        ${jugadores.length
+          ? jugadores.map(j=>`<span class="pill" style="padding:4px 10px;">${escapeHtml(j.nombre)}${j.rol==='PORTERO'?' 🧤':''}</span>`).join('')
+          : '<span class="muted small">Sin jugadores asignados.</span>'}
+      </div>
+    </div>`;
+  }).join('');
+
+  box.querySelectorAll('[data-team]').forEach(div=>{
+    const id=Number(div.dataset.team);
+    const eq=equipos.find(e=>Number(e.id_equipo)===id) || {id_equipo:id,nombre:''};
+    div.querySelector('[data-save]').onclick=async()=>{
+      const nombre=div.querySelector('[data-name]').value.trim();
+      try{
+        await api(`/api/admin/equipos/${id}`,{method:'PUT',auth:true,headers:{'Content-Type':'application/json'},body:JSON.stringify({nombre})});
+        toast('Equipo actualizado'); await loadTeams(); await loadMatches();
+      }catch(e){toast(e.message,'error')}
     };
-    tb.appendChild(tr);
+    div.querySelector('[data-roster]').onclick=()=>abrirPlantilla(eq);
   });
 }
 
 $('createDefaultTeamsBtn').onclick=async()=>{ if(!confirm('Crear Equipo 1-4 por defecto (solo si no hay equipos)?')) return; try{ const r=await api('/api/admin/equipos/crear-defecto',{method:'POST',auth:true}); toast(r.message||'Equipos creados'); await loadTeams(); }catch(e){toast(e.message,'error')} };
 $('reloadTeamsBtn').onclick=loadTeams;
+
+// Generador de equipos (preview sin guardar)
+let equiposGenerados=null;
+async function renderGenerador(){
+  const box=$('generatedTeams');
+  if(!equiposGenerados){ box.innerHTML=''; $('saveTeamsBtn').disabled=true; return; }
+  box.innerHTML=equiposGenerados.map((eq,idx)=>`
+    <div class="match-box">
+      <div class="row" style="justify-content:space-between;">
+        <strong>${escapeHtml(eq.nombre)}</strong>
+        <span class="pill">${eq.jugadores.length} jugadores</span>
+      </div>
+      <div class="row" style="margin-top:10px;gap:6px;">
+        ${eq.jugadores.map(j=>`<span class="pill" style="padding:4px 10px;">${escapeHtml(j.nombre)} <span class="muted">T${escapeHtml(String(j.tier||'—'))}</span>${j.rol==='PORTERO'?' 🧤':''}</span>`).join('') || '<span class="muted small">Sin jugadores.</span>'}
+      </div>
+    </div>`).join('');
+  $('saveTeamsBtn').disabled=false;
+}
+$('generateTeamsBtn').onclick=async()=>{
+  $('generateTeamsBtn').disabled=true;
+  try{
+    const d=await api('/api/admin/equipos/generar',{method:'POST',auth:true,headers:{'Content-Type':'application/json'},body:'{}'});
+    equiposGenerados=d.equipos;
+    $('generatorMsg').textContent='Vista previa generada. Nada guardado todavía.';
+    await renderGenerador();
+  }catch(e){ $('generatorMsg').textContent=e.message; toast(e.message,'error'); }
+  finally{ $('generateTeamsBtn').disabled=false; }
+};
+$('saveTeamsBtn').onclick=async()=>{
+  if(!equiposGenerados) return;
+  if(!confirm('¿Guardar estos 4 equipos en la BBDD? Si ya hay calendario, se borrarán partidos, eventos y alineaciones para evitar datos incoherentes.')) return;
+  try{
+    const d=await api('/api/admin/equipos/guardar',{method:'POST',auth:true,headers:{'Content-Type':'application/json'},body:JSON.stringify({equipos:equiposGenerados})});
+    toast(d.message||'Equipos guardados');
+    equiposGenerados=null; $('generatorMsg').textContent='';
+    await renderGenerador(); await loadTeams(); await loadMatches();
+  }catch(e){
+    if(e.message && e.message.includes('calendario')){
+      if(!confirm(e.message+'\n\n¿Borrar el calendario y guardar los nuevos equipos?')) return;
+      try{
+        const d=await api('/api/admin/equipos/guardar',{method:'POST',auth:true,headers:{'Content-Type':'application/json'},body:JSON.stringify({equipos:equiposGenerados,force:true})});
+        toast(d.message||'Equipos guardados'); equiposGenerados=null; $('generatorMsg').textContent='';
+        await renderGenerador(); await loadTeams(); await loadMatches();
+      }catch(e2){ toast(e2.message,'error'); }
+      return;
+    }
+    toast(e.message,'error');
+  }
+};
 
 // Calendario
 $('generateScheduleBtn').onclick=async()=>{
@@ -286,6 +611,53 @@ $('generateScheduleBtn').onclick=async()=>{
   }catch(e){ $('scheduleMsg').textContent=e.message; toast(e.message,'error'); }
 };
 $('reloadScheduleBtn').onclick=loadMatches;
+if($('reloadMatchesBtn')) $('reloadMatchesBtn').onclick=loadMatches;
+
+async function changeMatchStatus(p, accion){
+  if(accion==='finalizar' && !confirm('¿Finalizar el partido? Se guardarán el resultado y las estadísticas en la clasificación.')) return;
+  if(accion==='cancelar' && !confirm('¿Cancelar el partido? El resultado NO contará para la clasificación.')) return;
+  try{
+    if(accion==='pausar' || accion==='reanudar'){
+      const r=await api(`/api/admin/partido/${p.id_partido}/${accion}`,{method:'POST',auth:true,headers:{'Content-Type':'application/json'},body:'{}'});
+      toast(accion==='pausar'?'Partido pausado':'Partido reanudado');
+    }else{
+      const body={ minuto_actual:Number(p.minuto_actual||0) };
+      await api(`/api/admin/partidos/${p.id_partido}/${accion}`,{method:'POST',auth:true,headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+      toast(accion==='finalizar'?'Partido finalizado · estadísticas guardadas':'Partido cancelado · no cuenta en la clasificación');
+    }
+    await loadMatches();
+  }catch(e){toast(e.message,'error')}
+}
+
+async function changeReferee(p, div){
+  const val = div.querySelector('[data-ref]').value;
+  if(!val){ toast('Elige primero el nuevo árbitro en la lista.','error'); return; }
+  if(!confirm('El partido se pausará y se asignará el nuevo árbitro con una clave nueva. El árbitro anterior dejará de tener acceso. ¿Continuar?')) return;
+  try{
+    const [tipoArbitro, id] = val.split(':');
+    const pinInput = div.querySelector('[data-pin]');
+    let claveAcceso = pinInput.value.trim();
+    // La clave actual dejaría entrar al árbitro saliente: generamos una nueva.
+    if(!claveAcceso || claveAcceso===(p.clave_acceso||'')){
+      claveAcceso = 'ARB-'+Math.floor(1000+Math.random()*9000);
+      pinInput.value = claveAcceso;
+    }
+    // El minuto real lo conserva el servidor; la lista del admin puede estar desfasada.
+    const body = { idJugador:Number(id), tipoArbitro, claveAcceso };
+    const d = await api(`/api/admin/partidos/${p.id_partido}/cambiar-arbitro`,{method:'POST',auth:true,headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    toast(d.message || 'Árbitro cambiado · partido pausado. Pulsa Reanudar.');
+    await loadMatches();
+  }catch(e){toast(e.message,'error')}
+}
+
+async function resetMatch(p){
+  if(!confirm('¿Resetear el partido cancelado? Se borrarán eventos, alineaciones, marcador y árbitro; quedará PENDIENTE como si no se hubiera jugado.')) return;
+  try{
+    const d = await api(`/api/admin/partidos/${p.id_partido}/reset`,{method:'POST',auth:true,headers:{'Content-Type':'application/json'},body:'{}'});
+    toast(d.message || 'Partido reseteado');
+    await loadMatches();
+  }catch(e){toast(e.message,'error')}
+}
 
 async function loadMatches(){
   const rows=await api('/api/admin/partidos',{auth:true});
@@ -297,8 +669,10 @@ async function loadMatches(){
     tr.innerHTML=`<td>${p.numero_jornada}</td><td>${fecha}</td><td>${escapeHtml(p.local_nombre)}</td><td><strong>${p.goles_local} - ${p.goles_visitante}</strong></td><td>${escapeHtml(p.visitante_nombre)}</td><td>${p.estado}</td>`;
     prev.appendChild(tr);
   });
-  // detailed admin
-  const box=$('matchesAdminList'); box.innerHTML='';
+  // detailed admin lives now in asignar.html / correcciones.html
+  const box=$('matchesAdminList');
+  if(!box) return;
+  box.innerHTML='';
   rows.forEach(p=>{
     const div=document.createElement('div'); div.className='match-box';
     const fechaVal=p.fecha? new Date(p.fecha).toISOString().slice(0,16):'';
@@ -312,7 +686,7 @@ async function loadMatches(){
       <div class="grid3" style="margin-top:10px;">
         <div><label>Goles local</label><input type="number" min="0" value="${p.goles_local}" data-gl></div>
         <div><label>Goles visitante</label><input type="number" min="0" value="${p.goles_visitante}" data-gv></div>
-        <div><label>Estado</label><select data-st>${['PENDIENTE','EN_CURSO','PAUSADO','FINALIZADO'].map(s=>`<option ${p.estado===s?'selected':''}>${s}</option>`).join('')}</select></div>
+        <div><label>Estado</label><select data-st>${['PENDIENTE','EN_CURSO','PAUSADO','FINALIZADO','CANCELADO'].map(s=>`<option ${p.estado===s?'selected':''}>${s}</option>`).join('')}</select></div>
         <div><label>Minuto actual</label><input type="number" min="0" value="${p.minuto_actual||0}" data-min></div>
         <div><label>Fecha/hora</label><input type="datetime-local" value="${fechaVal}" data-fecha></div>
         <div style="display:flex;align-items:end;gap:8px;"><button class="btn btn-ok btn-mini" data-save>Guardar partido</button><button class="btn btn-ghost btn-mini" data-events>Eventos</button></div>
@@ -320,7 +694,7 @@ async function loadMatches(){
       <div class="grid3" style="margin-top:10px;">
         <div><label>Árbitro asignado</label><select data-ref>${refOpts}</select></div>
         <div><label>PIN/Clave árbitro</label><input value="${escapeHtml(p.clave_acceso||'')}" data-pin placeholder="ARB-1234"></div>
-        <div style="display:flex;align-items:end;gap:8px;flex-wrap:wrap;"><button class="btn btn-primary btn-mini" data-assign-ref>Asignar árbitro</button><button class="btn btn-warn btn-mini" data-pause>Pausar</button><button class="btn btn-ok btn-mini" data-resume>Reanudar</button></div>
+        <div style="display:flex;align-items:end;gap:8px;flex-wrap:wrap;"><button class="btn btn-primary btn-mini" data-assign-ref ${p.estado==='PENDIENTE'?'':'disabled'}>Asignar árbitro</button><button class="btn btn-ok btn-mini" data-prepare ${p.estado==='PENDIENTE'?'':'disabled'}>Preparar rápido</button><button class="btn btn-warn btn-mini" data-change-ref ${['EN_CURSO','PAUSADO'].includes(p.estado)?'':'disabled'} title="Pausa el partido y asigna otro árbitro conservando el marcador">🔄 Cambiar árbitro</button><button class="btn btn-warn btn-mini" data-pause ${p.estado==='EN_CURSO'?'':'disabled'}>Pausar</button><button class="btn btn-ok btn-mini" data-resume ${p.estado==='PAUSADO'?'':'disabled'}>Reanudar</button><button class="btn btn-ok btn-mini" data-finalize ${['EN_CURSO','PAUSADO'].includes(p.estado)?'':'disabled'}>✅ Finalizar</button><button class="btn btn-bad btn-mini" data-cancel ${['EN_CURSO','PAUSADO','FINALIZADO'].includes(p.estado)?'':'disabled'}>🚫 Cancelar</button><button class="btn btn-bad btn-mini" data-reset ${p.estado==='CANCELADO'?'':'disabled'} title="Deja el partido cancelado como si nunca se hubiera jugado">♻️ Resetear</button></div>
       </div>
       <div class="hidden" data-events-box style="margin-top:10px;"></div>`;
     div.querySelector('[data-save]').onclick=async()=>{
@@ -337,16 +711,31 @@ async function loadMatches(){
         if(val){ const [t,id]=val.split(':'); tipoArbitro=t; idJugador=Number(id); }
         const claveAcceso=div.querySelector('[data-pin]').value.trim();
         if(!claveAcceso){ toast('Indica PIN/clave','error'); return; }
-        const r=await fetch(`${REF_API}/api/admin/partido/${p.id_partido}/asignar-arbitro`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({idJugador,tipoArbitro,claveAcceso})});
-        const d=await r.json(); if(!r.ok) throw new Error(d.error||'Error'); toast('Árbitro asignado'); await loadMatches();
+        await api(`/api/admin/partido/${p.id_partido}/asignar-arbitro`,{method:'POST',auth:true,headers:{'Content-Type':'application/json'},body:JSON.stringify({idJugador,tipoArbitro,claveAcceso})});
+        toast('Árbitro asignado'); await loadMatches();
       }catch(e){toast(e.message,'error')}
     };
-    div.querySelector('[data-pause]').onclick=async()=>{ try{ const r=await fetch(`${REF_API}/api/admin/partido/${p.id_partido}/pausar`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({})}); const d=await r.json(); if(!r.ok) throw new Error(d.error||'Error'); toast('Partido pausado'); await loadMatches(); }catch(e){toast(e.message,'error')} };
-    div.querySelector('[data-resume]').onclick=async()=>{ try{ const r=await fetch(`${REF_API}/api/admin/partido/${p.id_partido}/reanudar`,{method:'POST',headers:{'Content-Type':'application/json'}}); const d=await r.json(); if(!r.ok) throw new Error(d.error||'Error'); toast('Partido reanudado'); await loadMatches(); }catch(e){toast(e.message,'error')} };
+    div.querySelector('[data-prepare]').onclick=async()=>{
+      try{
+        const val=div.querySelector('[data-ref]').value; let tipoArbitro='JUGADOR', idJugador=null;
+        if(val){ const [t,id]=val.split(':'); tipoArbitro=t; idJugador=Number(id); }
+        const pinInput=div.querySelector('[data-pin]');
+        let claveAcceso=pinInput.value.trim();
+        if(!claveAcceso){ claveAcceso='ARB-'+Math.floor(1000+Math.random()*9000); pinInput.value=claveAcceso; }
+        const d=await api(`/api/admin/partido/${p.id_partido}/preparar`,{method:'POST',auth:true,headers:{'Content-Type':'application/json'},body:JSON.stringify({idJugador,tipoArbitro,claveAcceso})});
+        toast(`Partido listo · PIN ${d.clave_acceso} · ${d.jugadores_cargados||0} jugadores cargados`); await loadMatches();
+      }catch(e){toast(e.message,'error')}
+    };
+    div.querySelector('[data-change-ref]').onclick=()=>changeReferee(p,div);
+    div.querySelector('[data-pause]').onclick=()=>changeMatchStatus(p,'pausar');
+    div.querySelector('[data-resume]').onclick=()=>changeMatchStatus(p,'reanudar');
+    div.querySelector('[data-finalize]').onclick=()=>changeMatchStatus(p,'finalizar');
+    div.querySelector('[data-cancel]').onclick=()=>changeMatchStatus(p,'cancelar');
+    div.querySelector('[data-reset]').onclick=()=>resetMatch(p);
     box.appendChild(div);
   });
 }
-$('reloadMatchesBtn').onclick=loadMatches;
+// La recarga de partidos se hace desde asignar.html
 
 async function toggleEvents(partido, box){
   box.classList.toggle('hidden'); if(box.classList.contains('hidden')) return;
@@ -358,45 +747,333 @@ async function renderEvents(partido, box){
     api(`/api/admin/partidos/${partido.id_partido}/alineaciones`,{auth:true})
   ]);
   box.innerHTML=`<div class="grid2"><div><h3>Eventos</h3><div class="scroll" style="max-height:260px;"><table><thead><tr><th>Min</th><th>Tipo</th><th>Jugador</th><th>Equipo</th><th></th></tr></thead><tbody>${eventos.map(ev=>`<tr><td>${ev.minuto}'</td><td>${ev.tipo}</td><td>${escapeHtml(ev.nombre_jugador||'')}</td><td>${escapeHtml(ev.nombre_equipo||'')}</td><td><button class="btn btn-bad btn-mini" data-del-ev="${ev.id_evento}">Eliminar</button></td></tr>`).join('') || '<tr><td colspan="5" class="small">Sin eventos</td></tr>'}</tbody></table></div></div>
-  <div><h3>Añadir evento / gol</h3><label>Alineación (jugador convocado)</label><select data-al>${alineaciones.map(a=>`<option value="${a.id_alineacion}">${escapeHtml(a.nombre_jugador)} — ${escapeHtml(a.nombre_equipo)}</option>`).join('')}</select><div class="grid2" style="margin-top:8px;"><div><label>Tipo</label><select data-tipo><option>GOL</option><option>ASISTENCIA</option><option>AMARILLA</option><option>ROJA</option></select></div><div><label>Minuto</label><input type="number" min="0" value="1" data-min></div></div><div class="row" style="margin-top:10px;"><button class="btn btn-ok btn-mini" data-add>Añadir evento</button><span class="small">Si no hay alineaciones, convoca jugadores desde Admin Árbitro (legacy) o endpoint de alineación.</span></div></div></div>`;
+  <div><h3>Añadir evento / gol</h3><p class="small">Sin desplegables: se abre un menú superpuesto para elegir tipo, equipo, jugador y resultado.</p><button class="btn btn-primary" data-add>＋ Añadir evento</button></div></div>`;
+
   box.querySelectorAll('[data-del-ev]').forEach(btn=>btn.onclick=async()=>{
-    if(!confirm('¿Eliminar evento? Si es GOL, se restará del marcador.')) return;
+    if(!confirm('¿Eliminar evento? Si es GOL o PENALTI, se restará del marcador.')) return;
     try{ await api(`/api/admin/partidos/${partido.id_partido}/eventos/${btn.dataset.delEv}`,{method:'DELETE',auth:true}); toast('Evento eliminado'); await renderEvents(partido, box); await loadMatches(); }catch(e){toast(e.message,'error')}
   });
-  box.querySelector('[data-add]').onclick=async()=>{
-    try{
-      const body={id_alineacion:Number(box.querySelector('[data-al]').value), tipo:box.querySelector('[data-tipo]').value, minuto:Number(box.querySelector('[data-min]').value)};
-      await api(`/api/admin/partidos/${partido.id_partido}/eventos`,{method:'POST',auth:true,headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
-      toast('Evento añadido'); await renderEvents(partido, box); await loadMatches();
-    }catch(e){toast(e.message,'error')}
-  };
+  box.querySelector('[data-add]').onclick=()=>openAdminEventModal(partido, alineaciones, box);
 }
+
+// ---- Menú superpuesto para añadir eventos desde el admin ----
+let adminEventState = null;
+function openAdminEventModal(partido, alineaciones, box){
+  adminEventState = { partido, alineaciones, box, tipo:null, equipo:null, equipoNombre:'', jugador:null, jugadorNombre:'' };
+  $('adminEventModal').classList.remove('hidden');
+  adminEventRenderTipo();
+}
+function closeAdminEventModal(){
+  $('adminEventModal').classList.add('hidden');
+  adminEventState = null;
+}
+function adminEventRenderTipo(){
+  const s = adminEventState;
+  $('adminEventTitle').textContent = 'AÑADIR EVENTO';
+  $('adminEventBody').innerHTML = `
+    <div class="modal-step">TIPO DE EVENTO</div>
+    <div class="modal-grid" id="aeTipos">
+      ${[['GOL','⚽ GOL'],['ASISTENCIA','👟 ASISTENCIA'],['AMARILLA','🟨 AMARILLA'],['ROJA','🟥 ROJA'],['PENALTI','🎯 PENALTI'],['PENALTI_NO_GOL','🚫 PENALTI NO GOL']].map(([v,l])=>`<button type="button" data-val="${v}">${l}</button>`).join('')}
+    </div>`;
+  document.querySelectorAll('#aeTipos button').forEach(b=>b.onclick=()=>{
+    s.tipo = b.dataset.val;
+    if(s.tipo==='PENALTI'||s.tipo==='PENALTI_NO_GOL') adminEventRenderEquipo();
+    else adminEventRenderJugador();
+  });
+}
+function adminEventRenderEquipo(){
+  const s = adminEventState;
+  $('adminEventTitle').textContent = 'PENALTI · EQUIPO';
+  $('adminEventBody').innerHTML = `
+    <div class="modal-step">A FAVOR DE</div>
+    <div class="modal-grid" id="aeEquipos">
+      <button type="button" data-val="${s.partido.id_local}">${escapeHtml(s.partido.local_nombre||'Equipo local')}</button>
+      <button type="button" data-val="${s.partido.id_visitante}">${escapeHtml(s.partido.visitante_nombre||'Equipo visitante')}</button>
+    </div>`;
+  document.querySelectorAll('#aeEquipos button').forEach(b=>b.onclick=()=>{
+    s.equipo = Number(b.dataset.val);
+    s.equipoNombre = b.textContent.trim();
+    adminEventRenderJugador();
+  });
+}
+function adminEventRenderJugador(){
+  const s = adminEventState;
+  const pen = s.tipo==='PENALTI'||s.tipo==='PENALTI_NO_GOL';
+  $('adminEventTitle').textContent = pen ? 'PENALTI · LANZADOR' : 'EVENTO · JUGADOR';
+  const jugadores = pen ? s.alineaciones.filter(a=>Number(a.id_equipo)===Number(s.equipo)) : s.alineaciones;
+  $('adminEventBody').innerHTML = `
+    ${pen?`<div class="modal-summary">A favor de <strong>${escapeHtml(s.equipoNombre)}</strong></div>`:''}
+    <div class="modal-step">ELIGE JUGADOR</div>
+    <div class="modal-grid" id="aeJugadores">
+      ${jugadores.length?jugadores.map(a=>`<button type="button" data-val="${a.id_alineacion}" data-nombre="${escapeHtml(a.nombre_jugador)}">${escapeHtml(a.nombre_jugador)}</button>`).join(''):'<button type="button" disabled>Sin jugadores convocados</button>'}
+    </div>`;
+  document.querySelectorAll('#aeJugadores button[data-val]').forEach(b=>b.onclick=()=>{
+    s.jugador = Number(b.dataset.val);
+    s.jugadorNombre = b.dataset.nombre;
+    adminEventRenderMinuto();
+  });
+}
+function adminEventRenderMinuto(){
+  const s = adminEventState;
+  const pen = s.tipo==='PENALTI'||s.tipo==='PENALTI_NO_GOL';
+  $('adminEventTitle').textContent = pen ? 'PENALTI · RESULTADO' : 'EVENTO · MINUTO';
+  $('adminEventBody').innerHTML = `
+    ${pen?`<div class="modal-summary">A favor de <strong>${escapeHtml(s.equipoNombre)}</strong><br>Lanzador <strong>${escapeHtml(s.jugadorNombre)}</strong></div>
+    <label>Minuto</label><input id="aeMinuto" type="number" min="0" value="1">
+    <div class="modal-step">RESULTADO</div>
+    <div class="modal-grid" id="aeResultado">
+      <button type="button" data-val="PENALTI">⚽ GOL</button>
+      <button type="button" data-val="PENALTI_NO_GOL">🚫 NO GOL</button>
+    </div>`:`<label>Minuto</label><input id="aeMinuto" type="number" min="0" value="1"><div class="row" style="margin-top:14px;"><button class="btn btn-ok" id="aeGuardar">Guardar evento</button><button class="btn btn-ghost" id="aeVolver">Volver</button></div>`}`;
+  if(pen){
+    document.querySelectorAll('#aeResultado button').forEach(b=>b.onclick=()=>adminEventGuardar(b.dataset.val));
+  } else {
+    $('aeGuardar').onclick=()=>adminEventGuardar(s.tipo);
+    $('aeVolver').onclick=adminEventRenderJugador;
+  }
+}
+async function adminEventGuardar(tipoFinal){
+  const s = adminEventState;
+  const minuto = $('aeMinuto') ? Number($('aeMinuto').value) : 1;
+  const esPen = tipoFinal==='PENALTI'||tipoFinal==='PENALTI_NO_GOL';
+  const body = esPen
+    ? { id_alineacion:s.jugador, id_equipo:s.equipo, tipo:tipoFinal, minuto }
+    : { id_alineacion:s.jugador, tipo:tipoFinal, minuto };
+  try{
+    await api(`/api/admin/partidos/${s.partido.id_partido}/eventos`,{method:'POST',auth:true,headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    closeAdminEventModal();
+    toast('Evento añadido');
+    await renderEvents(s.partido, s.box);
+    await loadMatches();
+  }catch(e){toast(e.message,'error')}
+}
+$('adminEventClose').onclick=closeAdminEventModal;
 
 // Tierlist jugadores resumen
+// ---------- Jugadores ----------
 async function loadPlayers(){
-  try{ const rows=await api('/api/admin/jugadores',{auth:true}); const tb=$('playersTbody'); tb.innerHTML='';
-    rows.forEach(j=>{ const tr=document.createElement('tr'); tr.innerHTML=`<td>${escapeHtml(j.nombre)}</td><td class="mono">${j.clave_votacion||''}</td><td>${j.voto_completado?'✅':'⏳'}</td>`; tb.appendChild(tr); });
-  }catch(e){ /* ignore if no auth route shape */ }
+  try{
+    const rows=await api('/api/admin/jugadores',{auth:true}); const tb=$('playersTbody'); tb.innerHTML='';
+    if(!rows.length){ tb.innerHTML='<tr><td colspan="5" class="muted">No hay jugadores registrados.</td></tr>'; return; }
+    rows.forEach(j=>{
+      const rol = String(j.rol || 'CAMPO').toUpperCase() === 'PORTERO' ? 'PORTERO' : 'CAMPO';
+      const tr=document.createElement('tr');
+      tr.innerHTML=`<td>${escapeHtml(j.nombre)}</td>
+        <td><select data-rol="${j.id_jugador}" style="min-width:130px"><option value="CAMPO"${rol==='CAMPO'?' selected':''}>Campo</option><option value="PORTERO"${rol==='PORTERO'?' selected':''}>Portero</option></select></td>
+        <td class="mono">${escapeHtml(j.clave_votacion||'—')}</td><td>${j.voto_completado?'✅':'⏳'}</td>
+        <td class="row"><button class="btn btn-ghost btn-mini" data-clave="${j.id_jugador}">🔑</button><button class="btn btn-bad btn-mini" data-borrar="${j.id_jugador}">✕</button></td>`;
+      tr.querySelector('[data-rol]').onchange=async(e)=>{
+        const nuevo=e.target.value;
+        try{
+          await api(`/api/admin/jugador/${j.id_jugador}/rol`,{method:'PUT',auth:true,headers:{'Content-Type':'application/json'},body:JSON.stringify({rol:nuevo})});
+          toast(`Rol de ${j.nombre}: ${nuevo==='PORTERO'?'portero':'campo'}`);
+          await loadPlayers();
+        }catch(err){ toast(err.message,'error'); e.target.value=rol; }
+      };
+      tr.querySelector('[data-clave]').onclick=async()=>{
+        try{ const d=await api(`/api/admin/jugador/${j.id_jugador}/generar-clave`,{method:'POST',auth:true}); toast(`Nueva clave de ${j.nombre}: ${d.clave_votacion}`); loadPlayers(); }
+        catch(e){toast(e.message,'error')}
+      };
+      tr.querySelector('[data-borrar]').onclick=async()=>{
+        if(!confirm(`¿Eliminar a ${j.nombre}? Se borrarán sus votos y estadísticas.`)) return;
+        try{ await api(`/api/admin/jugador/${j.id_jugador}`,{method:'DELETE',auth:true}); toast('Jugador eliminado'); loadPlayers(); }
+        catch(e){toast(e.message,'error')}
+      };
+      tb.appendChild(tr);
+    });
+  }catch(e){toast(e.message,'error')}
 }
-async function loadPending(){
-  try{ const rows=await api('/api/admin/tierlists/pendientes',{auth:true}); const tb=$('pendingTbody'); tb.innerHTML='';
-    rows.forEach(p=>{ const tr=document.createElement('tr'); tr.innerHTML=`<td>${escapeHtml(p.nombre_votante)}</td><td>${new Date(p.fecha_envio).toLocaleString('es-ES')}</td><td><button class="btn btn-ok btn-mini" data-ap="${p.id_envio}">Aprobar</button> <button class="btn btn-bad btn-mini" data-re="${p.id_envio}">Rechazar</button></td>`;
-      tr.querySelector('[data-ap]').onclick=async()=>{ try{ await api(`/api/admin/tierlists/${p.id_envio}/aprobar`,{method:'POST',auth:true}); toast('Aprobada'); loadPending(); }catch(e){toast(e.message,'error')} };
-      tr.querySelector('[data-re]').onclick=async()=>{ try{ await api(`/api/admin/tierlists/${p.id_envio}/rechazar`,{method:'POST',auth:true}); toast('Rechazada'); loadPending(); }catch(e){toast(e.message,'error')} };
-      tb.appendChild(tr); });
-  }catch(e){}
-}
-$('reloadPlayersBtn').onclick=loadPlayers; $('reloadPendingBtn').onclick=loadPending;
-$('calcTierBtn').onclick=async()=>{ if(!confirm('¿Calcular tierlist definitiva de jugadores?')) return; try{ await api('/api/admin/calcular-tierlist',{method:'POST',auth:true}); toast('Tierlist calculada'); }catch(e){toast(e.message,'error')} };
 
-// Sustitutos resumen
-async function loadSustitutos(){
-  try{ const rows=await api('/api/admin/sustitutos',{auth:true}); const tb=$('sustTbody'); tb.innerHTML='';
-    rows.forEach(s=>{ const tr=document.createElement('tr'); tr.innerHTML=`<td>${escapeHtml(s.nombre)}</td><td>${s.arbitro?'Sí':'No'}</td><td>${s.tier||'-'}</td>`; tb.appendChild(tr); });
-  }catch(e){}
+async function subirPersona(form, endpoint, btnId, etiqueta, recargar){
+  const formEl=$(form), btn=$(btnId);
+  btn.disabled=true; btn.textContent='Subiendo...';
+  try{
+    const res=await fetch(endpoint,{method:'POST',headers:{Authorization:'Bearer '+getToken()},body:new FormData(formEl)});
+    const d=await res.json(); if(!res.ok) throw new Error(d.error||'Error al subir');
+    toast(`${etiqueta} "${d.nombre}" creado`); formEl.reset(); recargar();
+  }catch(e){toast(e.message,'error')}
+  finally{btn.disabled=false;btn.textContent=etiqueta==='Jugador'?'Subir jugador':'Subir sustituto';}
 }
-$('reloadSustBtn').onclick=loadSustitutos;
+
+// ---------- Estado de las tierlists ----------
+function badgeEstado(tipo){
+  return tipo==='sustitutos' ? $('estadoSustitutosBadge') : $('estadoJugadoresBadge');
+}
+
+function pintaEstado(tipo, est){
+  const b=badgeEstado(tipo); if(!b) return;
+  const abierta = !est || est.abierta !== false;
+  b.textContent = abierta ? '🟢 Votación abierta' : '🔴 Votación cerrada';
+  b.style.background = abierta ? 'rgba(16,185,129,.2)' : 'rgba(239,68,68,.2)';
+  b.style.color = abierta ? '#34d399' : '#fca5a5';
+  b.title = est && est.cerrada_en ? 'Cerrada el '+new Date(est.cerrada_en).toLocaleString('es-ES') : '';
+
+  const abrir = tipo==='sustitutos' ? $('abrirSustTierlistBtn') : $('abrirTierlistBtn');
+  const cerrar = tipo==='sustitutos' ? $('cerrarSustTierlistBtn') : $('cerrarTierlistBtn');
+  if(abrir) abrir.disabled = abierta;
+  if(cerrar) cerrar.disabled = !abierta;
+}
+
+async function loadTierlistEstados(){
+  try{
+    const e=await api('/api/tierlist/estado');
+    pintaEstado('jugadores', e.jugadores);
+    pintaEstado('sustitutos', e.sustitutos);
+  }catch(err){
+    ['jugadores','sustitutos'].forEach(t=>{
+      const b=badgeEstado(t);
+      if(b){ b.textContent='Estado no disponible'; b.style.background='#334155'; b.style.color='#cbd5e1'; }
+    });
+  }
+}
+
+async function cambiarEstadoTierlist(tipo, abierta){
+  if(!abierta){
+    const msg = tipo==='sustitutos'
+      ? '¿Cerrar la votación de sustitutos? Se publicará la definitiva y no se admitirán más votos.'
+      : '¿Cerrar la votación de jugadores? Se publicará la definitiva y no se admitirán más votos.';
+    if(!confirm(msg)) return;
+  }
+  try{
+    const r=await api('/api/admin/tierlist/estado',{
+      method:'POST', auth:true, headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({tipo, abierta})
+    });
+    pintaEstado('jugadores', r.jugadores);
+    pintaEstado('sustitutos', r.sustitutos);
+    if(!abierta && r.calculo && r.calculo.error) toast('Cerrada, pero sin definitiva: '+r.calculo.error,'error');
+    else toast(abierta?'Votación reabierta':'Tierlist cerrada y publicada');
+  }catch(e){ toast(e.message,'error'); }
+}
+
+// ---------- Tablero (misma vista que el votante) ----------
+function renderBoardEnDetalle(items){
+  const body=$('detalleModalBody');
+  body.classList.remove('modal-grid');
+  body.innerHTML='';
+  if(!Array.isArray(items) || items.length===0){
+    body.classList.add('modal-grid');
+    body.innerHTML='<p class="muted">No hay votos guardados para mostrar.</p>';
+    return;
+  }
+  const board=document.createElement('div');
+  board.className='tierlist-board';
+  body.appendChild(board);
+  window.TierBoard.render(board, items, { readonly:true });
+}
+
+async function verDefinitiva(tipo){
+  detalleActual=null;
+  $('detalleModalTitle').textContent = tipo==='sustitutos'
+    ? 'TIERLIST DEFINITIVA · SUSTITUTOS'
+    : 'TIERLIST DEFINITIVA · JUGADORES';
+  $('detalleModalBody').classList.add('modal-grid');
+  $('detalleModalBody').innerHTML='<p class="muted">Cargando...</p>';
+  $('detalleModalAcciones').style.display='none';
+  $('detalleModal').classList.remove('hidden');
+  const url = tipo==='sustitutos' ? '/api/tierlist-sustitutos/definitiva' : '/api/tierlist/definitiva';
+  try{
+    const rows=await api(url);
+    renderBoardEnDetalle(rows);
+  }catch(e){
+    $('detalleModalBody').innerHTML=`<p class="bad">${escapeHtml(e.message)}</p>`;
+  }
+}
+
+let detalleActual=null;
+async function loadPending(tipo){
+  const box=tipo==='jugadores'?$('pendingJugadores'):$('pendingSustitutos');
+  const base=tipo==='jugadores'?'/api/admin/tierlists':'/api/admin/tierlists-sustitutos';
+  try{
+    const rows=await api(`${base}/pendientes`,{auth:true});
+    if(!rows.length){ box.innerHTML='<p class="muted">No hay votaciones pendientes.</p>'; return; }
+    box.innerHTML='';
+    rows.forEach(p=>{
+      const div=document.createElement('div');
+      div.className='pending-card';
+      div.style.cssText='background:#0f172a;border:1px solid var(--border);border-radius:10px;padding:12px;margin-bottom:10px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;';
+      div.innerHTML=`<div><strong>${escapeHtml(p.nombre_votante)}</strong><div class="small muted">${p.total_votos} votos · ${new Date(p.fecha_envio).toLocaleString('es-ES')}</div></div>
+        <div class="row"><button class="btn btn-ghost btn-mini" data-ver>Ver</button><button class="btn btn-ok btn-mini" data-ap>Aprobar</button><button class="btn btn-bad btn-mini" data-re>Rechazar</button></div>`;
+      div.querySelector('[data-ver]').onclick=()=>verDetalle(tipo,p.id_envio,p.nombre_votante);
+      div.querySelector('[data-ap]').onclick=async()=>{ try{ await api(`${base}/${p.id_envio}/aprobar`,{method:'POST',auth:true}); toast('Tierlist aprobada'); loadPending(tipo); }catch(e){toast(e.message,'error')} };
+      div.querySelector('[data-re]').onclick=async()=>{ if(!confirm('¿Rechazar esta tierlist?')) return; try{ await api(`${base}/${p.id_envio}/rechazar`,{method:'POST',auth:true}); toast('Tierlist rechazada'); loadPending(tipo); }catch(e){toast(e.message,'error')} };
+      box.appendChild(div);
+    });
+  }catch(e){box.innerHTML=`<p class="bad small">${escapeHtml(e.message)}</p>`}
+}
+
+async function verDetalle(tipo,idEnvio,nombre){
+  detalleActual={tipo,idEnvio};
+  $('detalleModalTitle').textContent='TIERLIST DE '+nombre.toUpperCase();
+  $('detalleModalBody').classList.add('modal-grid');
+  $('detalleModalBody').innerHTML='<p class="muted">Cargando...</p>';
+  $('detalleModalAcciones').style.display='flex';
+  $('detalleModal').classList.remove('hidden');
+  const base=tipo==='jugadores'?'/api/admin/tierlists':'/api/admin/tierlists-sustitutos';
+  try{
+    const votos=await api(`${base}/${idEnvio}`,{auth:true});
+    renderBoardEnDetalle(votos);
+  }catch(e){
+    $('detalleModalBody').innerHTML=`<p class="bad">${escapeHtml(e.message)}</p>`;
+  }
+}
+$('detalleModalClose').onclick=()=>$('detalleModal').classList.add('hidden');
+$('detalleModal').onclick=e=>{if(e.target===$('detalleModal'))$('detalleModal').classList.add('hidden');};
+$('detalleModalAprobar').onclick=async()=>{
+  if(!detalleActual) return;
+  const base=detalleActual.tipo==='jugadores'?'/api/admin/tierlists':'/api/admin/tierlists-sustitutos';
+  try{ await api(`${base}/${detalleActual.idEnvio}/aprobar`,{method:'POST',auth:true}); $('detalleModal').classList.add('hidden'); toast('Tierlist aprobada'); loadPending(detalleActual.tipo); }
+  catch(e){toast(e.message,'error')}
+};
+$('detalleModalRechazar').onclick=async()=>{
+  if(!detalleActual || !confirm('¿Rechazar esta tierlist?')) return;
+  const base=detalleActual.tipo==='jugadores'?'/api/admin/tierlists':'/api/admin/tierlists-sustitutos';
+  try{ await api(`${base}/${detalleActual.idEnvio}/rechazar`,{method:'POST',auth:true}); $('detalleModal').classList.add('hidden'); toast('Tierlist rechazada'); loadPending(detalleActual.tipo); }
+  catch(e){toast(e.message,'error')}
+};
+
+// ---------- Sustitutos ----------
+async function loadSustitutos(){
+  try{
+    const rows=await api('/api/admin/sustitutos',{auth:true}); const tb=$('sustTbody'); tb.innerHTML='';
+    if(!rows.length){ tb.innerHTML='<tr><td colspan="5" class="muted">No hay sustitutos registrados.</td></tr>'; return; }
+    rows.forEach(s=>{
+      const rol = String(s.rol || 'CAMPO').toUpperCase() === 'PORTERO' ? 'PORTERO' : 'CAMPO';
+      const tr=document.createElement('tr');
+      tr.innerHTML=`<td>${escapeHtml(s.nombre)}</td>
+        <td><select data-rol="${s.id_sustituto}" style="min-width:130px"><option value="CAMPO"${rol==='CAMPO'?' selected':''}>Campo</option><option value="PORTERO"${rol==='PORTERO'?' selected':''}>Portero</option></select></td>
+        <td>${s.arbitro?'✅':'—'}</td><td>${escapeHtml(s.tier||'—')}</td><td><button class="btn btn-bad btn-mini" data-borrar="${s.id_sustituto}">✕</button></td>`;
+      tr.querySelector('[data-rol]').onchange=async(e)=>{
+        const nuevo=e.target.value;
+        try{
+          await api(`/api/admin/sustituto/${s.id_sustituto}/rol`,{method:'PUT',auth:true,headers:{'Content-Type':'application/json'},body:JSON.stringify({rol:nuevo})});
+          toast(`Rol de ${s.nombre}: ${nuevo==='PORTERO'?'portero':'campo'}`);
+          await loadSustitutos();
+        }catch(err){ toast(err.message,'error'); e.target.value=rol; }
+      };
+      tr.querySelector('[data-borrar]').onclick=async()=>{
+        if(!confirm(`¿Eliminar al sustituto ${s.nombre}?`)) return;
+        try{ await api(`/api/admin/sustituto/${s.id_sustituto}`,{method:'DELETE',auth:true}); toast('Sustituto eliminado'); loadSustitutos(); }
+        catch(e){toast(e.message,'error')}
+      };
+      tb.appendChild(tr);
+    });
+  }catch(e){toast(e.message,'error')}
+}
+
+$('uploadJugadorForm').onsubmit=e=>{e.preventDefault();subirPersona('uploadJugadorForm','/api/admin/jugador','uploadJugadorBtn','Jugador',loadPlayers);};
+$('uploadSustitutoForm').onsubmit=e=>{e.preventDefault();subirPersona('uploadSustitutoForm','/api/admin/sustituto','uploadSustitutoBtn','Sustituto',loadSustitutos);};
+$('reloadPlayersBtn').onclick=loadPlayers; $('reloadPendingBtn').onclick=()=>loadPending('jugadores');
+$('reloadSustBtn').onclick=loadSustitutos; $('reloadPendingSustBtn').onclick=()=>loadPending('sustitutos');
+$('regenTodasClavesBtn').onclick=async()=>{ if(!confirm('¿Regenerar todas las claves de jugadores?')) return; try{ await api('/api/admin/jugadores/generar-todas-claves',{method:'POST',auth:true}); toast('Claves regeneradas'); loadPlayers(); }catch(e){toast(e.message,'error')} };
+$('calcTierBtn').onclick=async()=>{ if(!confirm('¿Calcular tierlist definitiva de jugadores?')) return; try{ await api('/api/admin/calcular-tierlist',{method:'POST',auth:true}); toast('Tierlist calculada'); }catch(e){toast(e.message,'error')} };
 $('calcSustTierBtn').onclick=async()=>{ if(!confirm('¿Calcular tierlist definitiva de sustitutos?')) return; try{ await api('/api/admin/calcular-tierlist-sustitutos',{method:'POST',auth:true}); toast('Tierlist sustitutos calculada'); }catch(e){toast(e.message,'error')} };
+$('abrirTierlistBtn').onclick=()=>cambiarEstadoTierlist('jugadores', true);
+$('cerrarTierlistBtn').onclick=()=>cambiarEstadoTierlist('jugadores', false);
+$('verDefinitivaBtn').onclick=()=>verDefinitiva('jugadores');
+$('abrirSustTierlistBtn').onclick=()=>cambiarEstadoTierlist('sustitutos', true);
+$('cerrarSustTierlistBtn').onclick=()=>cambiarEstadoTierlist('sustitutos', false);
+$('verDefinitivaSustBtn').onclick=()=>verDefinitiva('sustitutos');
 
 function escapeHtml(v){ return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 

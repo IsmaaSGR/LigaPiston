@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Votación Tierlist - Liga Fútbol Sala</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    /* Estilos para la pantalla de acceso por clave del jugador */
+    .voter-auth-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(11, 17, 32, 0.95);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 500;
+      padding: 20px;
+    }
+    .voter-auth-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 32px 28px;
+      width: 100%;
+      max-width: 420px;
+      text-align: center;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.6);
+    }
+    .user-welcome-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(16, 185, 129, 0.15);
+      border: 1px solid var(--accent-green);
+      padding: 6px 14px;
+      border-radius: 30px;
+    }
+    .user-welcome-badge img {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+
+    /* ==========================================
+       Protección anti-capturas durante la votación
+       ========================================== */
+    body.capture-lock .tierlist-board,
+    body.capture-lock .player-pool,
+    body.capture-lock .action-bar {
+      -webkit-user-select: none;
+      user-select: none;
+    }
+
+    .capture-mode-note {
+      display: inline-block;
+      margin-top: 6px;
+      font-size: 0.68rem;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      color: var(--accent-green);
+    }
+
+    .capture-mode-note.hidden { display: none; }
+
+    body.capture-veil .app-container {
+      filter: blur(14px) saturate(0.6);
+    }
+
+    .capture-shield {
+      position: fixed;
+      inset: 0;
+      z-index: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: rgba(5, 10, 20, 0.97);
+      backdrop-filter: blur(12px);
+      text-align: center;
+    }
+
+    .capture-shield.hidden { display: none; }
+
+    .capture-shield-card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 18px;
+      padding: 30px 26px;
+      box-shadow: 0 30px 60px -20px rgba(0, 0, 0, 0.9);
+    }
+
+    .capture-shield-icon {
+      font-size: 3rem;
+      line-height: 1;
+      margin-bottom: 12px;
+    }
+
+    .capture-shield-card h2 {
+      font-size: 1.45rem;
+      margin-bottom: 10px;
+    }
+
+    .capture-shield-card p {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      line-height: 1.5;
+      margin-bottom: 20px;
+    }
+
+    @media print {
+      body.capture-lock > * { display: none !important; }
+      body.capture-lock::before {
+        content: "🔒 Captura e impresión bloqueadas durante la votación de la tierlist.";
+        display: block;
+        padding: 60px 30px;
+        font-family: sans-serif;
+        font-size: 18pt;
+        text-align: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+
+    <!-- MODAL OBLIGATORIO: CLAVE DE ACCESO DE UN SOLO USO PARA VOTAR -->
+    <div id="voterAuthModal" class="voter-auth-modal" style="display: none;">
+      <div class="voter-auth-card">
+        <span class="badge" style="margin-bottom: 12px; display: inline-block;">Acceso de jugador</span>
+        <h2 style="font-size: 1.6rem; margin-bottom: 8px;">Votación de tierlist</h2>
+        <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 24px;">
+          Introduce tu clave personal de acceso única para votar tu Tierlist oficial de la temporada.
+        </p>
+
+        <form id="voterKeyForm">
+          <div class="form-group" style="text-align: left; margin-bottom: 18px;">
+            <label for="voterKeyInput">Clave de acceso (PIN):</label>
+            <input type="text" id="voterKeyInput" placeholder="Ej: VOTE-1234" required autofocus autocomplete="off" style="text-align: center; font-size: 1.2rem; font-weight: 800; letter-spacing: 2px;">
+          </div>
+          <button type="submit" class="btn btn-primary btn-block" id="btnValidarClave" style="font-size: 1.05rem; padding: 12px;">Entrar a votar</button>
+        </form>
+
+        <div id="voterKeyError" class="alert-error hidden" style="margin-top: 16px; text-align: left; font-size: 0.85rem;"></div>
+
+        <div style="margin-top: 24px; border-top: 1px solid var(--card-border); padding-top: 14px;">
+          <a href="admin.html" style="color: var(--text-muted); font-size: 0.8rem; text-decoration: none;">⚙️ Acceso administración</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- CABECERA PRINCIPAL -->
+    <header class="main-header">
+      <div class="header-left">
+        <span class="badge">Fútbol sala</span>
+        <h1>Votación de tierlist</h1>
+      </div>
+      <div class="header-actions">
+        <!-- Badge de bienvenida del jugador identificado -->
+        <div id="voterWelcomeBox" class="user-welcome-badge hidden">
+          <img id="voterAvatarHeader" src="" alt="Avatar">
+          <span style="font-weight: 700; font-size: 0.95rem;">Bienvenido, <strong id="voterNameHeader" style="color: var(--accent-green);"></strong></span>
+        </div>
+        <a href="index.html" class="btn btn-secondary" style="text-decoration: none;">🏠 Inicio</a>
+        <a href="sustitutos.html" class="btn btn-secondary" style="text-decoration: none;">🧤 Sustitutos</a>
+        <a href="equipos.html" class="btn btn-secondary" style="text-decoration: none;">⚽ Equipos</a>
+        <a href="tabla.html" class="btn btn-secondary" style="text-decoration: none;">📊 Tabla</a>
+        <a href="admin.html" class="btn btn-secondary" style="text-decoration: none;">⚙️ Panel admin</a>
+        <a href="asignar.html" class="btn btn-secondary" style="text-decoration: none;">🎯 Asignar</a>
+        <a href="correcciones.html" class="btn btn-secondary" style="text-decoration: none;">✏️ Correcciones</a>
+      </div>
+    </header>
+
+    <!-- Notificación Toast -->
+    <div id="toast" class="toast hidden"></div>
+
+    <!-- TABLERO DE TIERLIST -->
+    <main class="tierlist-board">
+      <div class="tier-row" data-tier="1">
+        <div class="tier-label tier-1">
+          <span class="tier-title">TIER 1</span>
+          <span class="tier-sub">Élite</span>
+        </div>
+        <div class="tier-slots">
+          <div class="slot" data-tier="1" data-pos="1"><span class="slot-number">#1</span></div>
+          <div class="slot" data-tier="1" data-pos="2"><span class="slot-number">#2</span></div>
+          <div class="slot" data-tier="1" data-pos="3"><span class="slot-number">#3</span></div>
+          <div class="slot" data-tier="1" data-pos="4"><span class="slot-number">#4</span></div>
+        </div>
+      </div>
+
+      <div class="tier-row" data-tier="2">
+        <div class="tier-label tier-2">
+          <span class="tier-title">TIER 2</span>
+          <span class="tier-sub">Destacados</span>
+        </div>
+        <div class="tier-slots">
+          <div class="slot" data-tier="2" data-pos="1"><span class="slot-number">#1</span></div>
+          <div class="slot" data-tier="2" data-pos="2"><span class="slot-number">#2</span></div>
+          <div class="slot" data-tier="2" data-pos="3"><span class="slot-number">#3</span></div>
+          <div class="slot" data-tier="2" data-pos="4"><span class="slot-number">#4</span></div>
+        </div>
+      </div>
+
+      <div class="tier-row" data-tier="3">
+        <div class="tier-label tier-3">
+          <span class="tier-title">TIER 3</span>
+          <span class="tier-sub">Sólidos</span>
+        </div>
+        <div class="tier-slots">
+          <div class="slot" data-tier="3" data-pos="1"><span class="slot-number">#1</span></div>
+          <div class="slot" data-tier="3" data-pos="2"><span class="slot-number">#2</span></div>
+          <div class="slot" data-tier="3" data-pos="3"><span class="slot-number">#3</span></div>
+          <div class="slot" data-tier="3" data-pos="4"><span class="slot-number">#4</span></div>
+        </div>
+      </div>
+
+      <div class="tier-row" data-tier="4">
+        <div class="tier-label tier-4">
+          <span class="tier-title">TIER 4</span>
+          <span class="tier-sub">Promedio</span>
+        </div>
+        <div class="tier-slots">
+          <div class="slot" data-tier="4" data-pos="1"><span class="slot-number">#1</span></div>
+          <div class="slot" data-tier="4" data-pos="2"><span class="slot-number">#2</span></div>
+          <div class="slot" data-tier="4" data-pos="3"><span class="slot-number">#3</span></div>
+          <div class="slot" data-tier="4" data-pos="4"><span class="slot-number">#4</span></div>
+        </div>
+      </div>
+
+      <div class="tier-row" data-tier="5">
+        <div class="tier-label tier-5">
+          <span class="tier-title">TIER 5</span>
+          <span class="tier-sub">Malo como un dolor</span>
+        </div>
+        <div class="tier-slots">
+          <div class="slot" data-tier="5" data-pos="1"><span class="slot-number">#1</span></div>
+          <div class="slot" data-tier="5" data-pos="2"><span class="slot-number">#2</span></div>
+          <div class="slot" data-tier="5" data-pos="3"><span class="slot-number">#3</span></div>
+          <div class="slot" data-tier="5" data-pos="4"><span class="slot-number">#4</span></div>
+        </div>
+      </div>
+
+      <div class="tier-row" data-tier="6">
+        <div class="tier-label tier-portero">
+          <span class="tier-title">PORTERO</span>
+          <span class="tier-sub">Bajo palos</span>
+        </div>
+        <div class="tier-slots">
+          <div class="slot" data-tier="6" data-pos="1"><span class="slot-number">#1</span></div>
+          <div class="slot" data-tier="6" data-pos="2"><span class="slot-number">#2</span></div>
+          <div class="slot" data-tier="6" data-pos="3"><span class="slot-number">#3</span></div>
+          <div class="slot" data-tier="6" data-pos="4"><span class="slot-number">#4</span></div>
+        </div>
+      </div>
+    </main>
+
+    <!-- BANQUILLO DE JUGADORES DISPONIBLES -->
+    <section class="pool-section">
+      <div class="pool-header">
+        <div class="pool-title-group">
+          <h2>Banquillo de jugadores disponibles</h2>
+          <span id="poolCounter" class="pool-counter">0 jugadores</span>
+        </div>
+        <input type="text" id="searchPlayer" placeholder="Buscar jugador..." class="search-input">
+      </div>
+      <div id="playerPool" class="player-pool">
+        <div class="pool-empty">Cargando jugadores registrados...</div>
+      </div>
+    </section>
+
+    <!-- BARRA INFERIOR DE ACCIÓN -->
+    <footer class="action-bar">
+      <div class="action-info">
+        <span id="slotsCountText">0 / 24 casillas completadas</span>
+        <span id="captureModeNote" class="capture-mode-note hidden">🔒 Capturas bloqueadas mientras votas</span>
+        <div class="progress-bar-bg">
+          <div id="progressBar" class="progress-bar-fill" style="width: 0%;"></div>
+        </div>
+      </div>
+      <div class="action-buttons">
+        <button id="resetBtn" class="btn btn-ghost">Resetear tablero</button>
+        <button id="submitTierlistBtn" class="btn btn-success">Guardar y enviar mi votación</button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ESCUDO ANTI-CAPTURAS (solo activo mientras se confecciona la tierlist) -->
+  <div id="captureShield" class="capture-shield hidden" role="alertdialog" aria-modal="true"
+       aria-labelledby="captureShieldTitle" aria-hidden="true">
+    <div class="capture-shield-card">
+      <div class="capture-shield-icon">🔒</div>
+      <h2 id="captureShieldTitle">Capturas bloqueadas</h2>
+      <p id="captureShieldMessage">Mientras confeccionas tu tierlist no está permitido hacer capturas de pantalla.</p>
+      <button id="captureShieldContinue" class="btn btn-primary" type="button">Entendido, continuar</button>
+    </div>
+  </div>
+
+  <script src="tierBoard.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

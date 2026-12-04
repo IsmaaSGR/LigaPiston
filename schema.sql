@@ -19,7 +19,11 @@ DROP TABLE IF EXISTS equipos;
 DROP TABLE IF EXISTS votos_tierlist_sustitutos;
 DROP TABLE IF EXISTS votos_tierlist_sustitutos_borrador;
 DROP TABLE IF EXISTS envios_tierlist_sustitutos;
+DROP TABLE IF EXISTS votos_tierlist_borrador;
+DROP TABLE IF EXISTS envios_tierlist;
 DROP TABLE IF EXISTS votos_tierlist;
+DROP TABLE IF EXISTS tierlist_estado;
+DROP TABLE IF EXISTS participante;
 DROP TABLE IF EXISTS sustitutos;
 DROP TABLE IF EXISTS jugadores;
 
@@ -30,6 +34,7 @@ CREATE TABLE jugadores (
     id_jugador    INT AUTO_INCREMENT PRIMARY KEY,
     nombre        VARCHAR(50) NOT NULL UNIQUE,
     foto_url      VARCHAR(255) NULL,
+    rol           ENUM('CAMPO','PORTERO') NOT NULL DEFAULT 'CAMPO', -- Solo los porteros pueden ir a la tier PORTERO
     tier          ENUM('1','2','3','4','5','6') NULL,
     posicion_tier TINYINT NULL,
     goles         INT NOT NULL DEFAULT 0,
@@ -49,6 +54,7 @@ CREATE TABLE sustitutos (
     id_sustituto INT AUTO_INCREMENT PRIMARY KEY,
     nombre       VARCHAR(50) NOT NULL UNIQUE,
     foto_url     VARCHAR(255) NULL,
+    rol          ENUM('CAMPO','PORTERO') NOT NULL DEFAULT 'CAMPO', -- Solo los porteros pueden ir a la tier PORTERO
     tier         ENUM('1','2','3','4','5','6') NULL,
     posicion_tier TINYINT NULL,
     goles        INT NOT NULL DEFAULT 0,
@@ -60,6 +66,27 @@ CREATE TABLE sustitutos (
     UNIQUE KEY uq_sus_tier_posicion (tier, posicion_tier),
     CONSTRAINT ck_sus_pos CHECK (posicion_tier IS NULL OR posicion_tier BETWEEN 1 AND 4)
 ) ENGINE=InnoDB;
+
+-- Participantes: personas que pueden ser designadas árbitro sin ser jugadores.
+CREATE TABLE participante (
+    id_participante INT AUTO_INCREMENT PRIMARY KEY,
+    nombre          VARCHAR(80) NOT NULL UNIQUE,
+    arbitro         TINYINT(1) NOT NULL DEFAULT 1, -- Si es 1, aparece como candidato a árbitro
+    creado_en       DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB;
+
+-- Estado de las tierlists. Una sola fila. Al cerrar, la web pública muestra
+-- la tierlist definitiva sin pedir clave. Al resetear la temporada vuelve a abrirse.
+CREATE TABLE tierlist_estado (
+    id                    TINYINT UNSIGNED NOT NULL PRIMARY KEY,
+    jugadores_abierta     TINYINT(1) NOT NULL DEFAULT 1,
+    sustitutos_abierta    TINYINT(1) NOT NULL DEFAULT 1,
+    jugadores_cerrada_en  DATETIME NULL,
+    sustitutos_cerrada_en DATETIME NULL,
+    actualizado_en        DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB;
+
+INSERT IGNORE INTO tierlist_estado (id) VALUES (1);
 
 CREATE TABLE votos_tierlist (
     id_votante INT NOT NULL,
@@ -161,14 +188,14 @@ CREATE TABLE partidos (
     id_jornada      INT NOT NULL,
     id_local        INT NOT NULL,
     id_visitante    INT NOT NULL,
-    id_arbitro      INT NULL,             -- Jugador o sustituto asignado como árbitro
-    tipo_arbitro    ENUM('JUGADOR','SUSTITUTO') NOT NULL DEFAULT 'JUGADOR',
+    id_arbitro      INT NULL,             -- Jugador, sustituto o participante asignado como árbitro
+    tipo_arbitro    ENUM('JUGADOR','SUSTITUTO','PARTICIPANTE') NOT NULL DEFAULT 'JUGADOR',
     fecha           DATETIME NULL,
     goles_local     INT NOT NULL DEFAULT 0,
     goles_visitante INT NOT NULL DEFAULT 0,
     clave_acceso    VARCHAR(20) NULL,     -- Clave única/PIN para el árbitro
     minuto_actual   TINYINT UNSIGNED NOT NULL DEFAULT 0, -- Minuto de juego preservado
-    estado          ENUM('PENDIENTE','EN_CURSO','PAUSADO','FINALIZADO') NOT NULL DEFAULT 'PENDIENTE',
+    estado          ENUM('PENDIENTE','EN_CURSO','PAUSADO','FINALIZADO','CANCELADO') NOT NULL DEFAULT 'PENDIENTE',
     CONSTRAINT fk_p_jornada   FOREIGN KEY (id_jornada)   REFERENCES jornadas(id_jornada) ON DELETE CASCADE,
     CONSTRAINT fk_p_local     FOREIGN KEY (id_local)     REFERENCES equipos(id_equipo),
     CONSTRAINT fk_p_visitante FOREIGN KEY (id_visitante) REFERENCES equipos(id_equipo),
@@ -195,11 +222,29 @@ CREATE TABLE alineaciones (
 CREATE TABLE eventos (
     id_evento     INT AUTO_INCREMENT PRIMARY KEY,
     id_partido    INT NOT NULL,
-    id_alineacion INT NOT NULL,
-    tipo          ENUM('GOL','ASISTENCIA','AMARILLA','ROJA') NOT NULL,
+    id_alineacion INT NULL,
+    id_equipo     INT NULL,
+    tipo          ENUM('GOL','ASISTENCIA','AMARILLA','ROJA','PENALTI','PENALTI_NO_GOL') NOT NULL,
     minuto        TINYINT UNSIGNED NOT NULL,
     CONSTRAINT fk_e_partido FOREIGN KEY (id_partido)    REFERENCES partidos(id_partido) ON DELETE CASCADE,
-    CONSTRAINT fk_e_alin    FOREIGN KEY (id_alineacion) REFERENCES alineaciones(id_alineacion) ON DELETE CASCADE
+    CONSTRAINT fk_e_alin    FOREIGN KEY (id_alineacion) REFERENCES alineaciones(id_alineacion) ON DELETE CASCADE,
+    CONSTRAINT fk_e_equipo  FOREIGN KEY (id_equipo)     REFERENCES equipos(id_equipo),
+    CONSTRAINT ck_e_destino CHECK (id_alineacion IS NOT NULL OR id_equipo IS NOT NULL)
+) ENGINE=InnoDB;
+
+-- Cambios durante el partido (jugador que sale / sustituto que entra)
+CREATE TABLE sustituciones (
+    id_sustitucion     INT AUTO_INCREMENT PRIMARY KEY,
+    id_partido         INT NOT NULL,
+    id_equipo          INT NOT NULL,
+    id_jugador_sale    INT NOT NULL,
+    id_sustituto_entra INT NOT NULL,
+    minuto             TINYINT UNSIGNED NOT NULL DEFAULT 0,
+    creado_en          DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_sub_partido FOREIGN KEY (id_partido)         REFERENCES partidos(id_partido) ON DELETE CASCADE,
+    CONSTRAINT fk_sub_equipo  FOREIGN KEY (id_equipo)          REFERENCES equipos(id_equipo) ON DELETE CASCADE,
+    CONSTRAINT fk_sub_sale    FOREIGN KEY (id_jugador_sale)    REFERENCES jugadores(id_jugador) ON DELETE CASCADE,
+    CONSTRAINT fk_sub_entra   FOREIGN KEY (id_sustituto_entra) REFERENCES sustitutos(id_sustituto) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
 -- ========================================================
