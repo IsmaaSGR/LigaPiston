@@ -370,7 +370,10 @@ async function generarEquiposPreview() {
         nombre: j.nombre,
         foto_url: j.foto_url,
         rol: j.rol,
-        tier: j.tier
+        // El sorteo agrupa a los porteros en el tier 6; el frontend usa este
+        // valor para colocar a cada jugador en la casilla correcta.
+        tier,
+        posicion_tier: j.posicion_tier
       });
     });
   }
@@ -380,6 +383,18 @@ async function generarEquiposPreview() {
 
 module.exports = function crearAdminLigaRouter({ requireAdmin }) {
   const router = express.Router();
+
+  // ---------- Sorteo público (solo lectura: no guarda nada) ----------
+  // La web pública y el generador del admin comparten esta vista previa.
+  // Nunca escribe en MySQL; guardar equipos sigue siendo exclusivo del admin.
+  router.post('/api/equipos/generar', async (req, res) => {
+    try {
+      const equipos = await generarEquiposPreview();
+      res.json({ ok: true, equipos });
+    } catch (err) {
+      res.status(400).json({ error: err.message });
+    }
+  });
 
   // ---------- Estado / config ----------
   router.get('/api/admin/estado', requireAdmin, async (req, res) => {

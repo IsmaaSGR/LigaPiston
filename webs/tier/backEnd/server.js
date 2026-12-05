@@ -618,7 +618,7 @@ app.get('/api/equipos', async (req, res) => {
   try {
     const [filas] = await pool.query(`
       SELECT e.id_equipo, e.nombre AS equipo,
-             j.id_jugador, j.nombre AS jugador, j.foto_url, j.tier, j.posicion_tier
+             j.id_jugador, j.nombre AS jugador, j.foto_url, j.rol, j.tier, j.posicion_tier
       FROM equipos e
       LEFT JOIN equipo_jugadores ej ON ej.id_equipo = e.id_equipo
       LEFT JOIN jugadores j ON j.id_jugador = ej.id_jugador
@@ -643,6 +643,7 @@ app.get('/api/equipos', async (req, res) => {
           id_jugador: fila.id_jugador,
           nombre: fila.jugador,
           foto_url: fila.foto_url,
+          rol: fila.rol,
           tier: fila.tier,
           posicion_tier: fila.posicion_tier
         });

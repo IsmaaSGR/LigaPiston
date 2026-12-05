@@ -1,1 +1,0 @@
-[Árbitro App] Servidor activo en http://localhost:3001

@@ -29,8 +29,6 @@ URLs:
 - Inicio (hub de accesos): http://localhost:3000/index.html
 - Tierlist de jugadores: http://localhost:3000/tierlist.html
 - Admin Unificado (todo junto): http://localhost:3000/admin.html
-- Asignar partidos: http://localhost:3000/asignar.html
-- Correcciones manuales: http://localhost:3000/correcciones.html
 - Tabla en directo: http://localhost:3000/tabla.html
 - Equipos/Calendario: http://localhost:3000/equipos.html
 - Sustitutos / votación: http://localhost:3000/sustitutos.html
@@ -90,12 +88,12 @@ docker compose down
 
 - **Temporadas/BBDD**: crear BBDD vacía desde `schema.sql`, activar temporada y resetear la temporada activa. El reset conserva **solo jugadores y sustitutos** (nombre, foto y ficha); borra equipos, calendario, partidos, eventos, alineaciones, clasificación, votos, participantes y claves. Las estadísticas y tiers de los jugadores vuelven a cero y las tierlists quedan de nuevo **abiertas**. También se puede cambiar de temporada desde el selector superior.
 - **Tierlist (abrir / cerrar)**: cada tierlist (jugadores y sustitutos) muestra su estado en el admin. Mientras está **abierta**, los votantes entran con su clave. Al pulsar **Cerrar y publicar definitiva** se calcula y guarda la tierlist con los votos aprobados y la web pública pasa a mostrar la definitiva **sin pedir clave**; además se bloquean nuevos votos y nuevos accesos. **Abrir votación** vuelve a habilitar el flujo normal. El admin puede ver la tierlist definitiva completa en un modal con el mismo tablero, tarjetas y avatares grandes y cuadrados que ve el votante.
-- **Equipos**: ver cada equipo con su plantilla. Crear 4 equipos por defecto, renombrar equipos y repartir la **plantilla** de cada equipo (máximo 6 jugadores) desde el botón *Plantilla*. Si un jugador estaba en otro equipo, se mueve al equipo elegido. Incluye un **generador de equipos solo para admin**: reparte la tierlist definitiva en 4 equipos equilibrados (un jugador por tier y los porteros repartidos), se puede regenerar todas las veces que quieras y **nada se guarda hasta pulsar Guardar**. Si ya hay calendario, guardar pide confirmación porque lo regenera para evitar datos incoherentes.
+- **Equipos**: ver cada equipo con su plantilla. Crear 4 equipos por defecto, renombrar equipos y repartir la **plantilla** de cada equipo (máximo 6 jugadores) desde el botón *Plantilla*. Si un jugador estaba en otro equipo, se mueve al equipo elegido. La web pública de **Equipos y calendario** incluye un **sorteo de prueba** con revelado jugador a jugador que reparte la tierlist definitiva en 4 equipos equilibrados (un jugador por tier y los porteros repartidos); se puede regenerar todas las veces que quieras y **nunca se guarda en la base de datos**, así que cualquiera puede probarlo sin romper nada. El admin tiene una **copia exacta** de ese sorteo con el mismo suspense; solo al pulsar **Guardar equipos en BBDD** se persisten los equipos. La duración de la carga falsa se puede ajustar con un control de **0 a 2000 ms** y queda guardada en el navegador. Si ya hay calendario, guardar pide confirmación porque lo regenera para evitar datos incoherentes.
 - **Participantes**: apartado para añadir nombres de personas que pueden arbitrar sin tener ficha de jugador. Se pueden marcar/desmarcar como disponibles para arbitrar.
 - **Calendario**: generar 12/15/18 jornadas para 4 equipos, 2 partidos por jornada.
 - **Corrección de partidos**: editar marcador, estado, minuto, fecha; añadir/eliminar eventos (GOL/ASISTENCIA/AMARILLA/ROJA/PENALTI/PENALTI_NO_GOL); asignar árbitro/PIN, pausar/reanudar, **finalizar o cancelar partidos en juego**. `FINALIZADO` guarda el resultado en la clasificación; `CANCELADO` deja el acta pero no cuenta para la clasificación. Recalcula clasificación. Los eventos se añaden desde un menú superpuesto, sin desplegables. En el panel del árbitro la asistencia no es un evento independiente: solo se pregunta después de anotar un gol.
 - **Resetear cancelado**: un partido `CANCELADO` se puede dejar como si nunca se hubiera jugado (vuelve a `PENDIENTE`, 0-0, minuto 0, sin eventos, sin alineaciones y sin árbitro).
-- **Asignación de árbitro**: en `asignar.html` se elige primero el tipo de árbitro en un menú superpuesto: **participante**, **jugador** o **sustituto**. Cada partido tiene un botón **Gestionar** con las acciones agrupadas (árbitro, estado, fecha y cambios). Se puede filtrar por *Partido en curso*, *Pausados*, *Pendientes*, etc.
+- **Asignación de árbitro**: en la pestaña **Calendario & Asignar** del admin se elige primero el tipo de árbitro en un menú superpuesto: **participante**, **jugador** o **sustituto**. Cada partido tiene un botón **Gestionar** con las acciones agrupadas (árbitro, estado, fecha y cambios). Se puede filtrar por *Partido en curso*, *Pausados*, *Pendientes*, etc.
 - **Cambios**: dentro de *Gestionar* → **Cambios** se elige el equipo, el jugador que sale y el sustituto que entra, con su minuto. El cambio queda guardado en la BBDD (`sustituciones`) y el sustituto pasa a la convocatoria del partido.
 - **Cambiar árbitro en juego**: botón específico para partidos `EN_CURSO`/`PAUSADO`. Pausa el partido, conserva marcador, minuto, eventos y alineaciones, asigna el nuevo árbitro (participante, jugador o sustituto) y cambia la clave. El árbitro anterior deja de poder anotar; después se pulsa **Reanudar**. Solo se puede hacer desde el panel de administración.
 - **Preparar rápido**: botón por partido que asigna árbitro, genera PIN si falta y carga 6 jugadores por equipo. No hace falta poner fecha/hora.
@@ -106,7 +104,7 @@ Web pública en `http://localhost:3000/tabla.html` (endpoint `GET /api/tabla`). 
 
 ## Panel del árbitro (móvil)
 
-Pantalla mínima con solo **TIEMPO**, **RESULTADO**, **PAUSA** y **ANOTAR EVENTO**. El encuentro se juega en **dos partes de 25 minutos**. Al llegar al **minuto 23 de cada parte** aparece un aviso no bloqueante: el cronómetro **sigue corriendo** hasta el minuto 25. Al llegar a 25 se detiene la parte; al pulsar *CONTINUAR* empieza la segunda. Al finalizar el tiempo, el administrador puede **finalizar** el partido (guarda estadísticas) o **cancelarlo** (no cuenta para la clasificación).
+Pantalla mínima con solo **TIEMPO**, **RESULTADO**, **PAUSAR / CONTINUAR** y **ANOTAR EVENTO**. El encuentro se juega en **dos partes de 25 minutos**. Al llegar al **minuto 23 de cada parte** aparece un aviso no bloqueante: el cronómetro **sigue corriendo** hasta el minuto 25. Al llegar a 25 se detiene la parte; al pulsar *CONTINUAR* empieza la segunda. Al finalizar el tiempo, el administrador puede **finalizar** el partido (guarda estadísticas) o **cancelarlo** (no cuenta para la clasificación).
 
 La pausa se guarda en la base de datos y puede durar días (por ejemplo, por lluvia): el panel del árbitro permanece pausado hasta que el administrador lo reanude. Al reanudar se puede usar otro árbitro: desde admin, **Cambiar árbitro** pausa, cambia la clave y conserva todo el acta; el árbitro antiguo queda fuera.
 
@@ -140,5 +138,5 @@ ProyectoLiga/
 - Las temporadas/BBDD creadas desde admin son bases MySQL nuevas con el esquema vacío.
 - El admin unificado usa `config/runtime.json` para saber qué BBDD está activa.
 - Al arrancar, los servidores aplican migraciones seguras: crean la tabla `participante` si falta y añaden `PARTICIPANTE` al enum `partidos.tipo_arbitro`. Así las BBDD antiguas siguen funcionando.
-- Para corregir errores humanos del árbitro: usa **Correcciones** en `admin.html` o `correcciones.html`.
+- Para corregir errores humanos del árbitro: usa la pestaña **Correcciones** del admin unificado.
 - Para dejar la temporada limpia y lista: pulsa *Resetear temporada*, luego *Crear 4 equipos por defecto*, reparte las plantillas con *Plantilla* y genera el calendario.

@@ -3,6 +3,9 @@
 // ==========================================
 
 const API_BASE = window.location.protocol === 'file:' ? 'http://localhost:3000' : '';
+const PARAMS = new URLSearchParams(window.location.search);
+const MODO_EMBED = PARAMS.get('embed') === '1';
+if (MODO_EMBED) document.body.classList.add('embed');
 
 const TIER_KEYS = ['1', '2', '3', '4', '5', '6'];
 
@@ -26,8 +29,36 @@ const TIER_COLOR_VAR = {
 
 const DEFAULT_AVATAR = `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="%2394a3b8"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c-2.66-2.67-5.33-4-8-4z"/></svg>`;
 
-const DELAY_SKELETON = 620;
+const DELAY_SKELETON_DEFAULT = 1240;
+const DELAY_SKELETON_MIN = 0;
+const DELAY_SKELETON_MAX = 2000;
+const DELAY_SKELETON_KEY = 'equipos_delay_skeleton';
+let delaySkeleton = cargarDelaySkeleton();
 const DELAY_REVEAL_ALL = 45;
+
+function cargarDelaySkeleton() {
+  try {
+    const guardado = localStorage.getItem(DELAY_SKELETON_KEY);
+    if (guardado !== null) {
+      const valor = Number(guardado);
+      if (Number.isFinite(valor)) {
+        return Math.min(DELAY_SKELETON_MAX, Math.max(DELAY_SKELETON_MIN, Math.round(valor)));
+      }
+    }
+  } catch (err) {}
+  return DELAY_SKELETON_DEFAULT;
+}
+
+function guardarDelaySkeleton(valor) {
+  try {
+    localStorage.setItem(DELAY_SKELETON_KEY, String(valor));
+  } catch (err) {}
+}
+
+function actualizarDelayUI() {
+  if (elements.delayInput) elements.delayInput.value = String(delaySkeleton);
+  if (elements.delayOutput) elements.delayOutput.textContent = `${delaySkeleton} ms`;
+}
 
 const state = {
   equipos: [],
@@ -35,6 +66,7 @@ const state = {
   queue: [],
   cursor: 0,
   session: 0,
+  loadId: 0,
   busy: false
 };
 
@@ -55,43 +87,46 @@ async function init() {
     btnNext: document.getElementById('btnNextPlayer'),
     btnRevealAll: document.getElementById('btnRevealAll'),
     btnReplay: document.getElementById('btnReplay'),
+    btnNuevo: document.getElementById('btnNuevoSorteo'),
+    btnOficial: document.getElementById('btnOficial'),
+    modo: document.getElementById('modoSorteo'),
+    hint: document.getElementById('revealHint'),
+    delayInput: document.getElementById('delaySkeleton'),
+    delayOutput: document.getElementById('delaySkeletonValue'),
     toast: document.getElementById('teamsToast')
   };
 
   bindControls();
 
+  if (MODO_EMBED) {
+    await cargarSorteoDemo(true);
+  } else {
+    await Promise.all([cargarVistaInicial(), cargarCalendario()]);
+  }
+}
+
+// La web pública sigue mostrando los equipos oficiales al entrar. El sorteo
+// de prueba se pide a propósito con «Nuevo sorteo» y nunca se guarda.
+async function cargarVistaInicial() {
+  const loadId = ++state.loadId;
   try {
-    const [equipos, calendario] = await Promise.all([
-      fetchJSON(`${API_BASE}/api/equipos`),
-      fetchJSON(`${API_BASE}/api/calendario`)
-    ]);
-
-    state.equipos = Array.isArray(equipos) ? equipos : [];
-
-    if (!state.equipos.length) {
-      elements.stage.innerHTML = `
-        <div class="stage-loading">
-          Todavía no hay equipos generados.<br>
-          Un administrador puede crearlos desde el panel (Equipos → Generador de equipos).
-        </div>`;
-      setStatus('Sin equipos', '0 / 24 jugadores revelados');
-      renderCalendar(calendario);
+    const equipos = await fetchJSON(`${API_BASE}/api/equipos`);
+    if (loadId !== state.loadId) return;
+    if (Array.isArray(equipos) && equipos.length) {
+      state.equipos = normalizarEquipos(equipos);
+      marcarModo('EQUIPOS OFICIALES', 'oficial');
+      buildStage();
+      resetShow();
+      showToast('Pulsa «Siguiente jugador» para ver los equipos oficiales.');
       return;
     }
-
-    buildStage();
-    renderCalendar(calendario);
-    resetShow();
-    showToast('Pulsa «Siguiente jugador» para empezar el sorteo.');
   } catch (err) {
-    elements.stage.innerHTML = `
-      <div class="stage-loading">
-        No se pudieron cargar los equipos.<br>
-        ${escapeHtml(err.message)}
-      </div>`;
-    setStatus('Error al cargar', 'Comprueba que el servidor esté activo');
-    elements.calendarGrid.innerHTML = '<p class="calendar-empty">No se pudo cargar el calendario.</p>';
+    if (loadId !== state.loadId) return;
+    // Si todavía no hay nada guardado (o falla la lectura), probamos el sorteo.
   }
+
+  if (loadId !== state.loadId) return;
+  await cargarSorteoDemo(true);
 }
 
 function bindControls() {
@@ -107,6 +142,193 @@ function bindControls() {
     resetShow();
     showToast('Sorteo reiniciado. Pulsa «Siguiente jugador» cuando quieras.');
   });
+
+  if (elements.btnNuevo) {
+    elements.btnNuevo.addEventListener('click', () => cargarSorteoDemo(false));
+  }
+
+  if (elements.btnOficial) {
+    elements.btnOficial.addEventListener('click', cargarEquiposOficiales);
+  }
+
+  if (elements.delayInput) {
+    elements.delayInput.value = String(delaySkeleton);
+    actualizarDelayUI();
+    elements.delayInput.addEventListener('input', () => {
+      delaySkeleton = Math.min(
+        DELAY_SKELETON_MAX,
+        Math.max(DELAY_SKELETON_MIN, Math.round(Number(elements.delayInput.value) || 0))
+      );
+      guardarDelaySkeleton(delaySkeleton);
+      actualizarDelayUI();
+    });
+  }
+
+  window.addEventListener('storage', ev => {
+    if (ev.key !== DELAY_SKELETON_KEY && ev.key !== null) return;
+    delaySkeleton = cargarDelaySkeleton();
+    actualizarDelayUI();
+  });
+
+  if (MODO_EMBED) {
+    const observer = new ResizeObserver(() => notificarAltura());
+    observer.observe(document.body);
+    window.addEventListener('resize', notificarAltura);
+  }
+}
+
+async function cargarSorteoDemo(primerArranque) {
+  const loadId = ++state.loadId;
+  // Cancela cualquier revelado en curso antes de sustituir el escenario.
+  state.session++;
+  state.busy = true;
+
+  marcarModo('SORTEO DE PRUEBA', 'demo');
+  setStatus('Generando sorteo…', 'Repartiendo jugadores por tiers');
+  elements.stage.innerHTML = '<div class="stage-loading">Generando un sorteo nuevo…</div>';
+  elements.calendar.classList.remove('is-unlocked');
+  elements.btnNext.disabled = true;
+  elements.btnRevealAll.disabled = true;
+  if (elements.btnNuevo) elements.btnNuevo.disabled = true;
+  if (elements.btnOficial) elements.btnOficial.disabled = true;
+
+  try {
+    const equipos = await generarSorteo();
+    if (loadId !== state.loadId) return;
+    state.equipos = normalizarEquipos(equipos);
+    buildStage();
+    resetShow();
+    notificarEquipos();
+    showToast(primerArranque
+      ? 'Sorteo de prueba generado. Pulsa «Siguiente jugador».'
+      : 'Nuevo sorteo generado. Nada se ha guardado.');
+  } catch (err) {
+    if (loadId !== state.loadId) return;
+    state.equipos = [];
+    state.queue = [];
+    state.busy = false;
+    elements.stage.innerHTML = `
+      <div class="stage-loading">
+        No se pudo generar el sorteo.<br>
+        ${escapeHtml(err.message)}
+      </div>`;
+    setStatus('No se pudo generar el sorteo', 'Revisa que exista una tierlist definitiva');
+    notificarError(err.message);
+  } finally {
+    if (loadId !== state.loadId) return;
+    if (elements.btnNuevo) elements.btnNuevo.disabled = false;
+    if (elements.btnOficial) elements.btnOficial.disabled = false;
+    elements.btnRevealAll.disabled = state.equipos.length === 0;
+    notificarAltura();
+  }
+}
+
+async function cargarEquiposOficiales() {
+  if (MODO_EMBED) return;
+
+  const loadId = ++state.loadId;
+  state.session++;
+  state.busy = false;
+  if (elements.btnOficial) elements.btnOficial.disabled = true;
+  setStatus('Cargando equipos oficiales…', '');
+
+  try {
+    const equipos = await fetchJSON(`${API_BASE}/api/equipos`);
+    if (loadId !== state.loadId) return;
+    if (!Array.isArray(equipos) || !equipos.length) {
+      showToast('Todavía no hay equipos oficiales guardados.');
+      setStatus('Sin equipos oficiales', 'Genera un sorteo de prueba o guárdalos desde el admin');
+      return;
+    }
+
+    state.equipos = normalizarEquipos(equipos);
+    marcarModo('EQUIPOS OFICIALES', 'oficial');
+    buildStage();
+    resetShow();
+    notificarEquipos();
+    showToast('Mostrando los equipos oficiales guardados.');
+  } catch (err) {
+    if (loadId !== state.loadId) return;
+    showToast(err.message);
+  } finally {
+    if (loadId !== state.loadId) return;
+    if (elements.btnOficial) elements.btnOficial.disabled = false;
+    if (elements.btnNuevo) elements.btnNuevo.disabled = false;
+    notificarAltura();
+  }
+}
+
+async function cargarCalendario() {
+  try {
+    const jornadas = await fetchJSON(`${API_BASE}/api/calendario`);
+    renderCalendar(jornadas);
+  } catch (err) {
+    elements.calendarGrid.innerHTML = '<p class="calendar-empty">No se pudo cargar el calendario.</p>';
+  }
+}
+
+async function generarSorteo() {
+  const res = await fetch(`${API_BASE}/api/equipos/generar`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: '{}'
+  });
+  const datos = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    throw new Error(datos.error || `No se pudo generar el sorteo (${res.status})`);
+  }
+  if (!Array.isArray(datos.equipos) || !datos.equipos.length) {
+    throw new Error('El servidor no devolvió ningún equipo.');
+  }
+  return datos.equipos;
+}
+
+function normalizarEquipos(equipos) {
+  return (Array.isArray(equipos) ? equipos : []).map((equipo, indice) => ({
+    ...equipo,
+    id_equipo: equipo.id_equipo ?? `sorteo-${indice + 1}`,
+    jugadores: Array.isArray(equipo.jugadores) ? equipo.jugadores : []
+  }));
+}
+
+function marcarModo(texto, tipo) {
+  if (!elements.modo) return;
+  elements.modo.textContent = texto;
+  elements.modo.classList.toggle('oficial', tipo === 'oficial');
+
+  if (elements.hint) {
+    elements.hint.innerHTML = tipo === 'oficial'
+      ? 'Estos son los <strong>equipos oficiales</strong> guardados. Pulsa «Siguiente jugador» para revelarlos o «Nuevo sorteo» para probar un sorteo que <strong>no se guarda en la base de datos</strong>.'
+      : 'Cada clic en <strong>Siguiente jugador</strong> revela un único jugador, en orden: Tier 1 → Tier 5 → Porteros. Este sorteo es solo para probar: <strong>no se guarda en la base de datos</strong>.';
+  }
+}
+
+function notificarEquipos() {
+  if (window.parent === window) return;
+  window.parent.postMessage(
+    { type: 'sorteo:equipos', equipos: state.equipos },
+    window.location.origin
+  );
+}
+
+function notificarError(mensaje) {
+  if (window.parent === window) return;
+  window.parent.postMessage(
+    { type: 'sorteo:error', error: mensaje },
+    window.location.origin
+  );
+}
+
+function notificarAltura() {
+  if (window.parent === window) return;
+  const altura = Math.max(
+    document.body.scrollHeight,
+    document.documentElement.scrollHeight
+  );
+  window.parent.postMessage(
+    { type: 'sorteo:height', height: altura },
+    window.location.origin
+  );
 }
 
 async function fetchJSON(url) {
@@ -170,12 +392,16 @@ function buildStage() {
   state.queue = buildRevealQueue();
 }
 
+function tierDeJugador(jugador) {
+  return String(jugador.rol === 'PORTERO' ? '6' : jugador.tier);
+}
+
 function buildRevealQueue() {
   const queue = [];
 
   for (const tierKey of TIER_KEYS) {
     for (const equipo of state.equipos) {
-      const jugador = equipo.jugadores.find(j => String(j.tier) === tierKey) || null;
+      const jugador = equipo.jugadores.find(j => tierDeJugador(j) === tierKey) || null;
       queue.push({ equipo, tierKey, jugador });
     }
   }
@@ -216,15 +442,19 @@ async function revealNext() {
     `${state.cursor} / ${state.queue.length} jugadores revelados`
   );
 
-  // Carga ficticia solo en la casilla del siguiente jugador
-  slotBody.innerHTML = skeletonHTML();
-  tierSlot.classList.add('is-loading');
-
-  await sleep(DELAY_SKELETON);
-  if (session !== state.session) return;
-
-  tierSlot.classList.remove('is-loading');
+  // Carga ficticia solo en la casilla del siguiente jugador.
+  // La duración la elige el usuario con el slider y queda guardada.
   slotBody.innerHTML = '';
+  if (delaySkeleton > 0) {
+    slotBody.innerHTML = skeletonHTML();
+    tierSlot.classList.add('is-loading');
+
+    await sleep(delaySkeleton);
+    if (session !== state.session) return;
+
+    tierSlot.classList.remove('is-loading');
+    slotBody.innerHTML = '';
+  }
 
   if (jugador) {
     slotBody.appendChild(createPlayerCard(jugador, tierKey));
@@ -306,7 +536,9 @@ function finishShow() {
   updateProgress(total);
   setNextState(false, '✓ Todos revelados');
   elements.calendar.classList.add('is-unlocked');
-  showToast('¡Sorteo completado! Aquí tienes el calendario de la liga.');
+  showToast(MODO_EMBED
+    ? '¡Sorteo completado! Guárdalo desde el panel si quieres conservarlo.'
+    : '¡Sorteo completado! Aquí tienes el calendario de la liga.');
 }
 
 function clearStage() {
@@ -361,7 +593,8 @@ function createPlayerCard(jugador, tierKey) {
 
   const meta = document.createElement('span');
   meta.className = 'player-meta';
-  meta.innerHTML = `<strong>${TIER_INFO[tierKey].label}</strong> · #${jugador.posicion_tier}`;
+  const posicion = jugador.posicion_tier != null ? ` · #${jugador.posicion_tier}` : '';
+  meta.innerHTML = `<strong>${TIER_INFO[tierKey].label}</strong>${posicion}`;
 
   info.append(nombre, meta);
   card.append(img, info);
