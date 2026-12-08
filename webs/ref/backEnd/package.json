@@ -1,7 +1,7 @@
 {
   "name": "ref-backend",
   "version": "1.0.0",
-  "description": "Backend para Webapp del Árbitro - Liga Fútbol 7",
+  "description": "Backend para Webapp del Árbitro - Liga de Fútbol Sala",
   "main": "server.js",
   "scripts": {
     "start": "node server.js"
