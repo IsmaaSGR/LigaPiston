@@ -1,0 +1,15 @@
+{
+  "activeDatabase": "liga_futbol_temp_20261203115717",
+  "seasons": [
+    {
+      "label": "Temporada principal",
+      "name": "liga_futbol",
+      "createdAt": "2026-11-26 11:22:00"
+    },
+    {
+      "name": "liga_futbol_temp_20261203115717",
+      "label": "liga_futbol_temp_20261203115717",
+      "createdAt": "2026-12-03T11:57:17.604Z"
+    }
+  ]
+}

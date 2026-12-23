@@ -177,7 +177,7 @@ function setVoterActive(jugador) {
   voterAuthModal.style.display = 'none';
   voterWelcomeBox.classList.remove('hidden');
   voterNameHeader.textContent = jugador.nombre;
-  voterAvatarHeader.src = jugador.foto_url || DEFAULT_AVATAR;
+  voterAvatarHeader.src = `/api/foto/jugador/${jugador.id_jugador}`;
   voterAvatarHeader.onerror = () => { voterAvatarHeader.src = DEFAULT_AVATAR; };
   activarProteccionCapturas();
 }
@@ -368,7 +368,7 @@ function createPlayerCard(player) {
   card.draggable = true;
   card.dataset.id = player.id_jugador;
   card.dataset.nombre = player.nombre;
-  card.dataset.foto = player.foto_url || '';
+  card.dataset.foto = `/api/foto/jugador/${player.id_jugador}`;
   card.dataset.rol = esPortero(player) ? 'PORTERO' : 'CAMPO';
 
   const avatar = document.createElement('img');

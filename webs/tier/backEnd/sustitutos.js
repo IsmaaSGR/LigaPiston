@@ -234,11 +234,18 @@ module.exports = function crearRouterSustitutos({ requireAdmin, upload }) {
         return res.status(400).json({ error: 'El nombre del sustituto es obligatorio.' });
       }
 
-      const foto_url = req.file ? `/resources/players/${req.file.filename}` : null;
+      let foto_blob = null;
+      let foto_mime = null;
+      let foto_url = null;
+
+      if (req.file) {
+        foto_blob = req.file.buffer;
+        foto_mime = req.file.mimetype;
+      }
 
       const [result] = await pool.query(
-        'INSERT INTO sustitutos (nombre, foto_url, rol) VALUES (?, ?, ?)',
-        [nombre.trim(), foto_url, rol]
+        'INSERT INTO sustitutos (nombre, foto_blob, foto_mime, foto_url, rol) VALUES (?, ?, ?, ?, ?)',
+        [nombre.trim(), foto_blob, foto_mime, foto_url, rol]
       );
 
       res.status(201).json({

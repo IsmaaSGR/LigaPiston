@@ -132,9 +132,7 @@ function renderJugadoresEquipo(equipo, jugadores) {
 
   teamModalBody.innerHTML = `<div class="player-list">${jugadores.map(j => `
     <div class="player-row">
-      ${j.foto_url
-        ? `<img src="${escapeHtml(j.foto_url)}" alt="${escapeHtml(j.nombre)}" onerror="this.style.display='none'">`
-        : `<span class="ph">${escapeHtml(initials(j.nombre))}</span>`}
+      <img src="/api/foto/jugador/${j.id_jugador}" alt="${escapeHtml(j.nombre)}" onerror="this.style.display='none'">
       <div class="info">
         <strong>${escapeHtml(j.nombre)}${j.rol === 'PORTERO' ? ' 🧤' : ''}</strong>
         <span>${j.rol === 'PORTERO' ? 'Portero' : 'Jugador de campo'}${j.tier ? ` · Tier ${escapeHtml(String(j.tier))}` : ''}</span>

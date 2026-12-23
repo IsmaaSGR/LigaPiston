@@ -28,12 +28,9 @@ $SUDO npm i -g pm2
 # Crear .env si no existen
 [ -f webs/tier/backEnd/.env ] || cp webs/tier/backEnd/.env.example webs/tier/backEnd/.env
 [ -f webs/ref/backEnd/.env ] || cp webs/ref/backEnd/.env.example webs/ref/backEnd/.env
-[ -f config/admin.json ] || cp config/admin.example.json config/admin.json
-[ -f config/runtime.json ] || cp config/runtime.example.json config/runtime.json
 
 echo ""
 echo "Setup base completado."
 echo "1) Configura MySQL y crea/importa schema.sql"
 echo "2) Revisa webs/tier/backEnd/.env y webs/ref/backEnd/.env"
-echo "3) Cambia la contrasena de config/admin.json"
-echo "4) Arranca con: bash deploy/gcp/start-pm2.sh"
+echo "3) Arranca con: bash deploy/gcp/start-pm2.sh"

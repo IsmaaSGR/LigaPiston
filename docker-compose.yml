@@ -4,7 +4,7 @@ services:
     container_name: liga-mysql
     restart: unless-stopped
     environment:
-      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD:?Define DB_PASSWORD en .env (copia .env.example)}
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD:-2003}
       MYSQL_DATABASE: ${DB_NAME:-liga_futbol}
     ports:
       - "${DB_PORT:-3306}:3306"
@@ -12,7 +12,7 @@ services:
       - mysql_data:/var/lib/mysql
       - ./schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
     healthcheck:
-      test: ["CMD-SHELL", "mysqladmin ping -h localhost -uroot -p$$MYSQL_ROOT_PASSWORD"]
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-p${DB_PASSWORD:-2003}"]
       interval: 10s
       timeout: 5s
       retries: 10
@@ -29,7 +29,7 @@ services:
     environment:
       DB_HOST: mysql
       DB_USER: ${DB_USER:-root}
-      DB_PASSWORD: ${DB_PASSWORD:?Define DB_PASSWORD en .env (copia .env.example)}
+      DB_PASSWORD: ${DB_PASSWORD:-2003}
       DB_NAME: ${DB_NAME:-liga_futbol}
       DB_PORT: 3306
       PORT: 3000
@@ -51,7 +51,7 @@ services:
     environment:
       DB_HOST: mysql
       DB_USER: ${DB_USER:-root}
-      DB_PASSWORD: ${DB_PASSWORD:?Define DB_PASSWORD en .env (copia .env.example)}
+      DB_PASSWORD: ${DB_PASSWORD:-2003}
       DB_NAME: ${DB_NAME:-liga_futbol}
       DB_PORT: 3306
       PORT: 3001

@@ -337,8 +337,8 @@ function startTimer() {
   }
 
   isTimerRunning = true;
-  pauseBtn.textContent = 'PAUSAR';
-  pauseBtn.classList.remove('is-paused');
+  pauseBtn.textContent = 'CONTINUAR';
+  pauseBtn.classList.add('is-paused');
   timerInterval = setInterval(() => {
     timerSeconds++;
     updateTimerDisplay();
@@ -351,8 +351,8 @@ function pauseTimer(persistir) {
   isTimerRunning = false;
   clearInterval(timerInterval);
   timerInterval = null;
-  pauseBtn.textContent = 'CONTINUAR';
-  pauseBtn.classList.add('is-paused');
+  pauseBtn.textContent = 'PAUSA';
+  pauseBtn.classList.remove('is-paused');
   if (persistir) persistMinute();
 }
 

@@ -12,33 +12,33 @@ require('dotenv').config({ path: path.resolve(__dirname, '.env') });
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-app.use(cors());
-app.use(express.json());
-
-// Directorio compartido de imágenes de jugadores
-const playersUploadDir = path.resolve(__dirname, '../../../resources/players');
-if (!fs.existsSync(playersUploadDir)) {
-  fs.mkdirSync(playersUploadDir, { recursive: true });
+// ==========================================
+// CORS — Producción: dominios permitidos
+// En desarrollo: localhost. En producción: FRONTEND_URL (variable de entorno)
+// ==========================================
+const allowedOrigins = [
+  'http://localhost:3000',
+  'http://localhost:3001',
+  'http://localhost:3002'
+];
+if (process.env.FRONTEND_URL) {
+  allowedOrigins.push(process.env.FRONTEND_URL);
 }
 
-// Configuración de Multer para fotos
-const storage = multer.diskStorage({
-  destination: function (req, file, cb) {
-    cb(null, playersUploadDir);
+app.use(cors({
+  origin: function (origin, cb) {
+    // Permite peticiones sin origen (curl, Postman, apps móviles)
+    if (!origin) return cb(null, true);
+    if (allowedOrigins.includes(origin)) return cb(null, true);
+    return cb(new Error('No permitido por CORS'), false);
   },
-  filename: function (req, file, cb) {
-    const ext = path.extname(file.originalname);
-    const sanitizedName = (req.body.nombre || 'player')
-      .toLowerCase()
-      .trim()
-      .replace(/[^a-z0-9]/g, '_');
-    const uniqueSuffix = Date.now();
-    cb(null, `${sanitizedName}_${uniqueSuffix}${ext}`);
-  }
-});
+  credentials: true
+}));
 
+app.use(express.json());
+
+// Configuración de Multer para fotos — Almacenamiento en memoria (para guardar en BBDD)
 const upload = multer({
-  storage: storage,
   fileFilter: function (req, file, cb) {
     const allowed = /jpeg|jpg|png|webp|gif/;
     const ext = allowed.test(path.extname(file.originalname).toLowerCase());
@@ -51,9 +51,54 @@ const upload = multer({
   limits: { fileSize: 5 * 1024 * 1024 }
 });
 
-// Estáticos
-app.use('/resources/players', express.static(playersUploadDir));
+// Estáticos del frontend
 app.use(express.static(path.resolve(__dirname, '../frontEnd')));
+
+// ==========================================
+// SERVIR FOTOS DESDE LA BASE DE DATOS
+// Endpoint: GET /api/foto/jugador/:id  y  GET /api/foto/sustituto/:id
+// ==========================================
+app.get('/api/foto/jugador/:id', async (req, res) => {
+  try {
+    const [rows] = await pool.query(
+      'SELECT foto_blob, foto_mime, nombre FROM jugadores WHERE id_jugador = ?',
+      [req.params.id]
+    );
+    if (rows.length === 0 || !rows[0].foto_blob) {
+      return res.status(404).json({ error: 'Foto no encontrada.' });
+    }
+    const foto = rows[0];
+    res.set('Content-Type', foto.foto_mime || 'image/jpeg');
+    res.set('Cache-Control', 'public, max-age=86400');
+    res.send(Buffer.from(foto.foto_blob));
+  } catch (err) {
+    console.error('Error al servir foto de jugador:', err);
+    res.status(500).json({ error: 'Error al obtener la foto.' });
+  }
+});
+
+app.get('/api/foto/sustituto/:id', async (req, res) => {
+  try {
+    const [rows] = await pool.query(
+      'SELECT foto_blob, foto_mime, nombre FROM sustitutos WHERE id_sustituto = ?',
+      [req.params.id]
+    );
+    if (rows.length === 0 || !rows[0].foto_blob) {
+      return res.status(404).json({ error: 'Foto no encontrada.' });
+    }
+    const foto = rows[0];
+    res.set('Content-Type', foto.foto_mime || 'image/jpeg');
+    res.set('Cache-Control', 'public, max-age=86400');
+    res.send(Buffer.from(foto.foto_blob));
+  } catch (err) {
+    console.error('Error al servir foto de sustituto:', err);
+    res.status(500).json({ error: 'Error al obtener la foto.' });
+  }
+});
+
+// ==========================================
+// SEGURIDAD Y AUTENTICACIÓN ADMIN
+// ==========================================
 
 // ==========================================
 // SEGURIDAD Y AUTENTICACIÓN ADMIN
@@ -202,16 +247,22 @@ app.post('/api/admin/jugador', requireAdmin, upload.single('foto'), async (req, 
       return res.status(400).json({ error: 'El nombre del jugador es obligatorio.' });
     }
 
+    let foto_blob = null;
+    let foto_mime = null;
     let foto_url = null;
+
     if (req.file) {
-      foto_url = `/resources/players/${req.file.filename}`;
+      foto_blob = req.file.buffer;
+      foto_mime = req.file.mimetype;
+      // La URL se construye desde el frontend usando el ID del jugador
+      // foto_url se deja NULL y el frontend usará /api/foto/jugador/:id con el ID correspondiente
     }
 
     const pin = 'VOTE-' + Math.floor(1000 + Math.random() * 9000);
 
     const [result] = await pool.query(
-      'INSERT INTO jugadores (nombre, foto_url, rol, clave_votacion, voto_completado) VALUES (?, ?, ?, ?, FALSE)',
-      [nombre.trim(), foto_url, rol, pin]
+      'INSERT INTO jugadores (nombre, foto_blob, foto_mime, foto_url, rol, clave_votacion, voto_completado) VALUES (?, ?, ?, ?, ?, ?, FALSE)',
+      [nombre.trim(), foto_blob, foto_mime, foto_url, rol, pin]
     );
 
     res.status(201).json({
@@ -618,7 +669,7 @@ app.get('/api/equipos', async (req, res) => {
   try {
     const [filas] = await pool.query(`
       SELECT e.id_equipo, e.nombre AS equipo,
-             j.id_jugador, j.nombre AS jugador, j.foto_url, j.rol, j.tier, j.posicion_tier
+             j.id_jugador, j.nombre AS jugador, j.foto_url, j.tier, j.posicion_tier
       FROM equipos e
       LEFT JOIN equipo_jugadores ej ON ej.id_equipo = e.id_equipo
       LEFT JOIN jugadores j ON j.id_jugador = ej.id_jugador
@@ -643,7 +694,6 @@ app.get('/api/equipos', async (req, res) => {
           id_jugador: fila.id_jugador,
           nombre: fila.jugador,
           foto_url: fila.foto_url,
-          rol: fila.rol,
           tier: fila.tier,
           posicion_tier: fila.posicion_tier
         });

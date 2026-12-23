@@ -1,7 +1,7 @@
 {
   "name": "tier-backend",
   "version": "1.0.0",
-  "description": "Backend para Plataforma de Votación Tierlist - Liga de Fútbol Sala",
+  "description": "Backend para Plataforma de Votación Tierlist - Liga Fútbol 7",
   "main": "server.js",
   "scripts": {
     "start": "node server.js"

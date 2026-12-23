@@ -11,13 +11,6 @@
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 </head>
 <body class="teams-page">
-  <script>
-    // Se ejecuta antes de pintar la página para que el modo embebido del admin
-    // no muestre un parpadeo con la cabecera y el calendario.
-    if (new URLSearchParams(location.search).get('embed') === '1') {
-      document.body.classList.add('embed');
-    }
-  </script>
   <div class="app-container">
 
     <header class="main-header">
@@ -37,28 +30,19 @@
     <section class="reveal-bar" aria-live="polite">
       <div class="reveal-top">
         <div class="reveal-status">
-          <span id="modoSorteo" class="section-tag">SORTEO DE PRUEBA</span>
           <span id="revealLabel" class="reveal-label">Preparando el sorteo…</span>
           <span id="revealDetail" class="reveal-detail">0 / 24 jugadores revelados</span>
         </div>
         <div class="reveal-actions">
-          <button id="btnNuevoSorteo" class="btn btn-secondary" type="button">🎲 Nuevo sorteo</button>
           <button id="btnNextPlayer" class="btn btn-next" type="button" disabled>▶ Siguiente jugador</button>
           <button id="btnRevealAll" class="btn btn-secondary" type="button">⚡ Revelar todo</button>
           <button id="btnReplay" class="btn btn-secondary" type="button">↻ Reiniciar</button>
-          <button id="btnOficial" class="btn btn-secondary" type="button">📋 Equipos oficiales</button>
         </div>
       </div>
       <div class="reveal-progress" role="progressbar" aria-valuemin="0" aria-valuemax="24" aria-valuenow="0">
         <div id="revealProgressFill" class="reveal-progress-fill"></div>
       </div>
-      <label class="speed-control" for="delaySkeleton">
-        <span>⏱ Duración de la carga</span>
-        <input id="delaySkeleton" type="range" min="0" max="2000" step="10" value="1240"
-               title="0 ms = sin espera; 2000 ms = espera máxima">
-        <output id="delaySkeletonValue" for="delaySkeleton">1240 ms</output>
-      </label>
-      <p id="revealHint" class="reveal-hint">Cada clic en <strong>Siguiente jugador</strong> revela un único jugador, en orden: Tier 1 → Tier 5 → Porteros. Este sorteo es solo para probar: <strong>no se guarda en la base de datos</strong>.</p>
+      <p class="reveal-hint">Cada clic en <strong>Siguiente jugador</strong> revela un único jugador, en orden: Tier 1 → Tier 5 → Porteros.</p>
     </section>
 
     <main id="teamsStage" class="teams-stage">

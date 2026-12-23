@@ -163,7 +163,7 @@ function setVoterActive(sustituto) {
   voterAuthModal.style.display = 'none';
   voterWelcomeBox.classList.remove('hidden');
   voterNameHeader.textContent = sustituto.nombre;
-  voterAvatarHeader.src = sustituto.foto_url || DEFAULT_AVATAR;
+  voterAvatarHeader.src = `/api/foto/sustituto/${sustituto.id_sustituto}`;
   voterAvatarHeader.onerror = () => { voterAvatarHeader.src = DEFAULT_AVATAR; };
 }
 
@@ -217,11 +217,11 @@ function createPlayerCard(player) {
   card.draggable = true;
   card.dataset.id = player.id_sustituto;
   card.dataset.nombre = player.nombre;
-  card.dataset.foto = player.foto_url || '';
+  card.dataset.foto = `/api/foto/sustituto/${player.id_sustituto}`;
 
   const avatar = document.createElement('img');
   avatar.className = 'player-avatar';
-  avatar.src = player.foto_url || DEFAULT_AVATAR;
+  avatar.src = `/api/foto/sustituto/${player.id_sustituto}`;
   avatar.alt = player.nombre;
   avatar.onerror = () => { avatar.src = DEFAULT_AVATAR; };
 

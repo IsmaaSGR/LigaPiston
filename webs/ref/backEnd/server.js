@@ -1,7 +1,6 @@
 const express = require('express');
 const cors = require('cors');
 const path = require('path');
-const fs = require('fs');
 const crypto = require('crypto');
 const pool = require('./db');
 require('dotenv').config();
@@ -9,16 +8,72 @@ require('dotenv').config();
 const app = express();
 const PORT = process.env.PORT || 3001;
 
-app.use(cors());
+// ==========================================
+// CORS — Producción: dominios permitidos
+// ==========================================
+const allowedOrigins = [
+  'http://localhost:3000',
+  'http://localhost:3001',
+  'http://localhost:3002'
+];
+if (process.env.FRONTEND_URL) {
+  allowedOrigins.push(process.env.FRONTEND_URL);
+}
+
+app.use(cors({
+  origin: function (origin, cb) {
+    if (!origin) return cb(null, true);
+    if (allowedOrigins.includes(origin)) return cb(null, true);
+    return cb(new Error('No permitido por CORS'), false);
+  },
+  credentials: true
+}));
+
 app.use(express.json());
 
-// Directorio compartido de fotos
-const playersUploadDir = path.resolve(__dirname, '../../../resources/players');
-if (!fs.existsSync(playersUploadDir)) {
-  fs.mkdirSync(playersUploadDir, { recursive: true });
-}
-app.use('/resources/players', express.static(playersUploadDir));
 app.use(express.static(path.resolve(__dirname, '../frontEnd')));
+
+// ==========================================
+// SERVIR FOTOS DESDE LA BASE DE DATOS
+// Endpoint: GET /api/foto/jugador/:id  y  GET /api/foto/sustituto/:id
+// ==========================================
+app.get('/api/foto/jugador/:id', async (req, res) => {
+  try {
+    const [rows] = await pool.query(
+      'SELECT foto_blob, foto_mime, nombre FROM jugadores WHERE id_jugador = ?',
+      [req.params.id]
+    );
+    if (rows.length === 0 || !rows[0].foto_blob) {
+      return res.status(404).json({ error: 'Foto no encontrada.' });
+    }
+    const foto = rows[0];
+    res.set('Content-Type', foto.foto_mime || 'image/jpeg');
+    res.set('Cache-Control', 'public, max-age=86400');
+    res.send(Buffer.from(foto.foto_blob));
+  } catch (err) {
+    console.error('Error al servir foto de jugador:', err);
+    res.status(500).json({ error: 'Error al obtener la foto.' });
+  }
+});
+
+app.get('/api/foto/sustituto/:id', async (req, res) => {
+  try {
+    const [rows] = await pool.query(
+      'SELECT foto_blob, foto_mime, nombre FROM sustitutos WHERE id_sustituto = ?',
+      [req.params.id]
+    );
+    if (rows.length === 0 || !rows[0].foto_blob) {
+      return res.status(404).json({ error: 'Foto no encontrada.' });
+    }
+    const foto = rows[0];
+    res.set('Content-Type', foto.foto_mime || 'image/jpeg');
+    res.set('Cache-Control', 'public, max-age=86400');
+    res.send(Buffer.from(foto.foto_blob));
+  } catch (err) {
+    console.error('Error al servir foto de sustituto:', err);
+    res.status(500).json({ error: 'Error al obtener la foto.' });
+  }
+});
 
 // ==========================================
 // AUTENTICACIÓN ADMIN

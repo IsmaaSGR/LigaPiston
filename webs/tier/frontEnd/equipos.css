@@ -41,18 +41,6 @@
   gap: 2px;
 }
 
-#modoSorteo {
-  align-self: flex-start;
-  margin-bottom: 2px;
-  font-size: 0.62rem;
-}
-
-#modoSorteo.oficial {
-  color: var(--accent-blue);
-  background: rgba(59, 130, 246, 0.12);
-  border-color: rgba(59, 130, 246, 0.35);
-}
-
 .reveal-label {
   font-size: 1.05rem;
   font-weight: 800;
@@ -65,35 +53,6 @@
   color: var(--text-muted);
   text-transform: uppercase;
   letter-spacing: 1.2px;
-}
-
-.speed-control {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  flex-wrap: wrap;
-  margin: 2px 0 12px;
-  padding-top: 10px;
-  border-top: 1px dashed rgba(148, 163, 184, 0.2);
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.8px;
-  text-transform: uppercase;
-  color: var(--text-muted);
-}
-
-.speed-control input[type="range"] {
-  flex: 1;
-  min-width: 150px;
-  accent-color: var(--accent-green);
-  cursor: pointer;
-}
-
-.speed-control output {
-  min-width: 62px;
-  text-align: right;
-  color: var(--text-main);
-  font-variant-numeric: tabular-nums;
 }
 
 .reveal-actions {
@@ -567,38 +526,6 @@
   font-size: 0.66rem;
   color: var(--text-muted);
   letter-spacing: 1px;
-}
-
-/* ---------- Modo embebido (panel admin) ---------- */
-
-body.embed {
-  min-height: 0;
-  padding: 0;
-  background: transparent;
-}
-
-body.embed .app-container {
-  max-width: none;
-  margin: 0;
-  padding: 0;
-}
-
-body.embed .main-header,
-body.embed .calendar-section,
-body.embed .reveal-hint {
-  display: none;
-}
-
-body.embed .reveal-bar {
-  margin-bottom: 14px;
-}
-
-body.embed .teams-stage {
-  margin-bottom: 0;
-}
-
-body.embed #btnOficial {
-  display: none;
 }
 
 /* ---------- Responsive ---------- */

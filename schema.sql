@@ -34,6 +34,8 @@ CREATE TABLE jugadores (
     id_jugador    INT AUTO_INCREMENT PRIMARY KEY,
     nombre        VARCHAR(50) NOT NULL UNIQUE,
     foto_url      VARCHAR(255) NULL,
+    foto_blob     LONGBLOB NULL,       -- Foto almacenada en la base de datos (opción B: almacenamiento en BBDD)
+    foto_mime     VARCHAR(50) NULL,    -- MIME type de la foto almacenada
     rol           ENUM('CAMPO','PORTERO') NOT NULL DEFAULT 'CAMPO', -- Solo los porteros pueden ir a la tier PORTERO
     tier          ENUM('1','2','3','4','5','6') NULL,
     posicion_tier TINYINT NULL,
@@ -54,6 +56,8 @@ CREATE TABLE sustitutos (
     id_sustituto INT AUTO_INCREMENT PRIMARY KEY,
     nombre       VARCHAR(50) NOT NULL UNIQUE,
     foto_url     VARCHAR(255) NULL,
+    foto_blob    LONGBLOB NULL,       -- Foto almacenada en la base de datos (opción B: almacenamiento en BBDD)
+    foto_mime    VARCHAR(50) NULL,    -- MIME type de la foto almacenada
     rol          ENUM('CAMPO','PORTERO') NOT NULL DEFAULT 'CAMPO', -- Solo los porteros pueden ir a la tier PORTERO
     tier         ENUM('1','2','3','4','5','6') NULL,
     posicion_tier TINYINT NULL,

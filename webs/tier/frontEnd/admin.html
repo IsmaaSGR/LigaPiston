@@ -15,7 +15,8 @@
     .auth{max-width:420px;margin:60px auto;background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:28px;}
     .card{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:18px;margin-bottom:18px;}
     .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
-    @media(max-width:1000px){.grid2{grid-template-columns:1fr;}}
+    .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;}
+    @media(max-width:1000px){.grid2,.grid3{grid-template-columns:1fr;}}
     h1,h2,h3{margin:0 0 10px 0;} p{margin:0 0 10px 0;}
     .muted{color:var(--muted);font-size:.9rem;}
     input,select,textarea{width:100%;box-sizing:border-box;background:#0b1220;color:var(--text);border:1px solid var(--border);border-radius:8px;padding:10px 12px;font:inherit;}
@@ -33,13 +34,12 @@
     .modal{position:fixed;inset:0;background:rgba(2,6,23,.86);display:grid;place-items:center;z-index:200;padding:20px;}
     .modal-card{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:22px;width:min(560px,100%);max-height:86vh;overflow:auto;box-shadow:0 24px 70px rgba(0,0,0,.65);}
     #detalleModal .modal-card{width:min(1080px,100%);}
-    #sorteoModal .modal-card{width:min(1220px,96vw);max-height:92vh;}
-    #sorteoFrame{width:100%;height:520px;min-height:420px;border:0;border-radius:12px;background:transparent;display:block;}
     .modal-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px;}
     .modal-step{color:var(--muted);font-size:.85rem;font-weight:800;letter-spacing:.12em;margin:10px 0;}
     .modal-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
     .modal-grid button{min-height:60px;padding:10px;font:inherit;font-weight:800;border:1px solid var(--border);border-radius:10px;background:#0f172a;color:var(--text);cursor:pointer;}
     .modal-grid button.sel{background:var(--accent);color:#082f49;border-color:var(--accent);}
+    .modal-summary{background:#0f172a;border:1px solid var(--border);border-radius:10px;padding:12px;margin-bottom:12px;line-height:1.6;}
     .pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:.75rem;font-weight:800;background:#1e293b;border:1px solid var(--border);}
     .ok{color:#34d399;} .bad{color:#f87171;} .warn{color:#fbbf24;}
     .topbar{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:18px;flex-wrap:wrap;}
@@ -50,27 +50,6 @@
     .scroll{max-height:420px;overflow:auto;}
     .small{font-size:.82rem;color:var(--muted);}
     .match-box{border:1px solid var(--border);border-radius:10px;padding:12px;margin-bottom:10px;background:var(--panel2);}
-    .matches-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:14px;}
-    .match{background:var(--panel2);border:1px solid var(--border);border-radius:12px;padding:14px;}
-    .match-head{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;margin-bottom:10px;}
-    .pill.EN_CURSO{background:rgba(16,185,129,.15);color:#6ee7b7;border-color:rgba(16,185,129,.4);}
-    .pill.PAUSADO{background:rgba(245,158,11,.15);color:#fcd34d;border-color:rgba(245,158,11,.4);}
-    .pill.FINALIZADO{background:rgba(148,163,184,.15);color:#cbd5e1;}
-    .pill.CANCELADO{background:rgba(239,68,68,.15);color:#fca5a5;border-color:rgba(239,68,68,.45);}
-    .grupo{border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:12px;background:#0b1220;}
-    .grupo h3{font-size:.95rem;margin:0 0 10px;letter-spacing:.04em;}
-    .opciones{display:grid;grid-template-columns:1fr 1fr;gap:9px;}
-    .opciones button{min-height:54px;border:1px solid var(--border);border-radius:10px;background:#0b1220;color:var(--text);font:inherit;font-weight:800;cursor:pointer;padding:8px;}
-    .opciones button.sel{background:var(--accent);color:#082f49;border-color:var(--accent);}
-    .resumen{background:#0b1220;border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin-bottom:10px;line-height:1.55;}
-    .partidos-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px;}
-    .partido{background:var(--panel2);border:1px solid var(--border);border-radius:11px;padding:12px;cursor:pointer;text-align:left;color:var(--text);font:inherit;}
-    .partido:hover{border-color:var(--accent);}
-    .partido.activo{border-color:var(--accent);box-shadow:0 0 0 2px rgba(56,189,248,.18);}
-    .partido strong{display:block;margin-bottom:5px;}
-    .marcador{font-size:2rem;font-weight:900;font-variant-numeric:tabular-nums;}
-    #gestionModal .modal-card,#arbitroModal .modal-card,#cambiosModal .modal-card,#eventoModal .modal-card{width:min(760px,100%);}
-    @media(max-width:520px){.opciones{grid-template-columns:1fr;}.matches-grid{grid-template-columns:1fr;}}
   </style>
 </head>
 <body>
@@ -99,6 +78,9 @@
         </div>
         <div class="row">
           <a href="index.html" class="btn btn-ghost btn-mini" style="text-decoration:none;">Inicio</a>
+          <a href="tabla.html" class="btn btn-ghost btn-mini" style="text-decoration:none;">📊 Tabla</a>
+          <a href="asignar.html" class="btn btn-ghost btn-mini" style="text-decoration:none;">🎯 Asignar</a>
+          <a href="correcciones.html" class="btn btn-ghost btn-mini" style="text-decoration:none;">✏️ Correcciones</a>
           <button class="btn btn-ghost btn-mini" id="logoutBtn">Cerrar sesión</button>
         </div>
       </div>
@@ -108,7 +90,6 @@
         <button class="tab" data-tab="calendario">Calendario & Asignar</button>
         <button class="tab" data-tab="equipos">Equipos</button>
         <button class="tab" data-tab="participantes">Participantes</button>
-        <button class="tab" data-tab="correcciones">Correcciones</button>
         <button class="tab" data-tab="tierlist">Tierlist Jugadores</button>
         <button class="tab" data-tab="sustitutos">Tierlist Sustitutos</button>
       </div>
@@ -162,20 +143,11 @@
         </div>
         <div class="card">
           <h2>Partidos · asignar, árbitro, estado y cambios</h2>
-          <p class="muted">Cada partido tiene un botón <strong>Gestionar</strong> con todas las acciones agrupadas: PIN, árbitro, pausar, reanudar, finalizar, cancelar, resetear, fecha y cambios con sustitutos. Para editar goles y eventos usa la pestaña <strong>Correcciones</strong>.</p>
-          <div class="row" style="margin-bottom:12px;">
-            <div style="flex:1;min-width:240px;"><label>Buscar equipo o ID</label><input id="matchFilter" placeholder="Ej. Chayanne o 114"></div>
+          <p class="muted">Todo el trabajo del partido desde aquí: asignar/preparar árbitro, pausar, reanudar, finalizar, cancelar, resetear y hacer cambios con sustitutos.</p>
+          <div class="row" style="margin-bottom:10px;">
             <button class="btn btn-ghost btn-mini" id="reloadMatchesBtn">Recargar partidos</button>
           </div>
-          <div class="row" id="matchStateFilters" style="margin-bottom:12px;">
-            <button class="btn btn-primary btn-mini" data-estado="">Todos</button>
-            <button class="btn btn-ghost btn-mini" data-estado="EN_CURSO">En curso</button>
-            <button class="btn btn-ghost btn-mini" data-estado="PAUSADO">Pausados</button>
-            <button class="btn btn-ghost btn-mini" data-estado="PENDIENTE">Pendientes</button>
-            <button class="btn btn-ghost btn-mini" data-estado="FINALIZADO">Finalizados</button>
-            <button class="btn btn-ghost btn-mini" data-estado="CANCELADO">Cancelados</button>
-          </div>
-          <div id="matchesAdminList" class="matches-grid"></div>
+          <div id="matchesAdminList"></div>
         </div>
       </section>
 
@@ -191,11 +163,13 @@
         </div>
         <div class="card">
           <h2>🎲 Generador de equipos (solo admin)</h2>
-          <p class="muted">Abre el mismo sorteo con suspense que la web pública: los jugadores se revelan de uno en uno con animaciones. Genera todas las veces que quieras: <strong>nada se guarda hasta que pulses Guardar equipos en BBDD</strong>.</p>
+          <p class="muted">Reparte la tierlist definitiva en 4 equipos equilibrados: un jugador de cada tier y los porteros repartidos. Genera todas las veces que quieras: <strong>nada se guarda hasta que pulses Guardar</strong>.</p>
           <div class="row" style="margin-bottom:12px;">
-            <button class="btn btn-primary" id="openSorteoBtn">Abrir sorteo con suspense</button>
+            <button class="btn btn-primary" id="generateTeamsBtn">Generar equipos</button>
+            <button class="btn btn-ok" id="saveTeamsBtn" disabled>Guardar equipos en BBDD</button>
             <span id="generatorMsg" class="small muted"></span>
           </div>
+          <div id="generatedTeams"></div>
         </div>
       </section>
 
@@ -207,50 +181,12 @@
             <div style="margin-bottom:8px;"><label>Nombre</label><input id="participanteNombre" placeholder="Ej. Árbitro invitado"></div>
             <label style="display:flex;gap:8px;align-items:center;margin-bottom:10px;"><input type="checkbox" id="participanteArbitro" checked style="width:auto;"> Disponible como árbitro</label>
             <button class="btn btn-primary" id="addParticipanteBtn">Añadir participante</button>
-            <div class="small muted" style="margin-top:10px;">Los jugadores y sustitutos se designan desde la pestaña <strong>Calendario &amp; Asignar</strong>.</div>
+            <div class="small muted" style="margin-top:10px;">Los jugadores y sustitutos se designan desde <a href="asignar.html" style="color:var(--accent);">Asignar partidos</a>.</div>
           </div>
           <div class="card">
             <h2>Participantes registrados</h2>
             <div class="row" style="margin-bottom:8px;"><button class="btn btn-ghost btn-mini" id="reloadParticipantesBtn">Recargar</button></div>
             <div class="scroll"><table><thead><tr><th>Nombre</th><th>Árbitro</th><th>Partidos</th><th></th></tr></thead><tbody id="participantesTbody"></tbody></table></div>
-          </div>
-        </div>
-      </section>
-
-      <section id="tab-correcciones" class="section">
-        <div class="card">
-          <h2>✏️ Corrección manual de eventos</h2>
-          <p class="muted">Elige un partido para editar a mano goles, penaltis, tarjetas y asistencias. El marcador se puede recalcular desde los eventos.</p>
-          <div class="row" style="margin-bottom:12px;">
-            <div style="flex:1;min-width:240px;"><label>Buscar equipo o ID</label><input id="corrFiltro" placeholder="Ej. KFC o 114"></div>
-            <button class="btn btn-ghost btn-mini" id="corrRecargarBtn">Recargar partidos</button>
-          </div>
-          <div id="corrPartidos" class="partidos-grid"></div>
-        </div>
-
-        <div id="corrDetalle" class="card hidden">
-          <div class="row" style="justify-content:space-between;align-items:flex-start;">
-            <div>
-              <h2 id="corrDetalleTitulo">Eventos del partido</h2>
-              <div id="corrDetalleSub" class="muted"></div>
-            </div>
-            <div style="text-align:right;">
-              <div class="marcador" id="corrDetalleMarcador">0 - 0</div>
-              <div class="small muted" id="corrDetalleEstado"></div>
-            </div>
-          </div>
-          <div class="row" style="margin:14px 0;">
-            <button class="btn btn-primary btn-mini" id="corrAnadirBtn">＋ Añadir evento</button>
-            <button class="btn btn-warn btn-mini" id="corrRecalcularBtn">↻ Recalcular marcador</button>
-            <button class="btn btn-ok btn-mini" id="corrFinalizarBtn">✅ Finalizar partido</button>
-            <button class="btn btn-bad btn-mini" id="corrCancelarBtn">🚫 Cancelar partido</button>
-            <button class="btn btn-bad btn-mini" id="corrResetBtn" title="Borra eventos, alineaciones, marcador y árbitro; queda como si no se hubiera jugado">♻️ Resetear cancelado</button>
-          </div>
-          <div class="scroll">
-            <table>
-              <thead><tr><th>Min</th><th>Tipo</th><th>Jugador</th><th>Equipo</th><th>Acciones</th></tr></thead>
-              <tbody id="corrEventosBody"></tbody>
-            </table>
           </div>
         </div>
       </section>
@@ -335,43 +271,13 @@
       </section>
     </div>
   </div>
-  <div id="gestionModal" class="modal hidden">
-    <div class="modal-card">
-      <div class="modal-head"><strong id="gestionTitulo">GESTIONAR PARTIDO</strong><button class="btn btn-ghost btn-mini" id="gestionCerrar">✕</button></div>
-      <div id="gestionBody"></div>
-    </div>
-  </div>
-  <div id="arbitroModal" class="modal hidden">
-    <div class="modal-card">
-      <div class="modal-head"><strong id="arbitroTitulo">ELEGIR ÁRBITRO</strong><button class="btn btn-ghost btn-mini" id="arbitroCerrar">✕</button></div>
-      <div id="arbitroOpciones" class="opciones"></div>
-    </div>
-  </div>
-  <div id="cambiosModal" class="modal hidden">
-    <div class="modal-card">
-      <div class="modal-head"><strong id="cambiosTitulo">CAMBIOS</strong><button class="btn btn-ghost btn-mini" id="cambiosCerrar">✕</button></div>
-      <div id="cambiosBody"></div>
-    </div>
-  </div>
-  <div id="eventoModal" class="modal hidden">
-    <div class="modal-card">
-      <div class="modal-head"><strong id="eventoTitle">AÑADIR EVENTO</strong><button class="btn btn-ghost btn-mini" id="eventoCerrar">✕</button></div>
-      <div id="eventoResumen" class="resumen hidden"></div>
-      <div id="eventoBody"></div>
-    </div>
-  </div>
-  <div id="sorteoModal" class="modal hidden">
+  <div id="adminEventModal" class="modal hidden">
     <div class="modal-card">
       <div class="modal-head">
-        <strong>SORTEO DE EQUIPOS · SOLO ADMIN</strong>
-        <button class="btn btn-ghost btn-mini" id="sorteoCerrar">✕</button>
+        <strong id="adminEventTitle">AÑADIR EVENTO</strong>
+        <button class="btn btn-ghost btn-mini" id="adminEventClose">✕</button>
       </div>
-      <p class="small muted" style="margin-top:0;">Genera todas las veces que quieras. Nada se guarda hasta que pulses <strong>Guardar equipos en BBDD</strong>.</p>
-      <iframe id="sorteoFrame" title="Sorteo de equipos" src="about:blank"></iframe>
-      <div class="row" style="justify-content:flex-end;margin-top:14px;">
-        <button class="btn btn-ok" id="sorteoGuardarBtn" disabled>Guardar equipos en BBDD</button>
-        <button class="btn btn-ghost" id="sorteoCerrar2">Cerrar</button>
-      </div>
+      <div id="adminEventBody"></div>
     </div>
   </div>
   <div id="detalleModal" class="modal hidden">
@@ -430,22 +336,13 @@ $('loginForm').addEventListener('submit', async e=>{
 });
 $('logoutBtn').onclick=()=>{ sessionStorage.removeItem('admin_token'); sessionStorage.removeItem('admin_user'); showAuth(); };
 
-function activarTab(nombre){
-  document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active', b.dataset.tab===nombre));
-  document.querySelectorAll('.section').forEach(s=>s.classList.toggle('active', s.id==='tab-'+nombre));
-}
-document.querySelectorAll('.tab').forEach(btn=>btn.addEventListener('click',()=>activarTab(btn.dataset.tab)));
+document.querySelectorAll('.tab').forEach(btn=>btn.addEventListener('click',()=>{
+  document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  btn.classList.add('active'); $('tab-'+btn.dataset.tab).classList.add('active');
+}));
 
 let allArbitros=[];
-let partidos=[];
-let filtroEstado='';
-let partidoGestion=null;
-let seleccionArbitro=null;
-let cambiosState=null;
-let corrPartidoActual=null;
-let corrEventos=[];
-let corrAlineaciones=[];
-let corrEditor=null;
 async function loadArbitros(){ try{ allArbitros=await api('/api/admin/arbitros-disponibles',{auth:true}); }catch(e){ allArbitros=[]; } }
 async function boot(){
   const token=getToken(); if(!token){ showAuth(); return; }
@@ -655,92 +552,52 @@ async function loadTeams(){
 $('createDefaultTeamsBtn').onclick=async()=>{ if(!confirm('Crear Equipo 1-4 por defecto (solo si no hay equipos)?')) return; try{ const r=await api('/api/admin/equipos/crear-defecto',{method:'POST',auth:true}); toast(r.message||'Equipos creados'); await loadTeams(); }catch(e){toast(e.message,'error')} };
 $('reloadTeamsBtn').onclick=loadTeams;
 
-// Generador de equipos con suspense (copia exacta del sorteo público)
-let equiposGenerados = null;
-const sorteoFrame = $('sorteoFrame');
-
-function abrirSorteo() {
-  equiposGenerados = null;
-  $('sorteoGuardarBtn').disabled = true;
-  $('generatorMsg').textContent = 'Abriendo sorteo… Nada se guarda hasta pulsar Guardar.';
-  sorteoFrame.style.height = '520px';
-  $('sorteoModal').classList.remove('hidden');
-  sorteoFrame.src = `equipos.html?embed=1&demo=1&t=${Date.now()}`;
+// Generador de equipos (preview sin guardar)
+let equiposGenerados=null;
+async function renderGenerador(){
+  const box=$('generatedTeams');
+  if(!equiposGenerados){ box.innerHTML=''; $('saveTeamsBtn').disabled=true; return; }
+  box.innerHTML=equiposGenerados.map((eq,idx)=>`
+    <div class="match-box">
+      <div class="row" style="justify-content:space-between;">
+        <strong>${escapeHtml(eq.nombre)}</strong>
+        <span class="pill">${eq.jugadores.length} jugadores</span>
+      </div>
+      <div class="row" style="margin-top:10px;gap:6px;">
+        ${eq.jugadores.map(j=>`<span class="pill" style="padding:4px 10px;">${escapeHtml(j.nombre)} <span class="muted">T${escapeHtml(String(j.tier||'—'))}</span>${j.rol==='PORTERO'?' 🧤':''}</span>`).join('') || '<span class="muted small">Sin jugadores.</span>'}
+      </div>
+    </div>`).join('');
+  $('saveTeamsBtn').disabled=false;
 }
-
-function cerrarSorteo() {
-  $('sorteoModal').classList.add('hidden');
-  sorteoFrame.src = 'about:blank';
-  equiposGenerados = null;
-  $('sorteoGuardarBtn').disabled = true;
-}
-
-$('openSorteoBtn').onclick = abrirSorteo;
-$('sorteoCerrar').onclick = cerrarSorteo;
-$('sorteoCerrar2').onclick = cerrarSorteo;
-$('sorteoModal').onclick = e => { if (e.target === $('sorteoModal')) cerrarSorteo(); };
-
-window.addEventListener('message', ev => {
-  if (ev.origin !== location.origin) return;
-  if (!sorteoFrame || ev.source !== sorteoFrame.contentWindow) return;
-  if ($('sorteoModal').classList.contains('hidden')) return;
-
-  const datos = ev.data || {};
-
-  if (datos.type === 'sorteo:height') {
-    const alto = Math.max(420, Math.min(5000, Number(datos.height) || 420));
-    sorteoFrame.style.height = `${alto}px`;
-  }
-
-  if (datos.type === 'sorteo:equipos' && Array.isArray(datos.equipos) && datos.equipos.length === 4) {
-    equiposGenerados = datos.equipos;
-    $('sorteoGuardarBtn').disabled = false;
-    $('generatorMsg').textContent = 'Vista previa lista. Nada guardado todavía.';
-  }
-
-  if (datos.type === 'sorteo:error') {
-    equiposGenerados = null;
-    $('sorteoGuardarBtn').disabled = true;
-    $('generatorMsg').textContent = String(datos.error || 'No se pudo generar el sorteo.');
-  }
-});
-
-async function guardarEquiposSorteo(force = false) {
-  if (!equiposGenerados) return;
-  const d = await api('/api/admin/equipos/guardar', {
-    method: 'POST',
-    auth: true,
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ equipos: equiposGenerados, force })
-  });
-  toast(d.message || 'Equipos guardados');
-  cerrarSorteo();
-  $('generatorMsg').textContent = '';
-  try {
-    await loadTeams();
-    await loadMatches();
-  } catch (err) {
-    console.warn('Equipos guardados, pero no se pudo refrescar la vista:', err);
-  }
-}
-
-$('sorteoGuardarBtn').onclick = async () => {
-  if (!equiposGenerados) return;
-  if (!confirm('¿Guardar estos 4 equipos en la BBDD? Si ya hay calendario, se borrarán partidos, eventos y alineaciones para evitar datos incoherentes.')) return;
-
-  try {
-    await guardarEquiposSorteo(false);
-  } catch (e) {
-    if (e.message && e.message.includes('calendario')) {
-      if (!confirm(e.message + '\n\n¿Borrar el calendario y guardar los nuevos equipos?')) return;
-      try {
-        await guardarEquiposSorteo(true);
-      } catch (e2) {
-        toast(e2.message, 'error');
-      }
+$('generateTeamsBtn').onclick=async()=>{
+  $('generateTeamsBtn').disabled=true;
+  try{
+    const d=await api('/api/admin/equipos/generar',{method:'POST',auth:true,headers:{'Content-Type':'application/json'},body:'{}'});
+    equiposGenerados=d.equipos;
+    $('generatorMsg').textContent='Vista previa generada. Nada guardado todavía.';
+    await renderGenerador();
+  }catch(e){ $('generatorMsg').textContent=e.message; toast(e.message,'error'); }
+  finally{ $('generateTeamsBtn').disabled=false; }
+};
+$('saveTeamsBtn').onclick=async()=>{
+  if(!equiposGenerados) return;
+  if(!confirm('¿Guardar estos 4 equipos en la BBDD? Si ya hay calendario, se borrarán partidos, eventos y alineaciones para evitar datos incoherentes.')) return;
+  try{
+    const d=await api('/api/admin/equipos/guardar',{method:'POST',auth:true,headers:{'Content-Type':'application/json'},body:JSON.stringify({equipos:equiposGenerados})});
+    toast(d.message||'Equipos guardados');
+    equiposGenerados=null; $('generatorMsg').textContent='';
+    await renderGenerador(); await loadTeams(); await loadMatches();
+  }catch(e){
+    if(e.message && e.message.includes('calendario')){
+      if(!confirm(e.message+'\n\n¿Borrar el calendario y guardar los nuevos equipos?')) return;
+      try{
+        const d=await api('/api/admin/equipos/guardar',{method:'POST',auth:true,headers:{'Content-Type':'application/json'},body:JSON.stringify({equipos:equiposGenerados,force:true})});
+        toast(d.message||'Equipos guardados'); equiposGenerados=null; $('generatorMsg').textContent='';
+        await renderGenerador(); await loadTeams(); await loadMatches();
+      }catch(e2){ toast(e2.message,'error'); }
       return;
     }
-    toast(e.message, 'error');
+    toast(e.message,'error');
   }
 };
 
@@ -756,595 +613,241 @@ $('generateScheduleBtn').onclick=async()=>{
 $('reloadScheduleBtn').onclick=loadMatches;
 if($('reloadMatchesBtn')) $('reloadMatchesBtn').onclick=loadMatches;
 
-function pinAleatorio(){ return 'ARB-'+Math.floor(1000+Math.random()*9000); }
-function etiquetaArbitro(a){ const prefijo=a.tipo==='SUSTITUTO'?'[SUS] ':a.tipo==='PARTICIPANTE'?'[PART] ':''; return prefijo+(a.nombre||''); }
-function arbitroDe(p){
-  if(!p.id_arbitro) return 'Sin asignar';
-  const a=allArbitros.find(x=>x.tipo===p.tipo_arbitro && Number(x.id)===Number(p.id_arbitro));
-  return a ? etiquetaArbitro(a) : ('ID '+p.id_arbitro);
-}
-
-// ---------- Gestión agrupada del partido ----------
-function abrirGestion(p){
-  partidoGestion=p;
-  seleccionArbitro = p.id_arbitro ? { tipo:p.tipo_arbitro, id:Number(p.id_arbitro) } : null;
-  $('gestionTitulo').textContent=`J${p.numero_jornada} · ${p.local_nombre} vs ${p.visitante_nombre}`;
-  renderGestion();
-  $('gestionModal').classList.remove('hidden');
-}
-function cerrarGestion(){ $('gestionModal').classList.add('hidden'); partidoGestion=null; }
-$('gestionCerrar').onclick=cerrarGestion;
-$('gestionModal').onclick=e=>{ if(e.target===$('gestionModal')) cerrarGestion(); };
-
-function arbitroSeleccionadoTexto(){
-  if(!seleccionArbitro || !seleccionArbitro.id) return 'Sin elegir';
-  const a=allArbitros.find(x=>x.tipo===seleccionArbitro.tipo && Number(x.id)===Number(seleccionArbitro.id));
-  return a ? etiquetaArbitro(a) : ('ID '+seleccionArbitro.id);
-}
-
-function renderGestion(){
-  const p=partidoGestion; if(!p) return;
-  const enJuego=['EN_CURSO','PAUSADO'].includes(p.estado);
-  const puedeFinalizar=['EN_CURSO','PAUSADO'].includes(p.estado);
-  const puedeCancelar=['EN_CURSO','PAUSADO','FINALIZADO'].includes(p.estado);
-  $('gestionBody').innerHTML=`
-    <div class="resumen">
-      Estado <strong>${p.estado}</strong> · Marcador <strong>${p.goles_local} - ${p.goles_visitante}</strong> · Minuto <strong>${p.minuto_actual||0}</strong><br>
-      Árbitro actual: <strong>${escapeHtml(arbitroDe(p))}</strong>
-    </div>
-
-    <div class="grupo">
-      <h3>🧑‍⚖️ Árbitro</h3>
-      <div style="margin-bottom:9px;"><label>PIN / clave del árbitro</label>
-        <div class="row"><input data-pin value="${escapeHtml(p.clave_acceso||'')}" placeholder="ARB-1234" style="flex:1;"><button class="btn btn-ghost btn-mini" data-pin-gen>Generar PIN</button></div>
-      </div>
-      <div class="row">
-        <button class="btn btn-ghost btn-mini" data-elegir>Elegir árbitro</button>
-        <button class="btn btn-primary btn-mini" data-asignar ${p.estado==='PENDIENTE'?'':'disabled'}>Asignar árbitro</button>
-        <button class="btn btn-ok btn-mini" data-preparar ${p.estado==='PENDIENTE'?'':'disabled'}>Preparar rápido (carga jugadores)</button>
-        <button class="btn btn-warn btn-mini" data-cambiar-arbitro ${enJuego?'':'disabled'}>🔄 Cambiar árbitro</button>
-      </div>
-      <div class="small muted" style="margin-top:8px;">Árbitro elegido: <strong data-refname>${escapeHtml(arbitroSeleccionadoTexto())}</strong></div>
-    </div>
-
-    <div class="grupo">
-      <h3>⏱️ Estado del partido</h3>
-      <div class="row">
-        <button class="btn btn-warn btn-mini" data-pausar ${p.estado==='EN_CURSO'?'':'disabled'}>Pausar</button>
-        <button class="btn btn-ok btn-mini" data-reanudar ${p.estado==='PAUSADO'?'':'disabled'}>Reanudar</button>
-        <button class="btn btn-ok btn-mini" data-finalizar ${puedeFinalizar?'':'disabled'}>✅ Finalizar</button>
-        <button class="btn btn-bad btn-mini" data-cancelar ${puedeCancelar?'':'disabled'}>🚫 Cancelar</button>
-        <button class="btn btn-bad btn-mini" data-reset ${p.estado==='CANCELADO'?'':'disabled'}>♻️ Resetear</button>
-      </div>
-    </div>
-
-    <div class="grupo">
-      <h3>📅 Fecha y hora</h3>
-      <div class="row">
-        <input data-fecha value="${escapeHtml(p.fecha ? String(p.fecha).replace('T',' ').slice(0,16) : '')}" placeholder="2026-12-05 18:00" style="flex:1;">
-        <button class="btn btn-ghost btn-mini" data-fecha-guardar>Guardar fecha</button>
-      </div>
-    </div>
-
-    <div class="grupo">
-      <h3>🔁 Cambios</h3>
-      <p class="small muted">Saca a un jugador del equipo y mete un sustituto. Se guarda el minuto del cambio.</p>
-      <button class="btn btn-primary btn-mini" data-cambios>Hacer un cambio</button>
-    </div>
-
-    <div class="row" style="justify-content:flex-end;">
-      <button class="btn btn-ghost" data-cerrar>Cerrar</button>
-    </div>`;
-
-  const body=$('gestionBody');
-  body.querySelector('[data-pin-gen]').onclick=()=>{ body.querySelector('[data-pin]').value=pinAleatorio(); toast('PIN generado. Pulsa Asignar o Preparar rápido.'); };
-  body.querySelector('[data-elegir]').onclick=()=>abrirArbitros(p);
-  body.querySelector('[data-asignar]').onclick=()=>asignarArbitro(false);
-  body.querySelector('[data-preparar]').onclick=()=>asignarArbitro(true);
-  body.querySelector('[data-cambiar-arbitro]').onclick=cambiarArbitro;
-  body.querySelector('[data-pausar]').onclick=()=>cambiarEstadoPartido(p,'pausar');
-  body.querySelector('[data-reanudar]').onclick=()=>cambiarEstadoPartido(p,'reanudar');
-  body.querySelector('[data-finalizar]').onclick=()=>cambiarEstadoPartido(p,'finalizar');
-  body.querySelector('[data-cancelar]').onclick=()=>cambiarEstadoPartido(p,'cancelar');
-  body.querySelector('[data-reset]').onclick=()=>resetearPartido(p);
-  body.querySelector('[data-fecha-guardar]').onclick=guardarFechaPartido;
-  body.querySelector('[data-cambios]').onclick=()=>abrirCambios(p);
-  body.querySelector('[data-cerrar]').onclick=cerrarGestion;
-}
-
-// ---------- Selector de árbitro ----------
-const GRUPOS_ARBITRO=[
-  {tipo:'PARTICIPANTE', titulo:'Árbitro participante', nota:'Personas sin ficha de jugador'},
-  {tipo:'JUGADOR', titulo:'Árbitro jugador', nota:'Jugadores de la liga'},
-  {tipo:'SUSTITUTO', titulo:'Árbitro sustituto', nota:'Solo sustitutos marcados como árbitro'}
-];
-function abrirArbitros(p){
-  $('arbitroTitulo').textContent='ELEGIR ÁRBITRO · J'+p.numero_jornada;
-  $('arbitroOpciones').innerHTML=GRUPOS_ARBITRO.map(g=>{
-    const n=allArbitros.filter(a=>a.tipo===g.tipo).length;
-    return `<button type="button" data-grupo="${g.tipo}" ${n?'':'disabled'} style="text-align:left;">
-      <span style="display:block;">${g.titulo}</span>
-      <span class="small muted" style="display:block;font-weight:600;">${g.nota} · ${n} disponible${n===1?'':'s'}</span>
-    </button>`;
-  }).join('');
-  $('arbitroOpciones').querySelectorAll('button[data-grupo]').forEach(b=>b.onclick=()=>renderListaArbitros(b.dataset.grupo));
-  $('arbitroModal').classList.remove('hidden');
-}
-function renderListaArbitros(tipo){
-  const grupo=GRUPOS_ARBITRO.find(g=>g.tipo===tipo);
-  const lista=allArbitros.filter(a=>a.tipo===tipo);
-  $('arbitroTitulo').textContent=(grupo?grupo.titulo:'ELEGIR ÁRBITRO').toUpperCase();
-  $('arbitroOpciones').innerHTML=`
-    <button type="button" data-volver style="grid-column:1/-1;min-height:42px;">← Volver a tipos de árbitro</button>
-    ${lista.length
-      ? lista.map(a=>`<button type="button" data-tipo="${a.tipo}" data-id="${a.id}">${escapeHtml(etiquetaArbitro(a))}</button>`).join('')
-      : '<button type="button" disabled>No hay candidatos en este grupo</button>'}`;
-  const volver=$('arbitroOpciones').querySelector('[data-volver]');
-  if(volver) volver.onclick=()=>abrirArbitros(partidoGestion);
-  $('arbitroOpciones').querySelectorAll('button[data-id]').forEach(b=>b.onclick=()=>{
-    seleccionArbitro={ tipo:b.dataset.tipo, id:Number(b.dataset.id) };
-    const ref=$('gestionBody').querySelector('[data-refname]');
-    if(ref) ref.textContent=arbitroSeleccionadoTexto();
-    cerrarArbitros();
-    toast('Árbitro elegido. Pulsa Asignar o Preparar rápido.');
-  });
-}
-function cerrarArbitros(){ $('arbitroModal').classList.add('hidden'); }
-$('arbitroCerrar').onclick=cerrarArbitros;
-$('arbitroModal').onclick=e=>{ if(e.target===$('arbitroModal')) cerrarArbitros(); };
-
-async function asignarArbitro(preparar){
-  if(!partidoGestion) return;
-  const body=$('gestionBody');
-  let pin=body.querySelector('[data-pin]').value.trim();
-  if(!pin) pin=pinAleatorio();
-  body.querySelector('[data-pin]').value=pin;
-  try{
-    const payload={ idJugador: seleccionArbitro?.id || null, tipoArbitro: seleccionArbitro?.tipo || 'JUGADOR', claveAcceso:pin };
-    const url=`/api/admin/partido/${partidoGestion.id_partido}/${preparar?'preparar':'asignar-arbitro'}`;
-    const d=await api(url,{method:'POST',auth:true,headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
-    toast(preparar ? `Listo · PIN ${d.clave_acceso} · ${d.jugadores_cargados||0} jugadores cargados` : 'Árbitro asignado');
-    cerrarGestion(); await loadMatches();
-  }catch(e){ toast(e.message,'error'); }
-}
-
-async function cambiarArbitro(){
-  if(!partidoGestion) return;
-  if(!seleccionArbitro || !seleccionArbitro.id){ toast('Elige primero el nuevo árbitro con "Elegir árbitro".','error'); return; }
-  if(!confirm('El partido se pausará y se asignará el nuevo árbitro con una clave nueva. El árbitro anterior dejará de tener acceso. ¿Continuar?')) return;
-  try{
-    const body=$('gestionBody');
-    let pin=body.querySelector('[data-pin]').value.trim();
-    if(!pin || pin===(partidoGestion.clave_acceso||'')) pin=pinAleatorio();
-    body.querySelector('[data-pin]').value=pin;
-    const d=await api(`/api/admin/partidos/${partidoGestion.id_partido}/cambiar-arbitro`,{
-      method:'POST',auth:true,headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({ idJugador:seleccionArbitro.id, tipoArbitro:seleccionArbitro.tipo, claveAcceso:pin })
-    });
-    toast(d.message || 'Árbitro cambiado · partido pausado. Pulsa Reanudar.');
-    cerrarGestion(); await loadMatches();
-  }catch(e){ toast(e.message,'error'); }
-}
-
-async function guardarFechaPartido(){
-  if(!partidoGestion) return;
-  try{
-    const fecha=$('gestionBody').querySelector('[data-fecha]').value.trim() || null;
-    await api(`/api/admin/partidos/${partidoGestion.id_partido}`,{method:'PUT',auth:true,headers:{'Content-Type':'application/json'},body:JSON.stringify({fecha})});
-    toast('Fecha guardada'); cerrarGestion(); await loadMatches();
-  }catch(e){ toast(e.message,'error'); }
-}
-
-async function cambiarEstadoPartido(p, accion){
-  if(!p) return;
+async function changeMatchStatus(p, accion){
   if(accion==='finalizar' && !confirm('¿Finalizar el partido? Se guardarán el resultado y las estadísticas en la clasificación.')) return;
   if(accion==='cancelar' && !confirm('¿Cancelar el partido? El resultado NO contará para la clasificación.')) return;
   try{
     if(accion==='pausar' || accion==='reanudar'){
-      await api(`/api/admin/partido/${p.id_partido}/${accion}`,{method:'POST',auth:true,headers:{'Content-Type':'application/json'},body:'{}'});
+      const r=await api(`/api/admin/partido/${p.id_partido}/${accion}`,{method:'POST',auth:true,headers:{'Content-Type':'application/json'},body:'{}'});
       toast(accion==='pausar'?'Partido pausado':'Partido reanudado');
     }else{
-      await api(`/api/admin/partidos/${p.id_partido}/${accion}`,{method:'POST',auth:true,headers:{'Content-Type':'application/json'},body:JSON.stringify({minuto_actual:Number(p.minuto_actual||0)})});
+      const body={ minuto_actual:Number(p.minuto_actual||0) };
+      await api(`/api/admin/partidos/${p.id_partido}/${accion}`,{method:'POST',auth:true,headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
       toast(accion==='finalizar'?'Partido finalizado · estadísticas guardadas':'Partido cancelado · no cuenta en la clasificación');
     }
-    cerrarGestion();
     await loadMatches();
   }catch(e){toast(e.message,'error')}
 }
 
-async function resetearPartido(p){
-  if(!p) return;
+async function changeReferee(p, div){
+  const val = div.querySelector('[data-ref]').value;
+  if(!val){ toast('Elige primero el nuevo árbitro en la lista.','error'); return; }
+  if(!confirm('El partido se pausará y se asignará el nuevo árbitro con una clave nueva. El árbitro anterior dejará de tener acceso. ¿Continuar?')) return;
+  try{
+    const [tipoArbitro, id] = val.split(':');
+    const pinInput = div.querySelector('[data-pin]');
+    let claveAcceso = pinInput.value.trim();
+    // La clave actual dejaría entrar al árbitro saliente: generamos una nueva.
+    if(!claveAcceso || claveAcceso===(p.clave_acceso||'')){
+      claveAcceso = 'ARB-'+Math.floor(1000+Math.random()*9000);
+      pinInput.value = claveAcceso;
+    }
+    // El minuto real lo conserva el servidor; la lista del admin puede estar desfasada.
+    const body = { idJugador:Number(id), tipoArbitro, claveAcceso };
+    const d = await api(`/api/admin/partidos/${p.id_partido}/cambiar-arbitro`,{method:'POST',auth:true,headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    toast(d.message || 'Árbitro cambiado · partido pausado. Pulsa Reanudar.');
+    await loadMatches();
+  }catch(e){toast(e.message,'error')}
+}
+
+async function resetMatch(p){
   if(!confirm('¿Resetear el partido cancelado? Se borrarán eventos, alineaciones, marcador y árbitro; quedará PENDIENTE como si no se hubiera jugado.')) return;
   try{
-    const d=await api(`/api/admin/partidos/${p.id_partido}/reset`,{method:'POST',auth:true,headers:{'Content-Type':'application/json'},body:'{}'});
+    const d = await api(`/api/admin/partidos/${p.id_partido}/reset`,{method:'POST',auth:true,headers:{'Content-Type':'application/json'},body:'{}'});
     toast(d.message || 'Partido reseteado');
-    cerrarGestion();
     await loadMatches();
   }catch(e){toast(e.message,'error')}
-}
-
-// ---------- Cambios ----------
-async function abrirCambios(p){
-  try{
-    let datos=await api(`/api/admin/partidos/${p.id_partido}/cambios`,{auth:true});
-    const totalEnCampo=datos.equipos.reduce((n,e)=>n+(e.en_campo?.length||0),0);
-    if(totalEnCampo===0){
-      await api(`/api/admin/partido/${p.id_partido}/alineacion/default`,{method:'POST',auth:true,headers:{'Content-Type':'application/json'},body:'{}'});
-      datos=await api(`/api/admin/partidos/${p.id_partido}/cambios`,{auth:true});
-    }
-    cambiosState={ partido:p, datos, equipo:null, jugador:null, sustituto:null, minuto:Number(p.minuto_actual||0) };
-    $('cambiosTitulo').textContent=`CAMBIOS · J${p.numero_jornada}`;
-    renderCambiosEquipo();
-    $('cambiosModal').classList.remove('hidden');
-  }catch(e){ toast(e.message,'error'); }
-}
-function cerrarCambios(){ $('cambiosModal').classList.add('hidden'); cambiosState=null; }
-$('cambiosCerrar').onclick=cerrarCambios;
-$('cambiosModal').onclick=e=>{ if(e.target===$('cambiosModal')) cerrarCambios(); };
-
-function renderCambiosEquipo(){
-  const s=cambiosState;
-  $('cambiosBody').innerHTML=`
-    ${s.datos.sustituciones.length?`<div class="resumen"><strong>Cambios ya hechos:</strong><br>${s.datos.sustituciones.map(c=>`${c.minuto}' · ${escapeHtml(c.sale_nombre||'?')} → ${escapeHtml(c.entra_nombre||'?')}`).join('<br>')}</div>`:''}
-    <div class="modal-step">1. EQUIPO</div>
-    <div class="opciones" id="camEquipos">
-      ${s.datos.equipos.map(e=>`<button type="button" data-id="${e.id_equipo}">${escapeHtml(e.nombre)}<span class="small muted" style="display:block;font-weight:600;">${e.en_campo.length} en campo</span></button>`).join('')}
-    </div>`;
-  $('cambiosBody').querySelectorAll('#camEquipos button').forEach(b=>b.onclick=()=>{
-    s.equipo=Number(b.dataset.id); s.jugador=null; s.sustituto=null;
-    renderCambiosJugador();
-  });
-}
-function renderCambiosJugador(){
-  const s=cambiosState;
-  const eq=s.datos.equipos.find(e=>Number(e.id_equipo)===Number(s.equipo));
-  $('cambiosBody').innerHTML=`
-    <div class="modal-step">1. EQUIPO: ${escapeHtml(eq?.nombre||'')}</div>
-    <div class="modal-step">2. JUGADOR QUE SALE</div>
-    <div class="opciones" id="camJugadores">
-      ${eq && eq.en_campo.length ? eq.en_campo.map(j=>`<button type="button" data-jugador="${j.id_jugador}" data-nombre="${escapeHtml(j.nombre)}">${escapeHtml(j.nombre)}</button>`).join('') : '<button type="button" disabled>No hay jugadores en campo</button>'}
-    </div>
-    <div class="row" style="margin-top:12px;"><button class="btn btn-ghost btn-mini" data-volver>← Cambiar equipo</button></div>`;
-  $('cambiosBody').querySelector('[data-volver]').onclick=renderCambiosEquipo;
-  $('cambiosBody').querySelectorAll('#camJugadores button[data-jugador]').forEach(b=>b.onclick=()=>{
-    s.jugador=Number(b.dataset.jugador); s.jugadorNombre=b.dataset.nombre;
-    renderCambiosSustituto();
-  });
-}
-function renderCambiosSustituto(){
-  const s=cambiosState;
-  const usados=new Set(s.datos.sustituciones.map(c=>Number(c.id_sustituto_entra)));
-  const disponibles=s.datos.sustitutos.filter(x=>!usados.has(Number(x.id_sustituto)));
-  $('cambiosBody').innerHTML=`
-    <div class="resumen">Sale <strong>${escapeHtml(s.jugadorNombre||'')}</strong></div>
-    <div class="modal-step">3. SUSTITUTO QUE ENTRA</div>
-    <div class="opciones" id="camSustitutos">
-      ${disponibles.length ? disponibles.map(x=>`<button type="button" data-sust="${x.id_sustituto}" data-nombre="${escapeHtml(x.nombre)}">${escapeHtml(x.nombre)}${x.rol==='PORTERO'?' 🧤':''}</button>`).join('') : '<button type="button" disabled>No hay sustitutos disponibles</button>'}
-    </div>
-    <div style="margin-top:12px;"><label>Minuto del cambio</label><input id="camMinuto" type="number" min="0" value="${s.minuto}"></div>
-    <div class="row"><button class="btn btn-ghost btn-mini" data-volver>← Cambiar jugador</button></div>`;
-  $('cambiosBody').querySelector('[data-volver]').onclick=renderCambiosJugador;
-  $('cambiosBody').querySelectorAll('#camSustitutos button[data-sust]').forEach(b=>b.onclick=()=>{
-    s.sustituto=Number(b.dataset.sust); s.sustitutoNombre=b.dataset.nombre;
-    s.minuto=Number($('camMinuto').value||0);
-    renderCambiosConfirmar();
-  });
-}
-function renderCambiosConfirmar(){
-  const s=cambiosState;
-  const eq=s.datos.equipos.find(e=>Number(e.id_equipo)===Number(s.equipo));
-  $('cambiosBody').innerHTML=`
-    <div class="resumen">
-      Equipo: <strong>${escapeHtml(eq?.nombre||'')}</strong><br>
-      Sale: <strong>${escapeHtml(s.jugadorNombre||'')}</strong><br>
-      Entra: <strong>${escapeHtml(s.sustitutoNombre||'')}</strong><br>
-      Minuto: <strong>${s.minuto}'</strong>
-    </div>
-    <div class="row">
-      <button class="btn btn-ok" data-confirmar>Confirmar cambio</button>
-      <button class="btn btn-ghost" data-volver>← Volver</button>
-    </div>`;
-  $('cambiosBody').querySelector('[data-volver]').onclick=renderCambiosSustituto;
-  $('cambiosBody').querySelector('[data-confirmar]').onclick=async()=>{
-    try{
-      const d=await api(`/api/admin/partidos/${s.partido.id_partido}/cambios`,{
-        method:'POST',auth:true,headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({ id_equipo:s.equipo, id_jugador:s.jugador, id_sustituto:s.sustituto, minuto:s.minuto })
-      });
-      toast(d.message || 'Cambio realizado');
-      cerrarCambios();
-      if(partidoGestion) await abrirCambios(partidoGestion);
-      await loadMatches();
-    }catch(e){ toast(e.message,'error'); }
-  };
 }
 
 async function loadMatches(){
-  partidos = await api('/api/admin/partidos',{auth:true});
-  renderSchedulePreview();
-  renderPartidosAdmin();
-  renderCorrPartidos();
-  if(corrPartidoActual){
-    const actual=partidos.find(p=>Number(p.id_partido)===Number(corrPartidoActual.id_partido));
-    if(actual){ corrPartidoActual=actual; await corrCargarEventos(actual); }
-  }
-}
-
-function renderSchedulePreview(){
-  const prev=$('schedulePreviewTbody'); if(!prev) return;
-  prev.innerHTML='';
-  partidos.forEach(p=>{
+  const rows=await api('/api/admin/partidos',{auth:true});
+  // preview
+  const prev=$('schedulePreviewTbody'); prev.innerHTML='';
+  rows.forEach(p=>{
     const tr=document.createElement('tr');
     const fecha=p.fecha?new Date(p.fecha).toLocaleString('es-ES'):'';
     tr.innerHTML=`<td>${p.numero_jornada}</td><td>${fecha}</td><td>${escapeHtml(p.local_nombre)}</td><td><strong>${p.goles_local} - ${p.goles_visitante}</strong></td><td>${escapeHtml(p.visitante_nombre)}</td><td>${p.estado}</td>`;
     prev.appendChild(tr);
   });
-}
-
-function renderPartidosAdmin(){
-  const box=$('matchesAdminList'); if(!box) return;
-  const f=($('matchFilter')?.value||'').trim().toLowerCase();
-  const lista=partidos.filter(p=>{
-    if(filtroEstado && p.estado!==filtroEstado) return false;
-    return !f || String(p.id_partido).includes(f) || ((p.local_nombre||'')+' '+(p.visitante_nombre||'')).toLowerCase().includes(f);
-  });
-  document.querySelectorAll('#matchStateFilters [data-estado]').forEach(b=>{
-    b.classList.toggle('btn-primary', b.dataset.estado===filtroEstado);
-    b.classList.toggle('btn-ghost', b.dataset.estado!==filtroEstado);
-  });
-  if(!lista.length){ box.innerHTML='<p class="muted">No hay partidos que coincidan.</p>'; return; }
-
-  box.innerHTML=lista.map(p=>{
-    const fecha=p.fecha ? String(p.fecha).replace('T',' ').slice(0,16) : 'Sin fecha';
-    return `<div class="match" data-id="${p.id_partido}">
-      <div class="match-head">
-        <div>
-          <strong>J${p.numero_jornada} · ${escapeHtml(p.local_nombre)} vs ${escapeHtml(p.visitante_nombre)}</strong>
-          <div class="small muted mono">ID ${p.id_partido} · ${escapeHtml(fecha)}</div>
-        </div>
-        <span class="pill ${p.estado}">${p.estado}</span>
+  // detailed admin lives now in asignar.html / correcciones.html
+  const box=$('matchesAdminList');
+  if(!box) return;
+  box.innerHTML='';
+  rows.forEach(p=>{
+    const div=document.createElement('div'); div.className='match-box';
+    const fechaVal=p.fecha? new Date(p.fecha).toISOString().slice(0,16):'';
+    const refOpts = ['<option value="">-- Árbitro --</option>']
+      .concat(allArbitros.map(a=>`<option value="${a.tipo}:${a.id}" ${(p.tipo_arbitro===a.tipo && Number(p.id_arbitro)===Number(a.id))?'selected':''}>${a.tipo==='SUSTITUTO'?'[SUS] ':''}${escapeHtml(a.nombre)}</option>`)).join('');
+    div.innerHTML=`
+      <div class="row" style="justify-content:space-between;">
+        <div><strong>J${p.numero_jornada} · ${escapeHtml(p.local_nombre)} vs ${escapeHtml(p.visitante_nombre)}</strong> <span class="pill">${p.estado}</span></div>
+        <div class="small mono">ID ${p.id_partido}</div>
       </div>
-      <div class="small muted" style="margin-bottom:10px;">
-        Árbitro: <strong>${escapeHtml(arbitroDe(p))}</strong> · PIN: <span class="mono">${escapeHtml(p.clave_acceso||'—')}</span><br>
-        Marcador: <strong>${p.goles_local} - ${p.goles_visitante}</strong> · min ${p.minuto_actual||0}
+      <div class="grid3" style="margin-top:10px;">
+        <div><label>Goles local</label><input type="number" min="0" value="${p.goles_local}" data-gl></div>
+        <div><label>Goles visitante</label><input type="number" min="0" value="${p.goles_visitante}" data-gv></div>
+        <div><label>Estado</label><select data-st>${['PENDIENTE','EN_CURSO','PAUSADO','FINALIZADO','CANCELADO'].map(s=>`<option ${p.estado===s?'selected':''}>${s}</option>`).join('')}</select></div>
+        <div><label>Minuto actual</label><input type="number" min="0" value="${p.minuto_actual||0}" data-min></div>
+        <div><label>Fecha/hora</label><input type="datetime-local" value="${fechaVal}" data-fecha></div>
+        <div style="display:flex;align-items:end;gap:8px;"><button class="btn btn-ok btn-mini" data-save>Guardar partido</button><button class="btn btn-ghost btn-mini" data-events>Eventos</button></div>
       </div>
-      <div class="row">
-        <button class="btn btn-primary btn-mini" data-gestionar>⚙️ Gestionar</button>
-        <button class="btn btn-ghost btn-mini" data-eventos>✏️ Eventos</button>
+      <div class="grid3" style="margin-top:10px;">
+        <div><label>Árbitro asignado</label><select data-ref>${refOpts}</select></div>
+        <div><label>PIN/Clave árbitro</label><input value="${escapeHtml(p.clave_acceso||'')}" data-pin placeholder="ARB-1234"></div>
+        <div style="display:flex;align-items:end;gap:8px;flex-wrap:wrap;"><button class="btn btn-primary btn-mini" data-assign-ref ${p.estado==='PENDIENTE'?'':'disabled'}>Asignar árbitro</button><button class="btn btn-ok btn-mini" data-prepare ${p.estado==='PENDIENTE'?'':'disabled'}>Preparar rápido</button><button class="btn btn-warn btn-mini" data-change-ref ${['EN_CURSO','PAUSADO'].includes(p.estado)?'':'disabled'} title="Pausa el partido y asigna otro árbitro conservando el marcador">🔄 Cambiar árbitro</button><button class="btn btn-warn btn-mini" data-pause ${p.estado==='EN_CURSO'?'':'disabled'}>Pausar</button><button class="btn btn-ok btn-mini" data-resume ${p.estado==='PAUSADO'?'':'disabled'}>Reanudar</button><button class="btn btn-ok btn-mini" data-finalize ${['EN_CURSO','PAUSADO'].includes(p.estado)?'':'disabled'}>✅ Finalizar</button><button class="btn btn-bad btn-mini" data-cancel ${['EN_CURSO','PAUSADO','FINALIZADO'].includes(p.estado)?'':'disabled'}>🚫 Cancelar</button><button class="btn btn-bad btn-mini" data-reset ${p.estado==='CANCELADO'?'':'disabled'} title="Deja el partido cancelado como si nunca se hubiera jugado">♻️ Resetear</button></div>
       </div>
-    </div>`;
-  }).join('');
-
-  box.querySelectorAll('.match').forEach(card=>{
-    const p=partidos.find(x=>Number(x.id_partido)===Number(card.dataset.id));
-    if(!p) return;
-    card.querySelector('[data-gestionar]').onclick=()=>abrirGestion(p);
-    card.querySelector('[data-eventos]').onclick=()=>abrirCorreccionesPara(p);
+      <div class="hidden" data-events-box style="margin-top:10px;"></div>`;
+    div.querySelector('[data-save]').onclick=async()=>{
+      try{
+        const body={goles_local:Number(div.querySelector('[data-gl]').value), goles_visitante:Number(div.querySelector('[data-gv]').value), estado:div.querySelector('[data-st]').value, minuto_actual:Number(div.querySelector('[data-min]').value), fecha:div.querySelector('[data-fecha]').value||null};
+        await api(`/api/admin/partidos/${p.id_partido}`,{method:'PUT',auth:true,headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+        toast('Partido actualizado'); await loadMatches();
+      }catch(e){toast(e.message,'error')}
+    };
+    div.querySelector('[data-events]').onclick=()=>toggleEvents(p, div.querySelector('[data-events-box]'));
+    div.querySelector('[data-assign-ref]').onclick=async()=>{
+      try{
+        const val=div.querySelector('[data-ref]').value; let tipoArbitro='JUGADOR', idJugador=null;
+        if(val){ const [t,id]=val.split(':'); tipoArbitro=t; idJugador=Number(id); }
+        const claveAcceso=div.querySelector('[data-pin]').value.trim();
+        if(!claveAcceso){ toast('Indica PIN/clave','error'); return; }
+        await api(`/api/admin/partido/${p.id_partido}/asignar-arbitro`,{method:'POST',auth:true,headers:{'Content-Type':'application/json'},body:JSON.stringify({idJugador,tipoArbitro,claveAcceso})});
+        toast('Árbitro asignado'); await loadMatches();
+      }catch(e){toast(e.message,'error')}
+    };
+    div.querySelector('[data-prepare]').onclick=async()=>{
+      try{
+        const val=div.querySelector('[data-ref]').value; let tipoArbitro='JUGADOR', idJugador=null;
+        if(val){ const [t,id]=val.split(':'); tipoArbitro=t; idJugador=Number(id); }
+        const pinInput=div.querySelector('[data-pin]');
+        let claveAcceso=pinInput.value.trim();
+        if(!claveAcceso){ claveAcceso='ARB-'+Math.floor(1000+Math.random()*9000); pinInput.value=claveAcceso; }
+        const d=await api(`/api/admin/partido/${p.id_partido}/preparar`,{method:'POST',auth:true,headers:{'Content-Type':'application/json'},body:JSON.stringify({idJugador,tipoArbitro,claveAcceso})});
+        toast(`Partido listo · PIN ${d.clave_acceso} · ${d.jugadores_cargados||0} jugadores cargados`); await loadMatches();
+      }catch(e){toast(e.message,'error')}
+    };
+    div.querySelector('[data-change-ref]').onclick=()=>changeReferee(p,div);
+    div.querySelector('[data-pause]').onclick=()=>changeMatchStatus(p,'pausar');
+    div.querySelector('[data-resume]').onclick=()=>changeMatchStatus(p,'reanudar');
+    div.querySelector('[data-finalize]').onclick=()=>changeMatchStatus(p,'finalizar');
+    div.querySelector('[data-cancel]').onclick=()=>changeMatchStatus(p,'cancelar');
+    div.querySelector('[data-reset]').onclick=()=>resetMatch(p);
+    box.appendChild(div);
   });
 }
+// La recarga de partidos se hace desde asignar.html
 
-$('matchFilter').oninput=renderPartidosAdmin;
-document.querySelectorAll('#matchStateFilters [data-estado]').forEach(b=>{
-  b.onclick=()=>{ filtroEstado=b.dataset.estado; renderPartidosAdmin(); };
-});
-
-// ---------- Correcciones ----------
-function renderCorrPartidos(){
-  const box=$('corrPartidos'); if(!box) return;
-  const f=($('corrFiltro')?.value||'').trim().toLowerCase();
-  const lista=partidos.filter(p=>!f || String(p.id_partido).includes(f) || ((p.local_nombre||'')+' '+(p.visitante_nombre||'')).toLowerCase().includes(f));
-  box.innerHTML=lista.length?lista.map(p=>`<button type="button" class="partido ${corrPartidoActual&&Number(corrPartidoActual.id_partido)===Number(p.id_partido)?'activo':''}" data-id="${p.id_partido}">
-    <strong>J${p.numero_jornada} · ${escapeHtml(p.local_nombre)} vs ${escapeHtml(p.visitante_nombre)}</strong>
-    <span class="small muted mono">ID ${p.id_partido} · ${p.goles_local}-${p.goles_visitante}</span>
-    <span class="pill ${p.estado}" style="margin-left:6px;">${p.estado}</span>
-  </button>`).join(''):'<p class="muted">No hay partidos que coincidan.</p>';
-
-  box.querySelectorAll('.partido').forEach(b=>b.onclick=async()=>{
-    corrPartidoActual=partidos.find(p=>Number(p.id_partido)===Number(b.dataset.id));
-    renderCorrPartidos();
-    await corrCargarEventos(corrPartidoActual);
-  });
+async function toggleEvents(partido, box){
+  box.classList.toggle('hidden'); if(box.classList.contains('hidden')) return;
+  await renderEvents(partido, box);
 }
-
-async function abrirCorreccionesPara(p){
-  activarTab('correcciones');
-  corrPartidoActual=p;
-  renderCorrPartidos();
-  await corrCargarEventos(p);
-}
-
-async function corrCargarEventos(p){
-  if(!p) return;
-  const [evs, alins]=await Promise.all([
-    api(`/api/admin/partidos/${p.id_partido}/eventos`,{auth:true}),
-    api(`/api/admin/partidos/${p.id_partido}/alineaciones`,{auth:true})
+async function renderEvents(partido, box){
+  const [eventos, alineaciones] = await Promise.all([
+    api(`/api/admin/partidos/${partido.id_partido}/eventos`,{auth:true}),
+    api(`/api/admin/partidos/${partido.id_partido}/alineaciones`,{auth:true})
   ]);
-  corrEventos=evs; corrAlineaciones=alins;
-  $('corrDetalle').classList.remove('hidden');
-  $('corrDetalleTitulo').textContent=`J${p.numero_jornada} · ${p.local_nombre} vs ${p.visitante_nombre}`;
-  $('corrDetalleSub').textContent=`ID ${p.id_partido} · ${corrEventos.length} evento(s) · los cambios recalculan la clasificación`;
-  $('corrDetalleMarcador').textContent=`${p.goles_local} - ${p.goles_visitante}`;
-  $('corrDetalleEstado').textContent=`${p.estado} · min ${p.minuto_actual||0}`;
-  $('corrFinalizarBtn').disabled = !['EN_CURSO','PAUSADO'].includes(p.estado);
-  $('corrCancelarBtn').disabled = !['EN_CURSO','PAUSADO','FINALIZADO'].includes(p.estado);
-  $('corrResetBtn').disabled = p.estado !== 'CANCELADO';
-  corrRenderEventos();
-}
+  box.innerHTML=`<div class="grid2"><div><h3>Eventos</h3><div class="scroll" style="max-height:260px;"><table><thead><tr><th>Min</th><th>Tipo</th><th>Jugador</th><th>Equipo</th><th></th></tr></thead><tbody>${eventos.map(ev=>`<tr><td>${ev.minuto}'</td><td>${ev.tipo}</td><td>${escapeHtml(ev.nombre_jugador||'')}</td><td>${escapeHtml(ev.nombre_equipo||'')}</td><td><button class="btn btn-bad btn-mini" data-del-ev="${ev.id_evento}">Eliminar</button></td></tr>`).join('') || '<tr><td colspan="5" class="small">Sin eventos</td></tr>'}</tbody></table></div></div>
+  <div><h3>Añadir evento / gol</h3><p class="small">Sin desplegables: se abre un menú superpuesto para elegir tipo, equipo, jugador y resultado.</p><button class="btn btn-primary" data-add>＋ Añadir evento</button></div></div>`;
 
-function corrRenderEventos(){
-  const tb=$('corrEventosBody');
-  if(!corrEventos.length){ tb.innerHTML='<tr><td colspan="5" class="muted">Sin eventos registrados. Puedes añadirlos a mano.</td></tr>'; return; }
-  tb.innerHTML=corrEventos.map(ev=>{
-    const tipo=ev.tipo==='PENALTI'?'🎯 PENALTI · GOL':ev.tipo==='PENALTI_NO_GOL'?'🚫 PENALTI · NO GOL':ev.tipo;
-    return `<tr>
-      <td>${ev.minuto}'</td>
-      <td><strong>${tipo}</strong></td>
-      <td>${escapeHtml(ev.nombre_jugador||'—')}</td>
-      <td>${escapeHtml(ev.nombre_equipo||'—')}</td>
-      <td class="row">
-        <button class="btn btn-ghost btn-mini" data-editar="${ev.id_evento}">Editar</button>
-        <button class="btn btn-bad btn-mini" data-borrar="${ev.id_evento}">Eliminar</button>
-      </td>
-    </tr>`;
-  }).join('');
-
-  tb.querySelectorAll('[data-editar]').forEach(b=>b.onclick=()=>{
-    abrirEditorEvento(corrEventos.find(x=>Number(x.id_evento)===Number(b.dataset.editar)));
+  box.querySelectorAll('[data-del-ev]').forEach(btn=>btn.onclick=async()=>{
+    if(!confirm('¿Eliminar evento? Si es GOL o PENALTI, se restará del marcador.')) return;
+    try{ await api(`/api/admin/partidos/${partido.id_partido}/eventos/${btn.dataset.delEv}`,{method:'DELETE',auth:true}); toast('Evento eliminado'); await renderEvents(partido, box); await loadMatches(); }catch(e){toast(e.message,'error')}
   });
-  tb.querySelectorAll('[data-borrar]').forEach(b=>b.onclick=async()=>{
-    if(!confirm('¿Eliminar este evento? Si es gol o penalti convertido, se descontará del marcador.')) return;
-    try{
-      await api(`/api/admin/partidos/${corrPartidoActual.id_partido}/eventos/${b.dataset.borrar}`,{method:'DELETE',auth:true});
-      toast('Evento eliminado');
-      await loadMatches();
-    }catch(e){toast(e.message,'error')}
-  });
+  box.querySelector('[data-add]').onclick=()=>openAdminEventModal(partido, alineaciones, box);
 }
 
-async function corrCambiarEstado(accion){
-  if(!corrPartidoActual) return;
-  await cambiarEstadoPartido(corrPartidoActual, accion);
+// ---- Menú superpuesto para añadir eventos desde el admin ----
+let adminEventState = null;
+function openAdminEventModal(partido, alineaciones, box){
+  adminEventState = { partido, alineaciones, box, tipo:null, equipo:null, equipoNombre:'', jugador:null, jugadorNombre:'' };
+  $('adminEventModal').classList.remove('hidden');
+  adminEventRenderTipo();
 }
-
-$('corrAnadirBtn').onclick=()=>abrirEditorEvento(null);
-$('corrRecargarBtn').onclick=loadMatches;
-$('corrFiltro').oninput=renderCorrPartidos;
-$('corrFinalizarBtn').onclick=()=>corrCambiarEstado('finalizar');
-$('corrCancelarBtn').onclick=()=>corrCambiarEstado('cancelar');
-$('corrResetBtn').onclick=()=>resetearPartido(corrPartidoActual);
-$('corrRecalcularBtn').onclick=async()=>{
-  if(!corrPartidoActual) return;
-  if(!confirm('¿Recalcular el marcador contando solo los eventos GOL y PENALTI anotados?')) return;
-  try{
-    const r=await api(`/api/admin/partidos/${corrPartidoActual.id_partido}/eventos/recalcular-marcador`,{method:'POST',auth:true,headers:{'Content-Type':'application/json'},body:'{}'});
-    toast(`Marcador recalculado: ${r.goles_local} - ${r.goles_visitante}`);
-    await loadMatches();
-  }catch(e){toast(e.message,'error')}
-};
-
-// ---------- Editor de eventos ----------
-function esPen(tipo){ return tipo==='PENALTI'||tipo==='PENALTI_NO_GOL'; }
-
-function abrirEditorEvento(ev){
-  const p=corrPartidoActual; if(!p) return;
-  const alin=ev && ev.id_alineacion ? corrAlineaciones.find(a=>Number(a.id_alineacion)===Number(ev.id_alineacion)) : null;
-  corrEditor={
-    idEvento: ev?Number(ev.id_evento):null,
-    tipo: ev?ev.tipo:null,
-    equipo: ev?Number(ev.id_equipo_efectivo||ev.id_equipo||p.id_local):Number(p.id_local),
-    idAlineacion: alin?Number(alin.id_alineacion):null,
-    jugadorNombre: ev?(ev.nombre_jugador||''):'',
-    minuto: ev?Number(ev.minuto||0):1
-  };
-  $('eventoModal').classList.remove('hidden');
-  renderEventoTipo();
+function closeAdminEventModal(){
+  $('adminEventModal').classList.add('hidden');
+  adminEventState = null;
 }
-function cerrarEditorEvento(){ $('eventoModal').classList.add('hidden'); corrEditor=null; }
-$('eventoCerrar').onclick=cerrarEditorEvento;
-$('eventoModal').onclick=e=>{ if(e.target===$('eventoModal')) cerrarEditorEvento(); };
-
-function eventoActualizarResumen(){
-  const s=corrEditor, p=corrPartidoActual;
-  const el=$('eventoResumen');
-  if(!s || (!s.tipo && !s.idAlineacion)){ el.classList.add('hidden'); return; }
-  const tipoTexto=s.tipo ? (s.tipo==='PENALTI'?'⚽ GOL de penalti':s.tipo==='PENALTI_NO_GOL'?'🚫 Penalti no anotado':s.tipo) : '—';
-  const equipoTexto=s.equipo===Number(p.id_local)?p.local_nombre:s.equipo===Number(p.id_visitante)?p.visitante_nombre:'—';
-  el.innerHTML=`Tipo: <strong>${escapeHtml(tipoTexto)}</strong><br>Equipo: <strong>${escapeHtml(equipoTexto)}</strong><br>Jugador: <strong>${escapeHtml(s.jugadorNombre||'—')}</strong><br>Minuto: <strong>${s.minuto}'</strong>`;
-  el.classList.remove('hidden');
-}
-
-function renderEventoTipo(){
-  $('eventoTitle').textContent=corrEditor.idEvento?'EDITAR EVENTO':'AÑADIR EVENTO';
-  $('eventoBody').innerHTML=`
+function adminEventRenderTipo(){
+  const s = adminEventState;
+  $('adminEventTitle').textContent = 'AÑADIR EVENTO';
+  $('adminEventBody').innerHTML = `
     <div class="modal-step">TIPO DE EVENTO</div>
-    <div class="opciones" id="evTipos">
-      ${[['GOL','⚽ GOL'],['ASISTENCIA','👟 ASISTENCIA'],['AMARILLA','🟨 AMARILLA'],['ROJA','🟥 ROJA'],['PENALTI','🎯 PENALTI'],['PENALTI_NO_GOL','🚫 PENALTI NO GOL']]
-        .map(([v,l])=>`<button type="button" data-val="${v}" class="${corrEditor.tipo===v?'sel':''}">${l}</button>`).join('')}
+    <div class="modal-grid" id="aeTipos">
+      ${[['GOL','⚽ GOL'],['ASISTENCIA','👟 ASISTENCIA'],['AMARILLA','🟨 AMARILLA'],['ROJA','🟥 ROJA'],['PENALTI','🎯 PENALTI'],['PENALTI_NO_GOL','🚫 PENALTI NO GOL']].map(([v,l])=>`<button type="button" data-val="${v}">${l}</button>`).join('')}
     </div>`;
-  eventoActualizarResumen();
-  $('evTipos').querySelectorAll('button').forEach(b=>b.onclick=()=>{
-    corrEditor.tipo=b.dataset.val;
-    if(esPen(corrEditor.tipo)) renderEventoEquipo();
-    else renderEventoJugador();
+  document.querySelectorAll('#aeTipos button').forEach(b=>b.onclick=()=>{
+    s.tipo = b.dataset.val;
+    if(s.tipo==='PENALTI'||s.tipo==='PENALTI_NO_GOL') adminEventRenderEquipo();
+    else adminEventRenderJugador();
   });
 }
-
-function renderEventoEquipo(){
-  const p=corrPartidoActual;
-  $('eventoTitle').textContent='PENALTI · EQUIPO';
-  $('eventoBody').innerHTML=`
+function adminEventRenderEquipo(){
+  const s = adminEventState;
+  $('adminEventTitle').textContent = 'PENALTI · EQUIPO';
+  $('adminEventBody').innerHTML = `
     <div class="modal-step">A FAVOR DE</div>
-    <div class="opciones" id="evEquipos">
-      <button type="button" data-val="${p.id_local}" class="${Number(corrEditor.equipo)===Number(p.id_local)?'sel':''}">${escapeHtml(p.local_nombre)}</button>
-      <button type="button" data-val="${p.id_visitante}" class="${Number(corrEditor.equipo)===Number(p.id_visitante)?'sel':''}">${escapeHtml(p.visitante_nombre)}</button>
+    <div class="modal-grid" id="aeEquipos">
+      <button type="button" data-val="${s.partido.id_local}">${escapeHtml(s.partido.local_nombre||'Equipo local')}</button>
+      <button type="button" data-val="${s.partido.id_visitante}">${escapeHtml(s.partido.visitante_nombre||'Equipo visitante')}</button>
     </div>`;
-  eventoActualizarResumen();
-  $('evEquipos').querySelectorAll('button').forEach(b=>b.onclick=()=>{
-    corrEditor.equipo=Number(b.dataset.val);
-    corrEditor.idAlineacion=null; corrEditor.jugadorNombre='';
-    renderEventoJugador();
+  document.querySelectorAll('#aeEquipos button').forEach(b=>b.onclick=()=>{
+    s.equipo = Number(b.dataset.val);
+    s.equipoNombre = b.textContent.trim();
+    adminEventRenderJugador();
   });
 }
-
-function renderEventoJugador(){
-  const pen=esPen(corrEditor.tipo);
-  $('eventoTitle').textContent=pen?'PENALTI · LANZADOR':'EVENTO · JUGADOR';
-  const jugadores=pen?corrAlineaciones.filter(a=>Number(a.id_equipo)===Number(corrEditor.equipo)):corrAlineaciones;
-  $('eventoBody').innerHTML=`
-    ${pen?`<div class="modal-step">LANZADOR DEL EQUIPO ${escapeHtml(corrEditor.equipo===Number(corrPartidoActual.id_local)?corrPartidoActual.local_nombre:corrPartidoActual.visitante_nombre)}</div>`:'<div class="modal-step">JUGADOR DEL EVENTO</div>'}
-    <div class="opciones" id="evJugadores">
-      ${jugadores.length?jugadores.map(a=>`<button type="button" data-alin="${a.id_alineacion}" data-nombre="${escapeHtml(a.nombre_jugador||'Jugador')}" class="${Number(corrEditor.idAlineacion)===Number(a.id_alineacion)?'sel':''}">${escapeHtml(a.nombre_jugador||'Jugador')}</button>`).join(''):'<button type="button" disabled>Sin jugadores convocados</button>'}
+function adminEventRenderJugador(){
+  const s = adminEventState;
+  const pen = s.tipo==='PENALTI'||s.tipo==='PENALTI_NO_GOL';
+  $('adminEventTitle').textContent = pen ? 'PENALTI · LANZADOR' : 'EVENTO · JUGADOR';
+  const jugadores = pen ? s.alineaciones.filter(a=>Number(a.id_equipo)===Number(s.equipo)) : s.alineaciones;
+  $('adminEventBody').innerHTML = `
+    ${pen?`<div class="modal-summary">A favor de <strong>${escapeHtml(s.equipoNombre)}</strong></div>`:''}
+    <div class="modal-step">ELIGE JUGADOR</div>
+    <div class="modal-grid" id="aeJugadores">
+      ${jugadores.length?jugadores.map(a=>`<button type="button" data-val="${a.id_alineacion}" data-nombre="${escapeHtml(a.nombre_jugador)}">${escapeHtml(a.nombre_jugador)}</button>`).join(''):'<button type="button" disabled>Sin jugadores convocados</button>'}
     </div>`;
-  eventoActualizarResumen();
-  $('evJugadores').querySelectorAll('button[data-alin]').forEach(b=>b.onclick=()=>{
-    corrEditor.idAlineacion=Number(b.dataset.alin);
-    corrEditor.jugadorNombre=b.dataset.nombre;
-    const a=corrAlineaciones.find(x=>Number(x.id_alineacion)===corrEditor.idAlineacion);
-    if(a) corrEditor.equipo=Number(a.id_equipo);
-    renderEventoMinuto();
+  document.querySelectorAll('#aeJugadores button[data-val]').forEach(b=>b.onclick=()=>{
+    s.jugador = Number(b.dataset.val);
+    s.jugadorNombre = b.dataset.nombre;
+    adminEventRenderMinuto();
   });
 }
-
-function renderEventoMinuto(){
-  const pen=esPen(corrEditor.tipo);
-  $('eventoTitle').textContent=pen?'PENALTI · RESULTADO':'EVENTO · MINUTO';
-  $('eventoBody').innerHTML=`
-    <label>Minuto</label>
-    <input id="evMinuto" type="number" min="0" value="${corrEditor.minuto}">
-    ${pen?`<div class="modal-step">RESULTADO DEL LANZAMIENTO</div>
-      <div class="opciones" id="evResultado">
-        <button type="button" data-val="PENALTI" class="${corrEditor.tipo==='PENALTI'?'sel':''}">⚽ GOL</button>
-        <button type="button" data-val="PENALTI_NO_GOL" class="${corrEditor.tipo==='PENALTI_NO_GOL'?'sel':''}">🚫 NO GOL</button>
-      </div>`:`<div class="row" style="margin-top:14px;"><button class="btn btn-ok" id="evGuardar">Guardar evento</button><button class="btn btn-ghost" id="evVolver">Volver</button></div>`}`;
-  eventoActualizarResumen();
-
-  $('evMinuto').oninput=e=>{corrEditor.minuto=Number(e.target.value||0);eventoActualizarResumen();};
+function adminEventRenderMinuto(){
+  const s = adminEventState;
+  const pen = s.tipo==='PENALTI'||s.tipo==='PENALTI_NO_GOL';
+  $('adminEventTitle').textContent = pen ? 'PENALTI · RESULTADO' : 'EVENTO · MINUTO';
+  $('adminEventBody').innerHTML = `
+    ${pen?`<div class="modal-summary">A favor de <strong>${escapeHtml(s.equipoNombre)}</strong><br>Lanzador <strong>${escapeHtml(s.jugadorNombre)}</strong></div>
+    <label>Minuto</label><input id="aeMinuto" type="number" min="0" value="1">
+    <div class="modal-step">RESULTADO</div>
+    <div class="modal-grid" id="aeResultado">
+      <button type="button" data-val="PENALTI">⚽ GOL</button>
+      <button type="button" data-val="PENALTI_NO_GOL">🚫 NO GOL</button>
+    </div>`:`<label>Minuto</label><input id="aeMinuto" type="number" min="0" value="1"><div class="row" style="margin-top:14px;"><button class="btn btn-ok" id="aeGuardar">Guardar evento</button><button class="btn btn-ghost" id="aeVolver">Volver</button></div>`}`;
   if(pen){
-    $('evResultado').querySelectorAll('button').forEach(b=>b.onclick=()=>guardarEvento(b.dataset.val));
-  }else{
-    $('evGuardar').onclick=()=>guardarEvento(corrEditor.tipo);
-    $('evVolver').onclick=renderEventoJugador;
+    document.querySelectorAll('#aeResultado button').forEach(b=>b.onclick=()=>adminEventGuardar(b.dataset.val));
+  } else {
+    $('aeGuardar').onclick=()=>adminEventGuardar(s.tipo);
+    $('aeVolver').onclick=adminEventRenderJugador;
   }
 }
-
-async function guardarEvento(tipoFinal){
-  if(!corrEditor.idAlineacion){toast('Elige el jugador','error');return;}
-  corrEditor.tipo=tipoFinal;
-  corrEditor.minuto=Number($('evMinuto').value||0);
-  const esEdicion=Boolean(corrEditor.idEvento);
-  const pen=esPen(tipoFinal);
-  const body={ id_alineacion:corrEditor.idAlineacion, tipo:tipoFinal, minuto:corrEditor.minuto };
-  if(pen) body.id_equipo=corrEditor.equipo;
-  const url=esEdicion
-    ? `/api/admin/partidos/${corrPartidoActual.id_partido}/eventos/${corrEditor.idEvento}`
-    : `/api/admin/partidos/${corrPartidoActual.id_partido}/eventos`;
+async function adminEventGuardar(tipoFinal){
+  const s = adminEventState;
+  const minuto = $('aeMinuto') ? Number($('aeMinuto').value) : 1;
+  const esPen = tipoFinal==='PENALTI'||tipoFinal==='PENALTI_NO_GOL';
+  const body = esPen
+    ? { id_alineacion:s.jugador, id_equipo:s.equipo, tipo:tipoFinal, minuto }
+    : { id_alineacion:s.jugador, tipo:tipoFinal, minuto };
   try{
-    await api(url,{method:esEdicion?'PUT':'POST',auth:true,headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
-    cerrarEditorEvento();
-    toast(esEdicion?'Evento corregido':'Evento añadido');
+    await api(`/api/admin/partidos/${s.partido.id_partido}/eventos`,{method:'POST',auth:true,headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    closeAdminEventModal();
+    toast('Evento añadido');
+    await renderEvents(s.partido, s.box);
     await loadMatches();
   }catch(e){toast(e.message,'error')}
 }
+$('adminEventClose').onclick=closeAdminEventModal;
 
 // Tierlist jugadores resumen
 // ---------- Jugadores ----------
