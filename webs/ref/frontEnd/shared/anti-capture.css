@@ -1,0 +1,20 @@
+/* Anti-captura styles (solo disuasión client-side) */
+@media print {
+  .no-print { display: none !important; }
+  body::before { content: 'Capturas no permitidas'; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 2rem; color: red; z-index: 9999; }
+}
+
+.blur-on-blur:not(:focus-within) .tier-grid,
+.blur-on-blur:not(:focus-within) .pool-player,
+.blur-on-blur:not(:focus-within) .player-card { filter: blur(8px); transition: filter 0.1s; }
+
+.no-select { -webkit-user-select: none; -moz-user-select: none; -ms-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+.no-select img { -webkit-user-drag: none; -khtml-user-drag: none; -moz-user-drag: none; -o-user-drag: none; user-drag: none; pointer-events: none; }
+
+.image-protection::after { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+
+.capture-detected .player-card { animation: shake 0.3s ease-in-out; }
+@keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+
+.hide-scrollbar::-webkit-scrollbar { display: none; }
+.hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }

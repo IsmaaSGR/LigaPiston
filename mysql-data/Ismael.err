@@ -1,0 +1,60 @@
+2026-12-22T04:50:59.170293Z 0 [System] [MY-015015] [Server] MySQL Server - start.
+2026-12-22T04:50:59.356116Z 0 [System] [MY-010116] [Server] C:\Program Files\MySQL\MySQL Server 8.4\bin\mysqld.exe (mysqld 8.4.9) starting as process 37064
+2026-12-22T04:50:59.386940Z 1 [System] [MY-013576] [InnoDB] InnoDB initialization has started.
+2026-12-22T04:50:59.392894Z 1 [ERROR] [MY-012271] [InnoDB] The innodb_system data file 'ibdata1' must be writable
+2026-12-22T04:50:59.394978Z 1 [ERROR] [MY-012278] [InnoDB] The innodb_system data file 'ibdata1' must be writable
+2026-12-22T04:50:59.396974Z 1 [ERROR] [MY-010334] [Server] Failed to initialize DD Storage Engine
+2026-12-22T04:50:59.399339Z 0 [ERROR] [MY-010020] [Server] Data Dictionary initialization failed.
+2026-12-22T04:50:59.401148Z 0 [ERROR] [MY-010119] [Server] Aborting
+2026-12-22T04:50:59.406077Z 0 [System] [MY-010910] [Server] C:\Program Files\MySQL\MySQL Server 8.4\bin\mysqld.exe: Shutdown complete (mysqld 8.4.9)  MySQL Community Server - GPL.
+2026-12-22T04:50:59.407636Z 0 [System] [MY-015016] [Server] MySQL Server - end.
+2026-12-22T04:55:57.362692Z 0 [System] [MY-015015] [Server] MySQL Server - start.
+2026-12-22T04:55:57.558703Z 0 [System] [MY-010116] [Server] C:\Program Files\MySQL\MySQL Server 8.4\bin\mysqld.exe (mysqld 8.4.9) starting as process 37636
+2026-12-22T04:55:57.586489Z 1 [System] [MY-013576] [InnoDB] InnoDB initialization has started.
+2026-12-22T04:55:57.589769Z 1 [ERROR] [MY-012271] [InnoDB] The innodb_system data file 'ibdata1' must be writable
+2026-12-22T04:55:57.590815Z 1 [ERROR] [MY-012278] [InnoDB] The innodb_system data file 'ibdata1' must be writable
+2026-12-22T04:55:57.591870Z 1 [ERROR] [MY-010334] [Server] Failed to initialize DD Storage Engine
+2026-12-22T04:55:57.592897Z 0 [ERROR] [MY-010020] [Server] Data Dictionary initialization failed.
+2026-12-22T04:55:57.593575Z 0 [ERROR] [MY-010119] [Server] Aborting
+2026-12-22T04:55:57.595484Z 0 [System] [MY-010910] [Server] C:\Program Files\MySQL\MySQL Server 8.4\bin\mysqld.exe: Shutdown complete (mysqld 8.4.9)  MySQL Community Server - GPL.
+2026-12-22T04:55:57.596863Z 0 [System] [MY-015016] [Server] MySQL Server - end.
+2026-12-22T05:05:38.241763Z 0 [System] [MY-015015] [Server] MySQL Server - start.
+2026-12-22T05:05:38.496726Z 0 [System] [MY-010116] [Server] C:\Program Files\MySQL\MySQL Server 8.4\bin\mysqld.exe (mysqld 8.4.9) starting as process 34568
+2026-12-22T05:05:38.536162Z 1 [System] [MY-013576] [InnoDB] InnoDB initialization has started.
+2026-12-22T05:05:38.540473Z 1 [ERROR] [MY-012271] [InnoDB] The innodb_system data file 'ibdata1' must be writable
+2026-12-22T05:05:38.541472Z 1 [ERROR] [MY-012278] [InnoDB] The innodb_system data file 'ibdata1' must be writable
+2026-12-22T05:05:38.542514Z 1 [ERROR] [MY-010334] [Server] Failed to initialize DD Storage Engine
+2026-12-22T05:05:38.543766Z 0 [ERROR] [MY-010020] [Server] Data Dictionary initialization failed.
+2026-12-22T05:05:38.544619Z 0 [ERROR] [MY-010119] [Server] Aborting
+2026-12-22T05:05:38.547519Z 0 [System] [MY-010910] [Server] C:\Program Files\MySQL\MySQL Server 8.4\bin\mysqld.exe: Shutdown complete (mysqld 8.4.9)  MySQL Community Server - GPL.
+2026-12-22T05:05:38.549088Z 0 [System] [MY-015016] [Server] MySQL Server - end.
+2026-12-22T05:07:24.754939Z 0 [System] [MY-015015] [Server] MySQL Server - start.
+2026-12-22T05:07:24.928011Z 0 [System] [MY-010116] [Server] C:\Program Files\MySQL\MySQL Server 8.4\bin\mysqld.exe (mysqld 8.4.9) starting as process 37800
+2026-12-22T05:07:24.961388Z 1 [System] [MY-013576] [InnoDB] InnoDB initialization has started.
+2026-12-22T05:07:24.965011Z 1 [ERROR] [MY-012271] [InnoDB] The innodb_system data file 'ibdata1' must be writable
+2026-12-22T05:07:24.965982Z 1 [ERROR] [MY-012278] [InnoDB] The innodb_system data file 'ibdata1' must be writable
+2026-12-22T05:07:24.966938Z 1 [ERROR] [MY-010334] [Server] Failed to initialize DD Storage Engine
+2026-12-22T05:07:24.968226Z 0 [ERROR] [MY-010020] [Server] Data Dictionary initialization failed.
+2026-12-22T05:07:24.969036Z 0 [ERROR] [MY-010119] [Server] Aborting
+2026-12-22T05:07:24.971317Z 0 [System] [MY-010910] [Server] C:\Program Files\MySQL\MySQL Server 8.4\bin\mysqld.exe: Shutdown complete (mysqld 8.4.9)  MySQL Community Server - GPL.
+2026-12-22T05:07:24.972545Z 0 [System] [MY-015016] [Server] MySQL Server - end.
+2026-12-22T09:04:27.005694Z 0 [System] [MY-015015] [Server] MySQL Server - start.
+2026-12-22T09:04:27.182893Z 0 [System] [MY-010116] [Server] C:\Program Files\MySQL\MySQL Server 8.4\bin\mysqld.exe (mysqld 8.4.9) starting as process 1800
+2026-12-22T09:04:27.247310Z 1 [System] [MY-013576] [InnoDB] InnoDB initialization has started.
+2026-12-22T09:04:28.066356Z 1 [System] [MY-013577] [InnoDB] InnoDB initialization has ended.
+2026-12-22T09:04:28.318986Z 0 [System] [MY-010229] [Server] Starting XA crash recovery...
+2026-12-22T09:04:28.323374Z 0 [System] [MY-010232] [Server] XA crash recovery finished.
+2026-12-22T09:04:28.462485Z 0 [Warning] [MY-010068] [Server] CA certificate ca.pem is self signed.
+2026-12-22T09:04:28.463041Z 0 [System] [MY-013602] [Server] Channel mysql_main configured to support TLS. Encrypted connections are now supported for this channel.
+2026-12-22T09:04:28.552450Z 0 [System] [MY-011323] [Server] X Plugin ready for connections. Bind-address: '::' port: 33060
+2026-12-22T09:04:28.552782Z 0 [System] [MY-010931] [Server] C:\Program Files\MySQL\MySQL Server 8.4\bin\mysqld.exe: ready for connections. Version: '8.4.9'  socket: ''  port: 3306  MySQL Community Server - GPL.
+2026-12-22T09:24:34.187349Z 0 [System] [MY-015015] [Server] MySQL Server - start.
+2026-12-22T09:24:34.437852Z 0 [System] [MY-010116] [Server] C:\Program Files\MySQL\MySQL Server 8.4\bin\mysqld.exe (mysqld 8.4.9) starting as process 18792
+2026-12-22T09:24:34.541529Z 1 [System] [MY-013576] [InnoDB] InnoDB initialization has started.
+2026-12-22T09:24:35.589253Z 1 [System] [MY-013577] [InnoDB] InnoDB initialization has ended.
+2026-12-22T09:24:36.355856Z 0 [System] [MY-010229] [Server] Starting XA crash recovery...
+2026-12-22T09:24:36.367528Z 0 [System] [MY-010232] [Server] XA crash recovery finished.
+2026-12-22T09:24:36.555600Z 0 [Warning] [MY-010068] [Server] CA certificate ca.pem is self signed.
+2026-12-22T09:24:36.557337Z 0 [System] [MY-013602] [Server] Channel mysql_main configured to support TLS. Encrypted connections are now supported for this channel.
+2026-12-22T09:24:36.648033Z 0 [System] [MY-011323] [Server] X Plugin ready for connections. Bind-address: '::' port: 33060
+2026-12-22T09:24:36.648313Z 0 [System] [MY-010931] [Server] C:\Program Files\MySQL\MySQL Server 8.4\bin\mysqld.exe: ready for connections. Version: '8.4.9'  socket: ''  port: 3306  MySQL Community Server - GPL.

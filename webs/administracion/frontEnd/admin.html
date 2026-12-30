@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Panel de Administración - Liga Fútbol Sala</title>
+  <link rel="stylesheet" href="shared/index.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div class="app-container">
+    <header class="main-header">
+      <h1 class="main-title">ADMINISTRACIÓN</h1>
+      <nav class="main-nav">
+        <a href="http://localhost:3000/" class="nav-link" target="_blank">Web Pública</a>
+        <a href="http://localhost:3001/" class="nav-link" target="_blank">Árbitro</a>
+        <a href="http://localhost:3000/tierlist.html" class="nav-link" target="_blank">Tierlist Jugadores</a>
+        <a href="http://localhost:3000/sustitutos.html" class="nav-link" target="_blank">Tierlist Sustitutos</a>
+      </nav>
+    </header>
+
+    <!-- LOGIN ADMIN -->
+    <section id="loginScreen" class="screen">
+      <div class="modal" style="max-width: 400px; margin: 60px auto; position: relative;">
+        <h2 style="text-align:center; margin-bottom:8px;">Acceso Administrador</h2>
+        <p style="text-align:center; color:var(--text-muted); margin-bottom:24px;">Panel de gestión de la liga</p>
+        <form id="adminLoginForm" class="voter-key-form">
+          <div class="form-group">
+            <label>Usuario</label>
+            <input type="text" id="adminUser" value="admin" class="form-group input" style="width:100%;padding:10px 12px;border:1px solid var(--card-border);border-radius:8px;background:var(--bg-color);color:var(--text-main);font-family:inherit;">
+          </div>
+          <div class="form-group">
+            <label>Contraseña</label>
+            <input type="password" id="adminPass" class="form-group input" style="width:100%;padding:10px 12px;border:1px solid var(--card-border);border-radius:8px;background:var(--bg-color);color:var(--text-main);font-family:inherit;">
+          </div>
+          <div id="adminLoginError" class="error hidden"></div>
+          <button type="submit" class="btn btn-primary voter-submit-btn" style="width:100%;">ENTRAR</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- PANEL ADMIN -->
+    <section id="adminPanel" class="screen hidden">
+      <div class="admin-tabs tabs-scroll" id="adminTabs" role="tablist">
+        <button class="admin-tab active" data-tab="temporadas" role="tab">🗂 Temporadas</button>
+        <button class="admin-tab" data-tab="calendario" role="tab">📅 Calendario</button>
+        <button class="admin-tab" data-tab="equipos" role="tab">⚽ Equipos</button>
+        <button class="admin-tab" data-tab="jugadores" role="tab">👤 Jugadores</button>
+        <button class="admin-tab" data-tab="sustitutos" role="tab">🔁 Sustitutos</button>
+        <button class="admin-tab" data-tab="participantes" role="tab">👥 Participantes</button>
+        <button class="admin-tab" data-tab="correcciones" role="tab">✏️ Correcciones</button>
+        <button class="admin-tab" data-tab="tierlist-jugadores" role="tab">⭐ Tierlist Jugadores</button>
+        <button class="admin-tab" data-tab="tierlist-sustitutos" role="tab">🔁 Tierlist Sustitutos</button>
+      </div>
+
+      <div class="admin-panel">
+        <!-- TEMPORADAS -->
+        <div class="panel-section active" id="section-temporadas" role="tabpanel">
+          <div class="section-header"><h2 class="section-title">Gestión de Temporadas / BBDD</h2></div>
+          <div id="temporadasList" class="pending-list"></div>
+          <div class="admin-form" style="margin-top:24px; max-width:500px;">
+            <h3 style="margin-bottom:16px;">Crear nueva temporada</h3>
+            <div class="form-group"><label>Nombre BBDD (solo letras, números, _)</label><input type="text" id="nuevaTemporadaNombre" placeholder="liga_futbol_2024" class="form-group input" style="width:100%;padding:10px 12px;border:1px solid var(--card-border);border-radius:8px;background:var(--bg-color);color:var(--text-main);font-family:inherit;"></div>
+            <div class="form-group"><label>Etiqueta visible</label><input type="text" id="nuevaTemporadaLabel" placeholder="Temporada 2024/25" class="form-group input" style="width:100%;padding:10px 12px;border:1px solid var(--card-border);border-radius:8px;background:var(--bg-color);color:var(--text-main);font-family:inherit;"></div>
+            <div class="form-group"><label>Copiar datos de</label><select id="copiarDeTemporada" class="form-group input" style="width:100%;padding:10px 12px;border:1px solid var(--card-border);border-radius:8px;background:var(--bg-color);color:var(--text-main);font-family:inherit;"><option value="">-- No copiar (empezar limpio) --</option></select></div>
+            <button class="btn btn-primary" id="btnCrearTemporada">CREAR TEMPORADA</button>
+          </div>
+        </div>
+
+        <!-- CALENDARIO -->
+        <div class="panel-section" id="section-calendario" role="tabpanel">
+          <div class="section-header">
+            <h2 class="section-title">Calendario y Partidos</h2>
+            <div class="btn-group">
+              <button class="btn btn-primary btn-small" id="btnGenerarCalendario">Generar Calendario</button>
+            </div>
+          </div>
+          <div id="calendarioAdmin" class="jornada-block"></div>
+        </div>
+
+        <!-- EQUIPOS -->
+        <div class="panel-section" id="section-equipos" role="tabpanel">
+          <div class="section-header">
+            <h2 class="section-title">Plantillas de Equipos</h2>
+            <div class="btn-group">
+              <button class="btn btn-primary btn-small" id="btnGuardarEquipos">Guardar Cambios</button>
+            </div>
+          </div>
+          <div id="equiposAdmin"></div>
+        </div>
+
+        <!-- JUGADORES -->
+        <div class="panel-section" id="section-jugadores" role="tabpanel">
+          <div class="section-header"><h2 class="section-title">Gestión de Jugadores</h2></div>
+          
+          <div class="admin-form" style="max-width:500px; margin-bottom:24px;">
+            <h3 style="margin-bottom:16px;">Crear nuevo jugador</h3>
+            <form id="formCrearJugador" enctype="multipart/form-data">
+              <div class="form-group"><label>Nombre</label><input type="text" id="jugadorNombre" placeholder="Nombre del jugador" required style="width:100%;padding:10px 12px;border:1px solid var(--card-border);border-radius:8px;background:var(--bg-color);color:var(--text-main);font-family:inherit;"></div>
+              <div class="form-group"><label>Rol</label><select id="jugadorRol" style="width:100%;padding:10px 12px;border:1px solid var(--card-border);border-radius:8px;background:var(--bg-color);color:var(--text-main);font-family:inherit;"><option value="CAMPO">Campo</option><option value="PORTERO">Portero</option></select></div>
+              <div class="form-group"><label>Foto (opcional)</label><input type="file" id="jugadorFoto" accept="image/*" style="width:100%;padding:8px;border:1px solid var(--card-border);border-radius:8px;background:var(--bg-color);color:var(--text-main);font-family:inherit;"></div>
+              <button type="submit" class="btn btn-primary" style="margin-top:8px;">CREAR JUGADOR</button>
+            </form>
+          </div>
+
+          <div id="jugadoresList" class="table-container"></div>
+        </div>
+
+        <!-- SUSTITUTOS -->
+        <div class="panel-section" id="section-sustitutos" role="tabpanel">
+          <div class="section-header"><h2 class="section-title">Gestión de Sustitutos</h2></div>
+          
+          <div class="admin-form" style="max-width:500px; margin-bottom:24px;">
+            <h3 style="margin-bottom:16px;">Crear nuevo sustituto</h3>
+            <form id="formCrearSustituto" enctype="multipart/form-data">
+              <div class="form-group"><label>Nombre</label><input type="text" id="sustitutoNombre" placeholder="Nombre del sustituto" required style="width:100%;padding:10px 12px;border:1px solid var(--card-border);border-radius:8px;background:var(--bg-color);color:var(--text-main);font-family:inherit;"></div>
+              <div class="form-group"><label>Rol</label><select id="sustitutoRol" style="width:100%;padding:10px 12px;border:1px solid var(--card-border);border-radius:8px;background:var(--bg-color);color:var(--text-main);font-family:inherit;"><option value="CAMPO">Campo</option><option value="PORTERO">Portero</option></select></div>
+              <div class="form-group"><label>¿Puede ser árbitro?</label><input type="checkbox" id="sustitutoArbitro" style="width:auto;margin-right:8px;"> Sí</div>
+              <div class="form-group"><label>Foto (opcional)</label><input type="file" id="sustitutoFoto" accept="image/*" style="width:100%;padding:8px;border:1px solid var(--card-border);border-radius:8px;background:var(--bg-color);color:var(--text-main);font-family:inherit;"></div>
+              <button type="submit" class="btn btn-primary" style="margin-top:8px;">CREAR SUSTITUTO</button>
+            </form>
+          </div>
+
+          <div id="sustitutosList" class="table-container"></div>
+        </div>
+
+        <!-- PARTICIPANTES -->
+        <div class="panel-section" id="section-participantes" role="tabpanel">
+          <div class="section-header"><h2 class="section-title">Participantes (Árbitros Externos)</h2></div>
+          <div class="admin-form" style="max-width:500px; margin-bottom:24px;">
+            <h3 style="margin-bottom:16px;">Nuevo participante</h3>
+            <div class="form-group"><label>Nombre</label><input type="text" id="nuevoParticipanteNombre" placeholder="Nombre del árbitro" class="form-group input" style="width:100%;padding:10px 12px;border:1px solid var(--card-border);border-radius:8px;background:var(--bg-color);color:var(--text-main);font-family:inherit;"></div>
+            <div class="form-group"><label><input type="checkbox" id="nuevoParticipanteArbitro"> Puede ser árbitro</label></div>
+            <button class="btn btn-primary" id="btnCrearParticipante">CREAR</button>
+          </div>
+          <div id="participantesList" class="table-container"></div>
+        </div>
+
+        <!-- CORRECCIONES -->
+        <div class="panel-section" id="section-correcciones" role="tabpanel">
+          <div class="section-header"><h2 class="section-title">Correcciones de Partidos</h2></div>
+          <div class="correction-form" id="correccionPartidoSelector" style="margin-bottom:24px;">
+            <div class="form-group"><label>Seleccionar Partido</label><select id="correccionPartidoSelect" class="form-group input" style="width:100%;padding:10px 12px;border:1px solid var(--card-border);border-radius:8px;background:var(--bg-color);color:var(--text-main);font-family:inherit;"><option value="">-- Cargar partidos --</option></select></div>
+          </div>
+          <div id="correccionEventos" class="hidden">
+            <h3 style="margin-bottom:16px;">Eventos del partido</h3>
+            <div id="correccionEventosList" class="pending-list"></div>
+            <hr style="margin:20px 0; border-color:var(--card-border);">
+            <h3 style="margin-bottom:16px;">Añadir evento manual</h3>
+            <div class="correction-form" id="formNuevoEvento">
+              <div class="form-row">
+                <div class="form-group"><label>Jugador (alineación)</label><select id="corrEventoAlineacion" class="form-group input" style="width:100%;padding:10px 12px;border:1px solid var(--card-border);border-radius:8px;background:var(--bg-color);color:var(--text-main);font-family:inherit;"></select></div>
+                <div class="form-group"><label>Equipo</label><select id="corrEventoEquipo" class="form-group input" style="width:100%;padding:10px 12px;border:1px solid var(--card-border);border-radius:8px;background:var(--bg-color);color:var(--text-main);font-family:inherit;"></select></div>
+              </div>
+              <div class="form-row">
+                <div class="form-group"><label>Tipo</label><select id="corrEventoTipo" class="form-group input" style="width:100%;padding:10px 12px;border:1px solid var(--card-border);border-radius:8px;background:var(--bg-color);color:var(--text-main);font-family:inherit;"><option value="GOL">⚽ Gol</option><option value="ASISTENCIA">🅰️ Asistencia</option><option value="AMARILLA">🟨 Amarilla</option><option value="ROJA">🟥 Roja</option><option value="PENALTI">⚽ Penalti (gol)</option><option value="PENALTI_NO_GOL">❌ Penalti fallado</option></select></div>
+                <div class="form-group"><label>Minuto</label><input type="number" id="corrEventoMinuto" min="1" max="50" value="1" class="form-group input" style="width:100%;padding:10px 12px;border:1px solid var(--card-border);border-radius:8px;background:var(--bg-color);color:var(--text-main);font-family:inherit;"></div>
+              </div>
+              <div class="form-group"><label>Asistencia (solo para GOL)</label><select id="corrEventoAsistencia" class="form-group input" style="width:100%;padding:10px 12px;border:1px solid var(--card-border);border-radius:8px;background:var(--bg-color);color:var(--text-main);font-family:inherit;"><option value="">-- Sin asistencia --</option></select></div>
+              <button class="btn btn-primary" id="btnAñadirEventoCorreccion">AÑADIR EVENTO</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- TIERLIST JUGADORES -->
+        <div class="panel-section" id="section-tierlist-jugadores" role="tabpanel">
+          <div class="section-header"><h2 class="section-title">Tierlist Jugadores - Moderación</h2></div>
+          <div id="tierlistJugadoresEstado" style="margin-bottom:16px; padding:12px; background:var(--bg-color); border-radius:8px;"></div>
+          <div class="btn-group" style="margin-bottom:16px;">
+            <button class="btn btn-primary btn-small" id="btnAbrirTierlistJugadores">Abrir Votación</button>
+            <button class="btn btn-danger btn-small" id="btnCerrarTierlistJugadores">Cerrar y Calcular</button>
+            <button class="btn btn-secondary btn-small" id="btnCalcularTierlistJugadores">Calcular Definitiva</button>
+          </div>
+          <div id="pendientesJugadores" class="pending-list"></div>
+          <hr style="margin:24px 0; border-color:var(--card-border);">
+          <h3>Tierlist Definitiva</h3>
+          <div id="definitivaJugadores" class="definitive-tierlist"></div>
+        </div>
+
+        <!-- TIERLIST SUSTITUTOS -->
+        <div class="panel-section" id="section-tierlist-sustitutos" role="tabpanel">
+          <div class="section-header"><h2 class="section-title">Tierlist Sustitutos - Moderación</h2></div>
+          <div id="tierlistSustitutosEstado" style="margin-bottom:16px; padding:12px; background:var(--bg-color); border-radius:8px;"></div>
+          <div class="btn-group" style="margin-bottom:16px;">
+            <button class="btn btn-primary btn-small" id="btnAbrirTierlistSustitutos">Abrir Votación</button>
+            <button class="btn btn-danger btn-small" id="btnCerrarTierlistSustitutos">Cerrar y Calcular</button>
+            <button class="btn btn-secondary btn-small" id="btnCalcularTierlistSustitutos">Calcular Definitiva</button>
+          </div>
+          <div id="pendientesSustitutos" class="pending-list"></div>
+          <hr style="margin:24px 0; border-color:var(--card-border);">
+          <h3>Tierlist Definitiva Sustitutos</h3>
+          <div id="definitivaSustitutos" class="definitive-tierlist"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="shared/anti-capture.js"></script>
+  <script src="shared/voter-auth.js"></script>
+  <script src="shared/tierBoard.js"></script>
+  <script src="shared/index.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html>
